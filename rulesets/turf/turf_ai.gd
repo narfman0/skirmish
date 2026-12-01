@@ -516,7 +516,7 @@ static func _doors_to_shut(b: TTBattle, u: TurfFighter, best: Dictionary, inches
 		var id := str(d.id)
 		if not bool(d.open) and not opened.has(id):
 			continue
-		if not (TurfRules.passes_door(plan, id) or b.space.at_door(id, was, was_z) or b.space.at_door(id, plan.end, plan.end_z)):
+		if not (TurfRules.passes_door(plan, id) or b.space.at_door(id, was, was_z, TurfRules.AT_DOOR) or b.space.at_door(id, plan.end, plan.end_z, TurfRules.AT_DOOR)):
 			continue
 		u.pos = plan.end
 		u.elev = plan.end_z

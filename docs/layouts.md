@@ -19,6 +19,8 @@ and read once by `TTTerrain` (the engine) for the rules and the client alike:
    "base": 2.75, "shape": "rect", "at": [19.5, 19.5], "size": [9, 2]},
   {"id": "tower", "kind": "tower", "look": "storey_tower", "traits": ["elevated", "blocks_sight"],
    "height": 6, "floors": [3], "shape": "rect", "at": [12, 21], "size": [6, 6]},
+  {"id": "tower_door", "kind": "door", "look": "door", "traits": ["door"], "wall": "tower",
+   "base": 0, "height": 2.75, "shape": "rect", "at": [12, 24], "size": [2, 0.25], "rotation": 0},
   {"id": "stairs", "kind": "stairs", "traits": [], "height": 3, "slope": [0, 3],
    "shape": "rect", "at": [18, 22.75], "size": [6, 2], "rotation": 180},
   {"id": "ladder", "kind": "ladder", "traits": ["ladder"], "height": 6,
@@ -43,6 +45,35 @@ ladder is a climb too, never a jump). Keys for levels:
   from `from` at one end to `to` at the other; solid beneath.
 - `climb`: whether the top may be climbed by its sides (default: yes for a solid block an
   inch or more tall, no for decks and storeys).
+- `walls`: a hollow piece's outline is a wall on every storey under its roof (default
+  `true`); `false` for a shelter, a stall or a scaffold that is open on its sides.
+- `windows`: whether a walled piece that blocks sight has windows (default `true`): a unit
+  inside sees out through its walls, and is seen, on every side. Nobody sees through a
+  building from outside to outside except through its doorways; without windows, a unit
+  inside sees out only through them. (A walled piece that does not block sight stops feet,
+  not sight.)
+
+**Walls, doors and openings.** A wall stops a base walking, climbing, jumping or being
+pushed across it, on every storey from the piece's base up to under its roof (a roof is
+open). No base's centre stands within 0.6" of a wall (`TTTerrain.WALL_GAP`: half a base and
+the wall's own thickness), so two bases either side of one never touch. The ways through are
+pieces in the wall:
+
+- `door` (trait): a door, open or shut. Shut, it is wall, for feet and for sight; open, a
+  gap. `"open": true` stands it open at the start (default shut). Whether it is open during a
+  battle is the battle's (the ruleset keeps it and tells the space, `TTSpace.set_door`).
+- `opening` (trait): a gap with no door (a broken wall, an archway), always open.
+
+Either is a thin rect in the wall: `at` on (or within an inch of) the outline, `size[0]` (or
+`width`) how wide the doorway is, `rotation` along the wall (for looks), `base` the storey it
+is on (the ground floor's level or one of the `floors`; the nearest is taken), `height` the
+doorway's top (for looks; the engine takes the storey's height less a floor), `wall` the
+walled piece's id (else the nearest). A doorway is a passage, not a place: no base stands in
+it; the bases in front of it on its storey (centres 0.6" to 1.35" from it, on each side) are
+joined through it, and a ladder outside that reaches its storey climbs to it. A door 2" wide
+lets one base through easily; 1.5" is the least for a bridge or a gantry that is no wider.
+Where outside stairs, a ladder, a bridge or a deck meets a storey, give that storey a door or
+an opening there.
 
 A surface needs 1.5" of free height over it to stand on; a rise or drop of 0.6" or less is
 walked like level ground.
@@ -51,9 +82,10 @@ A building of several storeys: a hollow piece (`floors` every 3", `elevated` for
 `ladder` inside it as tall as its top and an inch and a half in from its walls (nearer, its
 reach spills outside and it also climbs the outside wall), outside stairs (`slope`) against a
 wall up to the first floor, bridges (`elevated` with a `base` a quarter inch under their
-top) between buildings at a floor both have, their ends against the walls. Its walls are
-drawn but walked through: a hollow piece stops sight from outside, not feet. Turf can make
-whole tables of these (`docs/turf.md`, "Generated tables").
+top) between buildings at a floor both have, their ends against the walls; doors on the
+ground floor and where the stairs and the bridges meet it (an opening in a ruin). Its walls
+stop feet and sight; a fighter gets in by a door. Turf can make whole tables of these
+(`docs/turf.md`, "Generated tables").
 
 ## Adding a table
 
@@ -62,8 +94,12 @@ Give pieces a `look` for the open look, or let the kind pick one: `container`, `
 `barricade`, `ruin_wall`, `ruin`, `building`, `storey_tower`, `tower`, `watch_post`, `gantry`,
 `deck`, `bridge`, `stairs`, `rock_ramp`, `ladder`, `rock`, `ridge`, `mesa`, `hill`, `tents`,
 `fence`, `woods`, `scrub`, `rubble`, `field`, `crater`, `hazard`, `wires`, `geyser`, `mud`,
-`wreck`, `pipes`, `dome`, `hedge`; anything else draws a plain block. Keep the deployment
+`wreck`, `pipes`, `dome`, `hedge`, `door` (a frame and a leaf that swings open into its
+building), `opening` (nothing: the gap in the wall is the building's); anything else draws a
+plain block. Keep the deployment
 zones mostly open, mirror the table through its centre, and give every upper level a way up
-(Turf's `tests/test_turf_match.gd` checks that every raised surface of its tables can be
-reached; `tools/turf_tables.py` writes Turf's six). `tests/test_client_looks.gd` checks that
-every piece of every table is drawn inside its footprint.
+and every building a way in (Turf's `tests/test_turf_match.gd` checks that every raised
+surface of its tables can be reached, and `tests/test_turf_doors.gd` that every surface is
+reached from a deployment zone's ground with doors opened on the way; `tools/turf_tables.py`
+writes Turf's tables, a door with `door(...)` next to its building). `tests/test_client_looks.gd`
+checks that every piece of every table is drawn inside its footprint.

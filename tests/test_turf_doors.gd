@@ -259,3 +259,18 @@ func test_the_computer_shuts_a_door_behind_it_against_a_shooter() -> void:
 	# With nobody to shoot through it, the door is left as it is.
 	e.weapons = [{"id": "club", "jammed": false, "used": 0}]
 	eq(TurfAI._doors_to_shut(b, u, best, 8.0), [], "no shooter, no reason")
+
+func test_a_fighter_stands_at_a_door_with_its_base_within_an_inch() -> void:
+	var b := battle(_hut(true, true))
+	var u := fighter(b, 0, Vector2(18, 22.45))
+	var v := fighter(b, 0, Vector2(12, 22.55))
+	fighter(b, 1, Vector2(30, 4))
+	go(b)
+	# The doorway runs along y 21: u's base edge is 0.95" from it, v's (off its end) more.
+	eq(rules(b).check(b, u, "move", {"dest": u.pos, "close": ["hut_door"]}), "", "0.95\": at the door")
+	ok(rules(b).check(b, v, "move", {"dest": v.pos, "close": ["hut_door"]}) != "", "off to the side and further: not at it")
+	var w := battle(_hut(true, true))
+	var x := fighter(w, 0, Vector2(18, 22.6))
+	fighter(w, 1, Vector2(30, 4))
+	go(w)
+	ok(rules(w).check(w, x, "move", {"dest": x.pos, "close": ["hut_door"]}) != "", "1.1\": not at the door")

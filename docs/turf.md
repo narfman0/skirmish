@@ -58,8 +58,18 @@ Tools (all through `tools/client_godot.sh`, under `timeout`):
 
 Everything in the rulebook, sections 3 to 14, with these exceptions and readings:
 
-- **Doors** are not in the tables or the rules (the brief lists them as an objective; Work
-  covers crates and caches; doors need a terrain piece that opens, which the engine lacks).
+- **Doors and walls** (section 5) are the engine's walls and doorways (`docs/layouts.md`):
+  no base's centre within 0.6" of a wall, so "nobody stands against one so close that their
+  base would be in it" is exactly that; a doorway joins the places in front of it (centres
+  0.6" to 1.35" from it) on its storey. Every door's state is `b.state.doors` ({id: open}),
+  set from the table at the start (`TurfRules.init_doors`) and handed to the space
+  (`sync_doors`) after a load, a restore and a rewind for a question. A move's plan lists the
+  shut doors it opens (`plan.doors`, in path order with jumps, so a fall stops the doors
+  after it shut); `follow` opens them (a `door` event each). `move`/`run` take `"close"`:
+  [door ids] (`close_check` says why not); the move is planned 2" a door shorter and the
+  doors are shut after it, if the fighter did not fall or go Down. "Their base within 1" of
+  its doorway" is `TTSpace.at_door(..., AT_DOOR)`. Doors as an objective (Work) are not
+  built.
 - **Shooting at a target in base contact with an enemy of another gang** (three-way battles)
   is allowed; only a target Locked with one of the shooter's own friends is refused.
 - **Lines of sight, cover and distances** are the engine's (`TTFlatSpace`): nine rays from an
@@ -91,8 +101,13 @@ then one action at a time (Call first for a leader with friends near; finish a D
 fight or break away when Locked; Work an objective; tend a Down friend; the best expected
 shot or charge; close in; reload; move). Moves are scored by progress to the scenario's goal,
 cover from the two nearest enemies, height for shooters, staying out of enemy charge reach,
-and avoiding jumps; it also considers raised spots within reach. Questions: it Hits the dirt
-when the hits could put the fighter Down (or two or more hit), and always Snap shoots.
+and avoiding jumps; it also considers raised spots within reach. Doors: its moves open shut
+doors on the way like anyone's (2" each, counted in the path it is offered); after picking a
+move it shuts one door the move goes through or the fighter stands at when shutting it
+leaves fewer lines of sight from enemies who shoot to the fighter where it ends or to a
+friend, and the move still gets there with 2" less (`TurfAI._doors_to_shut`). It never
+opens a door just to look through it. Questions: it Hits the dirt when the hits could put
+the fighter Down (or two or more hit), and always Snap shoots.
 
 ## Data formats
 
@@ -175,7 +190,13 @@ surface must be reachable (`tests/test_turf_match.gd` checks). Two are built rou
 the same from every corner for two to four gangs: **Highrise** (towers of five storeys,
 terraces of three, bridges at 9" and 12") and **The stacks** (scaffold towers of four
 storeys, gantries at 6", container stacks). A building of storeys is a hollow piece with
-`floors` every 3", `cover` (its walls have windows: inside is cover) and a ladder inside.
+`floors` every 3", `cover` (inside is cover; its walls have windows, as every walled piece
+that blocks sight has unless the table says not), a ladder inside, and doors: on the ground
+floor, and where its outside stairs, a gantry or a bridge meets a storey (Highrise also has
+a door from each tower onto its terrace's roof; Foundry's hall one each side). The tables'
+doors are written by `tools/turf_tables.py` (`door(...)`, next to their building) and start
+shut. `tests/test_turf_doors.gd` checks that every surface of every table is reached from a
+deployment zone's ground with doors opened on the way.
 
 ### Generated tables (`TurfTableGen`)
 
@@ -205,7 +226,12 @@ with its own way up (a ladder inside joins every floor; outside stairs, deck lad
 climbable faces); bridges between buildings facing each other 2" to 6" apart at a floor
 both have; screens (walls, containers, blocks, pipes, or tarps and thickets that stop sight
 but not feet) until no line of sight joins two sides' zones; cover to the crowd; a hazard
-or two. Every piece is placed with its images under the table's symmetry (a half turn for
+or two. A building's ways in are doors (a ruin's are openings): two on its ground floor (its
+back and its left), one at the top of its outside stairs, one where its deck (a tower's at
+6") or a bridge meets a storey; nothing standing on the ground is placed within 1.5" of a
+ground-floor doorway, and a building's walls count as blocking the ground when a piece is
+checked for cutting ground off. The reach check goes through doors (a shut one can be
+opened); the sight check takes every door shut, as they start. Every piece is placed with its images under the table's symmetry (a half turn for
 edges and ambush, quarter turns for corners, a left-right mirror for a raid, whose
 attacker's edge and defender's half keep their roles), so the table is the same from every
 seat: fair by symmetry, not by simulation. A piece is not placed where it would cut ground
@@ -224,9 +250,10 @@ Grab crate can fall, its ground floor taking the crate):
   walls and thickets but nothing to stand on, no hazard), open (85%, 60% for the big ones,
   of where a fighter's centre may be set up), its table edge open to late fighters (60%);
 - every place to stand reached from the ground without a jump test (climbs up to 6", steps
-  down up to 2", ladders, gaps up to 1"), and the ground reached back from it (drops up to
-  6" allowed);
+  down up to 2", ladders, gaps up to 1", doorways), and the ground reached back from it (drops
+  up to 6" allowed);
 - every zone joined to the others on the ground;
+- every door and opening leads somewhere: places on both sides of it (or a ladder up to it);
 - every spot a scenario puts an objective at (the centre marker, every place a Grab crate
   can fall, the raid's caches) lands, by `TurfScenario.stand_spot`, within 3" on a reachable
   place no more than 3" up and out of hazards;
@@ -269,6 +296,7 @@ command log (`meta "commands"`) it replays the battle.
 
 Every event has `type` and `round`. Types: `roll_off`, `deploy`, `set_aside`, `round`,
 `priority`, `move` (`kind`, `from`, `from_z`, `to`, `to_z`, `path`, `heights`, `inches`),
+`door` (`door`, `open`, and `unit`, `name` of who opened or shut it),
 `jump`, `fall`, `hazard`, `shoot` (`weapon`, `need`, `mods`, `cover`, `rolls`, `hits`,
 `duck_rolls`, `results`, `spread`, `ignite`, `jam_roll`, `jammed`), `duck`, `charge`,
 `snap_shot`, `charge_failed`, `fight` (`weapons`, `need`, `mods`, `rolls`, `hits`, `guarded`,
@@ -301,8 +329,9 @@ tools (`TTPack`, whose header gives the shapes):
 | `client/campaign_screen.gd` (`TurfCampaignScreen`) | the campaign (`screen("campaign")`) |
 
 The commands as the door sends them: `{"type": "activate", "unit", "action", "dest": [x, y,
-z], "target", "weapon", "targets": {weapon: id}, "picks": [ids]}` (`picks` become a Call's
-`fighters`, a dest's z its `dest_z`, Enter's dest its `at`), `{"type": "deploy", "unit",
+z], "target", "weapon", "targets": {weapon: id}, "picks": [ids], "close": [door ids]}`
+(`picks` become a Call's `fighters`, a dest's z its `dest_z`, Enter's dest its `at`, `close`
+the doors a Move or a Run shuts), `{"type": "deploy", "unit",
 "at": [x, y, z]}`, `{"type": "set_aside", "unit"}`, `{"type": "answer", "value"}`.
 
 Differences from the engine's defaults worth knowing:

@@ -98,9 +98,9 @@ func set_door(_id: String, _open: bool) -> void:
 func set_doors(_state: Dictionary) -> void:
 	pass
 
-## Is a base standing at `at` (level z) at this door: on its storey, in front of its doorway
-## on either side, within reach?
-func at_door(_id: String, _at: Vector2, _z: float) -> bool:
+## Is a base standing at `at` (level z) at this door: on its storey, its edge within
+## `within` inches of the doorway, on either side?
+func at_door(_id: String, _at: Vector2, _z: float, _within: float = 1.0) -> bool:
 	return false
 
 ## Is the target in cover from this attacker, and why: "inside" (in a cover piece),

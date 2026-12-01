@@ -134,14 +134,14 @@ func set_doors(state: Dictionary) -> void:
 	door_state = state.duplicate()
 	_shut_cache = null
 
-func at_door(id: String, at: Vector2, z: float) -> bool:
+func at_door(id: String, at: Vector2, z: float, within: float = 1.0) -> bool:
 	if not terrain.door_index.has(id):
 		return false
 	var d: Dictionary = terrain.doors[int(terrain.door_index[id])]
 	if absf(z - float(d.lo)) > LEVEL:
 		return false
 	var foot := Geometry2D.get_closest_point_to_segment(at, d.a, d.b)
-	return foot.distance_to(at) <= TTTerrain.DOOR_REACH + 0.05
+	return foot.distance_to(at) - BASE_RADIUS <= within + 1e-3
 
 ## {door index: shut now} for every door (for sight).
 func _shut() -> Dictionary:

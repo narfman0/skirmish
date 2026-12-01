@@ -41,6 +41,8 @@ const FREE_GAP := 1.0
 const MAX_GAP := 4.0
 ## Opening or shutting a door costs this much of a move.
 const DOOR := 2.0
+## A fighter whose base is within this of a doorway stands at that door.
+const AT_DOOR := 1.0
 const HIGH_GROUND := 3.0
 const CALL_RANGE := 6.0
 const CALL_RANGE_LEADER := 9.0
@@ -640,7 +642,7 @@ func close_check(b: TTBattle, u: TurfFighter, plan: Dictionary, shut: Array, inc
 			return "that door is already shut"
 		if shut.count(id) > 1:
 			return "a door is shut once"
-		if not (passes_door(plan, k) or b.space.at_door(k, u.pos, u.elev) or b.space.at_door(k, plan.end, plan.end_z)):
+		if not (passes_door(plan, k) or b.space.at_door(k, u.pos, u.elev, AT_DOOR) or b.space.at_door(k, plan.end, plan.end_z, AT_DOOR)):
 			return "%s is not at that door" % u.name
 	return ""
 

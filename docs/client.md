@@ -72,8 +72,11 @@ second.
 amber within a Run. The pointer over the table draws the way it would go, up stairs and
 ladders and down drops, with its length and its height at the end; each climb, drop and
 jump on the way is labelled with what it costs or needs ("climb 3" (costs 3.2")", "jump down
-4" (needs 3+)", "jump a 2.0" gap (needs 3+)"); a ring and a line down show which level the
-pointer is on. With an attack, the targets in reach are ringed green and the others grey;
+4" (needs 3+)", "jump a 2.0" gap (needs 3+)", "open the door (2")"); a ring and a line down
+show which level the pointer is on. Once the spot is picked, the bar offers **Shut door**
+for each door the move could also shut (one it goes through or one the fighter stands at,
+2" more each, a toggle by mouse or by touch); picked, the move is measured again with the
+2" off and the door is labelled "shut the door (2")" on the way. With an attack, the targets in reach are ringed green and the others grey;
 the pointer over one shows, and picking it lists in the bar, the chance at each step of the
 attack chain: the dice, the hit roll with every modifier (range, aim, high ground, cover,
 battered, ganging up), the hurt roll, the armour roll, the damage, the chance at least one
@@ -148,6 +151,13 @@ down or up and stop at the ground and at everything. The levels are the heights 
 stand at 2" up or more, those within an inch of each other taken as one, so on a building
 of five storeys each storey is one tap from the next, by mouse or by touch. Move shading on
 levels cut away is not drawn.
+
+**Doors.** A building's walls are drawn with their doorways open in them; a door stands in
+its doorway, a plank leaf on a steel frame, shut or swung open into the building (an
+opening is just the gap). The view carries every door's state (`doors`); a `door` cue in
+playback swings the door as the fighter gets there, and a view brought up to date sets them
+at once. A door is cut away with the wall it is in. The owner's look keeps the open look's
+buildings and doors.
 
 **Which storey.** A fighter off the ground has its height on its tag ("9" up"). A fighter
 hidden behind a wall, a floor or a roof shows through it as a silhouette in its side's
@@ -278,7 +288,10 @@ tools/client_shots.sh <dir>                                         # pictures: 
   the web build in Chromium and Firefox (mouse, keys, touch, save and reload, online).
 - `tools/shot_client.gd`, `tools/looks_shots.gd`: the pictures; `tools/storey_shots.gd`
   (fighters on every storey of a building, the cut-away at each level, a move through
-  floors) and `tools/table_shots.gd` (generated tables, the setup screen's generator).
+  floors) and `tools/table_shots.gd` (generated tables, the setup screen's generator);
+  `tools/door_shots.sh <dir>` runs `tools/door_shots.gd` on both renderers at 1920x1080 and
+  a phone's size by touch (each hand-made table with buildings at a door, shut and open; a
+  move preview through a shut door, the order bar's Shut door, the door swinging in play).
 
 ## Known gaps
 
