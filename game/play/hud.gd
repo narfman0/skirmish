@@ -356,17 +356,21 @@ func _build_tools() -> void:
 	levels_btn.name = "Tool_levels"
 	# One level down or up at a time, so any storey of a tall building is two taps away
 	# from the next.
+	# On a small screen the three share one row (- Levels +), so the column grows no taller.
 	var steps := HBoxContainer.new()
 	steps.add_theme_constant_override("separation", 4)
 	steps.name = "LevelSteps"
 	tool_col.add_child(steps)
 	for spec in [["Lower", -1, "Cut the table one level lower [ [ ]"], ["Higher", 1, "Show one level more [ ] ]"]]:
-		var sb2 := UI.button(str(spec[0]), func(): level_step.emit(int(spec[1])))
+		var sb2 := UI.button(str(spec[0]) if not UI.compact else ("-" if int(spec[1]) < 0 else "+"), func(): level_step.emit(int(spec[1])))
 		sb2.add_theme_font_size_override("font_size", 13)
 		sb2.tooltip_text = str(spec[2])
-		sb2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb2.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not UI.compact else Control.SIZE_FILL
 		sb2.name = "Tool_level_" + ("down" if int(spec[1]) < 0 else "up")
 		steps.add_child(sb2)
+		if UI.compact and int(spec[1]) < 0:
+			levels_btn.reparent(steps)
+			levels_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	level_steps = steps
 	scenario_btn = add.call("Scenario", "Show or hide the scenario: what wins, how many rounds", func(): panel_open = not panel_open; set_panel(panel_text))
 	scenario_btn.name = "Tool_scenario"
@@ -396,7 +400,14 @@ func set_levels(text: String, count: int = 2) -> void:
 		levels_btn.text = text
 		levels_btn.visible = count > 1
 	if level_steps != null:
-		level_steps.visible = count > 2
+		if UI.compact:
+			# One row: the steps show beside the Levels button when there are several.
+			level_steps.visible = count > 1
+			for c in level_steps.get_children():
+				if c != levels_btn:
+					(c as Control).visible = count > 2
+		else:
+			level_steps.visible = count > 2
 
 ## who: "you", "computer" or "player" (another person, online); "" goes by `human`.
 func set_turn(round_no: int, rounds: int, active: int, human: bool, phase: String, controller: String = "") -> void:
