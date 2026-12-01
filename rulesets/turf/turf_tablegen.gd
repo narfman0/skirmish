@@ -1245,6 +1245,18 @@ class _Gen:
 		out.append(_rect("ladder", "ladder", ["ladder"], 6.0, w * 0.5 + dl - 0.5, 1.05, 1, 0.6))
 		return out
 
+	## A small structure with a way up, for a low table where the first did not fit: a short
+	## deck with a ladder, a shed with a ladder, a small house.
+	func _small_way_up() -> Array:
+		match c.kind:
+			"yard":
+				return _deck(4.0, 2.0, 3.0, "watch_post", false)
+			"works":
+				return _deck(4.0, 1.5, 3.0, "gantry", false)
+			"streets":
+				return _block_with_ladder(3.5, 3.0, 3.0, "building")
+		return _building(2, 4.5, 4.0, "ruin", false, false)
+
 	func _wall(len: float, tall: bool, look: String) -> Array:
 		if tall:
 			return [_rect("wall", look, ["impassable", "blocks_sight"], 3.5, 0, 0, len, 0.6)]
@@ -1315,6 +1327,9 @@ class _Gen:
 			if c.zones == "raid":
 				area = Rect2(1, s * 0.5 + 1.0, s - 2, s * 0.5 - TurfDeploy.EDGE_DEPTH - 2.0)
 			var placed := _try(local, cat, 2.0, 120 if i == 0 else 60, area)
+			if placed.is_empty() and i == 0 and low:
+				# A low table's one sure way up: something smaller if the first does not fit.
+				placed = _try(_small_way_up(), "raised", 2.0, 120, area)
 			if placed.is_empty():
 				continue
 			if want_tall:
