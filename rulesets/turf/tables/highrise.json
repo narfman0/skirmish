@@ -168,7 +168,8 @@
    "size": [
     2,
     1.5
-   ]
+   ],
+   "cover_only": true
   },
   {
    "id": "wall",
@@ -388,6 +389,7 @@
     2,
     1.5
    ],
+   "cover_only": true,
    "rotation": 90
   },
   {
@@ -609,6 +611,7 @@
     2,
     1.5
    ],
+   "cover_only": true,
    "rotation": 180
   },
   {
@@ -830,6 +833,7 @@
     2,
     1.5
    ],
+   "cover_only": true,
    "rotation": 270
   },
   {

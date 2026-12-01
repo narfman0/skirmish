@@ -42,7 +42,15 @@ ladder is a climb too, never a jump). Keys for levels:
 - `slope`: `[from, to]`, a ramp or stairs: the surface rises along the rect's own x axis
   from `from` at one end to `to` at the other; solid beneath.
 - `climb`: whether the top may be climbed by its sides (default: yes for a solid block an
-  inch or more tall, no for decks and storeys).
+  inch or more tall, no for decks and storeys). A ruleset may allow no face climbs at all:
+  `plan_move`'s option `"climb_faces": false` switches every one off, and then only stairs,
+  ramps and ladders go up. Turf does (its rulebook, section 5), so on Turf's tables this key
+  changes nothing and none of them uses it.
+- `cover_only`: the piece's top has no way up by design (a container at a working dock, a
+  stack of crates, a shed with no ladder): it is cover and a sight blocker, not a place to
+  fight from. The engine ignores the key; the checks read it: a raised place on a piece not
+  so marked must be reached from the ground, and one so marked must not be (a fighter may
+  still land on it by a jump or a fall, and gets off it by a drop).
 
 A surface needs 1.5" of free height over it to stand on; a rise or drop of 0.6" or less is
 walked like level ground.
@@ -58,12 +66,15 @@ whole tables of these (`docs/turf.md`, "Generated tables").
 ## Adding a table
 
 Write `rulesets/<pack>/tables/<name>.json` (or wherever the pack keeps them) in this format.
-Give pieces a `look` for the open look, or let the kind pick one: `container`, `crates`,
+Give every raised place meant to be fought over a way up (stairs, a ramp, a ladder) and
+mark the rest `cover_only`. Give pieces a `look` for the open look, or let the kind pick one: `container`, `crates`,
 `barricade`, `ruin_wall`, `ruin`, `building`, `storey_tower`, `tower`, `watch_post`, `gantry`,
 `deck`, `bridge`, `stairs`, `rock_ramp`, `ladder`, `rock`, `ridge`, `mesa`, `hill`, `tents`,
 `fence`, `woods`, `scrub`, `rubble`, `field`, `crater`, `hazard`, `wires`, `geyser`, `mud`,
 `wreck`, `pipes`, `dome`, `hedge`; anything else draws a plain block. Keep the deployment
 zones mostly open, mirror the table through its centre, and give every upper level a way up
-(Turf's `tests/test_turf_match.gd` checks that every raised surface of its tables can be
-reached; `tools/turf_tables.py` writes Turf's six). `tests/test_client_looks.gd` checks that
+(Turf's `tests/test_turf_match.gd` checks that every raised surface of its tables not
+marked `cover_only` is reached from the ground by walking, stairs and ladders, and that no
+objective lands out of reach; `tools/turf_reach.gd` prints what each table's pieces reach;
+`tools/turf_tables.py` writes Turf's eight). `tests/test_client_looks.gd` checks that
 every piece of every table is drawn inside its footprint.

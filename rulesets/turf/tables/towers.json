@@ -101,7 +101,8 @@
     5,
     2.5
    ],
-   "rotation": 0
+   "rotation": 0,
+   "cover_only": true
   },
   {
    "id": "crates",
@@ -120,7 +121,8 @@
    "size": [
     2,
     2
-   ]
+   ],
+   "cover_only": true
   },
   {
    "id": "wall",
@@ -274,7 +276,8 @@
     5,
     2.5
    ],
-   "rotation": 180
+   "rotation": 180,
+   "cover_only": true
   },
   {
    "id": "crates_b",
@@ -294,6 +297,7 @@
     2,
     2
    ],
+   "cover_only": true,
    "rotation": 180
   },
   {

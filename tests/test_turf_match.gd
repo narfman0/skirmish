@@ -26,7 +26,7 @@ func test_a_battle_replays_from_its_seed_and_commands() -> void:
 	eq(again.rules.winner(again), b.rules.winner(b), "the same winner")
 
 func test_a_mid_battle_save_goes_on_identically_on_a_table_with_levels() -> void:
-	var b := TurfMatch.setup_match(["gunhands", "shades"], 800, 7, {"table": "towers"})
+	var b := TurfMatch.setup_match(["gunhands", "shades"], 800, 7, {"table": "stacks"})
 	_play_to(b, 3, 5)
 	ok(not b.over, "saved mid-battle (round %d)" % b.round_no)
 	var text := TurfSnapshot.to_json(b)
@@ -131,15 +131,40 @@ func test_every_table_loads_and_every_upper_level_can_be_reached() -> void:
 				if t.node_s[i] == 0 and dd < best and dd > 3.0:
 					best = dd
 					start = t.node_xy[i]
+			# A piece marked cover only has no way up by design (rulebook, section 5).
+			if bool(t.pieces[sf.piece].src.get("cover_only", false)):
+				continue
 			var u := TurfFighter.new()
 			b.add(u)
 			s.units = b.units
 			s.place(u, start, 0.0)
-			var opts := (b.rules as TurfRules).move_opts(u)
+			# Walking, stairs and ladders: no jump, no face climbed.
+			var opts := (b.rules as TurfRules).move_opts(u, {"no_jumps": true})
 			opts["dest_z"] = float(sf.h)
 			var plan := s.plan_move(u, spot, 200.0, opts)
 			near(plan.end_z, float(sf.h), "%s: %s (%.1f up) reached from the ground" % [n, t.pieces[sf.piece].id, sf.h], 0.05)
 			b.units.erase(u)
 		ok(raised >= 2, "%s has upper levels (%d)" % [n, raised])
+		# Every place on a piece that is not cover only is reached; a cover only mark is
+		# honest (no way up there); and some height is still worth fighting for.
+		var high := 0.0
+		var rep := TurfTableGen.reach_report(TurfMatch.load_table(n))
+		for id in rep:
+			var e: Dictionary = rep[id]
+			if bool(e.cover_only):
+				eq(int(e.reached), 0, "%s: %s is cover only and nobody walks or climbs onto it" % [n, id])
+			else:
+				eq(int(e.reached), int(e.places), "%s: all of %s reached from the ground" % [n, id])
+				high = maxf(high, float(e.top))
+		ok(high >= 2.0, "%s: a reachable place 2\" up or more (%.1f)" % [n, high])
 		var c := TurfScenario.stand_spot(b, Vector2(18, 18))
 		ok(c[0].distance_to(Vector2(18, 18)) < 4.0, "%s: room near the centre for a marker" % n)
+		# Every spot a scenario can put an objective at lands where a fighter can get to it
+		# without a jump: never on a container or crates nobody can climb.
+		var reach := TurfTableGen.ground_reach(t)
+		var zones := ["edges", "raid"] + (["corners"] if t.pieces.size() > 0 and n in ["highrise", "stacks"] else [])
+		for zk in zones:
+			for o in TurfTableGen.objective_spots(zk, 36.0):
+				var at: Array = TurfScenario.stand_spot(b, o.at)
+				var node := t.node_at(at[0], float(at[1]))
+				ok(node >= 0 and reach.has(node), "%s: %s (%s) lands at (%.1f, %.1f) %.1f\" up, reached from the ground" % [n, o.what, zk, at[0].x, at[0].y, at[1]])

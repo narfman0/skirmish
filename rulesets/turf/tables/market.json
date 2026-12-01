@@ -162,7 +162,8 @@
    "size": [
     3,
     1.2
-   ]
+   ],
+   "cover_only": true
   },
   {
    "id": "stall2",
@@ -181,7 +182,8 @@
    "size": [
     1.2,
     3
-   ]
+   ],
+   "cover_only": true
   },
   {
    "id": "rubble1",
@@ -380,6 +382,7 @@
     3,
     1.2
    ],
+   "cover_only": true,
    "rotation": 180
   },
   {
@@ -400,6 +403,7 @@
     1.2,
     3
    ],
+   "cover_only": true,
    "rotation": 180
   },
   {

@@ -19,14 +19,20 @@ def circle(id, kind, look, traits, h, x, y, r):
     return {"id": id, "kind": kind, "look": look, "traits": traits, "height": h, "shape": "circle", "at": [x, y], "radius": r}
 
 SOLID = ["elevated", "blocks_sight"]
-def container(id, x, y, rot=0, h=2.5): return rect(id, "container", "container", SOLID, h, x, y, 5, 2.5, rotation=rot)
-def crates(id, x, y, h=1.2, w=2, d=2): return rect(id, "crates", "crates", SOLID, h, x, y, w, d)
+# Containers and crates have no way up (nothing is climbed by its sides, rulebook section 5):
+# they are cover and sight blockers, marked "cover_only" so the checks know it is meant. One
+# that is lived in may be given a ladder instead (cover=False).
+def container(id, x, y, rot=0, h=2.5, cover=True):
+    p = rect(id, "container", "container", SOLID, h, x, y, 5, 2.5, rotation=rot)
+    if cover: p["cover_only"] = True
+    return p
+def crates(id, x, y, h=1.2, w=2, d=2): return rect(id, "crates", "crates", SOLID, h, x, y, w, d, cover_only=True)
 def wall(id, x, y, w, d, h=0.8): return rect(id, "barricade", "barricade", ["impassable", "blocks_sight"], h, x, y, w, d)
 def high_wall(id, x, y, w, d, h=3.5): return rect(id, "ruin wall", "ruin_wall", ["impassable", "blocks_sight"], h, x, y, w, d)
 def rubble(id, x, y, r=1.5): return circle(id, "rubble", "rubble", ["cover"], 0.5, x, y, r)
 def hazard(id, x, y, r=1.2): return circle(id, "hazard", "hazard", ["hazard"], 0.1, x, y, r)
 def deck(id, x, y, w, d, h=3.0, look="gantry"): return rect(id, look, look, ["elevated"], h, x, y, w, d, base=h - 0.25)
-def ladder(id, x, y, h, w=1.0, d=0.5): return rect(id, "ladder", "ladder", ["ladder"], h, x, y, w, d)
+def ladder(id, x, y, h, w=1.0, d=0.5, **extra): return rect(id, "ladder", "ladder", ["ladder"], h, x, y, w, d, **extra)
 def stairs(id, x, y, w, d, h, rot): return rect(id, "stairs", "stairs", [], h, x, y, w, d, slope=[0, h], rotation=rot)
 def tower(id, x, y, w, d, floors, h, look="storey_tower"): return rect(id, "tower", look, SOLID, h, x, y, w, d, floors=floors)
 def block(id, x, y, w, d, h, look="building"): return rect(id, "block", look, SOLID, h, x, y, w, d)
@@ -93,7 +99,8 @@ TABLES = [
       rubble("rubble1", 9, 21), wall("wall1", 18, 8, 6, 0.5),
   ]),
   table("docks", "Docks", [
-      deck("pier", 9, 15, 10, 3, 2.0, "deck"), stairs("pier_stairs", 9, 18, 4, 2, 2.0, 0),
+      deck("pier", 9, 15, 10, 3, 2.0, "deck"), stairs("pier_stairs", 6, 11.5, 4, 2, 2.0, 90),
+      ladder("pier_ladder", 12.5, 16.75, 2.0),
       container("box1", 20, 10, 0, 3.0), container("box2", 28, 16, 90, 3.0),
       crates("crates1", 15, 20, 1.2), crates("crates2", 4, 23, 1.2, 1.5, 3),
       hazard("water", 18, 15, 1.5), wall("wall", 30, 9, 5, 0.5), rubble("nets", 23, 21, 1.3),
@@ -121,14 +128,16 @@ TABLES = [
       crates("crates", 16.5, 7.5, 1.2, 2, 1.5), wall("wall", 12, 3.5, 4, 0.5), rubble("rubble", 4, 8, 1.3),
       rubble("square", 17, 17, 1.0),
   ]),
-  # Scaffold towers of four storeys joined by gantries at 6", container stacks to climb.
+  # Scaffold towers of four storeys joined by gantries at 6", container stacks lived in, with
+# ladders up them.
   table4("stacks", "The stacks", [
       storeys("scaffold", 12, 12, 4, 4, 4), ladder("scaffold_shaft", 10.75, 10.75, 12, 1, 1),
       rect("gantry", "gantry", "gantry", ["elevated"], 6, 18, 12, 8, 1.5, base=5.75),
       ladder("gantry_ladder", 18, 13.1, 6, 1, 0.5),
       stairs("scaffold_stairs", 12, 14.75, 4, 1.5, 3.0, 0),
-      container("box", 14, 7.75, 0, 2.5),
+      container("box", 14, 7.75, 0, 2.5, cover=False), ladder("box_ladder", 11.25, 7.75, 2.5, 0.5, 1.0),
       rect("box_top", "container", "container", SOLID, 5.0, 15.25, 7.75, 2.5, 2.5, base=2.5),
+      ladder("box_top_ladder", 13.75, 7.75, 5.0, 0.5, 1.0, base=2.5),
       crates("crates", 7.5, 15, 1.2, 1.5, 2), wall("wall", 3.5, 13, 0.5, 4), rubble("rubble", 16, 16.5, 1.2),
       hazard("oil", 8, 20.5, 1.0),
   ]),

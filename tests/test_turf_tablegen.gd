@@ -81,6 +81,56 @@ func test_the_checks_catch_broken_tables() -> void:
 	(piled.pieces as Array).append(first)
 	ok(_any(TurfTableGen.check(piled, ch), "overlap:"), "two pieces in one place")
 
+func test_the_reach_check_climbs_no_face_and_takes_gaps_both_ways() -> void:
+	var ch := {"kind": "yard", "height": "low", "crowd": "normal", "size": 36, "zones": "edges", "seed": 1}
+	# A 3" container: no face is climbed, so with no ladder nobody gets on it.
+	var box := {"id": "box", "kind": "container", "look": "container", "traits": ["elevated", "blocks_sight"], "height": 3.0,
+		"shape": "rect", "at": [10.0, 18.0], "size": [5.0, 2.5], "rotation": 0.0}
+	var bare := {"size": [36, 36], "pieces": [box]}
+	eq(int(TurfTableGen.reach_report(bare).box.reached), 0, "a container is not climbed by its sides")
+	ok(_any(TurfTableGen.check(bare, ch), "levels:"), "so a table with one fails the levels check")
+	var marked: Dictionary = box.duplicate(true)
+	marked["cover_only"] = true
+	ok(not _any(TurfTableGen.check({"size": [36, 36], "pieces": [marked]}, ch), "levels:"), "marked cover only, it passes")
+	var ladder := {"id": "ladder", "kind": "ladder", "look": "ladder", "traits": ["ladder"], "height": 3.0,
+		"shape": "rect", "at": [10.0, 16.45], "size": [1.0, 0.6], "rotation": 0.0}
+	var laddered := {"size": [36, 36], "pieces": [box, ladder]}
+	ok(not _any(TurfTableGen.check(laddered, ch), "levels:"), "with a ladder it is reached")
+	eq(int(TurfTableGen.reach_report(laddered).box.reached), int(TurfTableGen.reach_report(laddered).box.places), "all of it")
+	# Two decks at 3" half an inch apart, a ladder to the east one only: the west one is reached
+	# across the gap, which the terrain records once, from its west end.
+	var west := {"id": "west", "kind": "deck", "look": "deck", "traits": ["elevated"], "height": 3.0, "base": 2.75,
+		"shape": "rect", "at": [14.0, 18.0], "size": [4.0, 2.0], "rotation": 0.0}
+	var east := {"id": "east", "kind": "deck", "look": "deck", "traits": ["elevated"], "height": 3.0, "base": 2.75,
+		"shape": "rect", "at": [18.75, 18.0], "size": [4.0, 2.0], "rotation": 0.0}
+	var up := {"id": "up", "kind": "ladder", "look": "ladder", "traits": ["ladder"], "height": 3.0,
+		"shape": "rect", "at": [21.0, 18.0], "size": [0.5, 1.0], "rotation": 0.0}
+	var decks := {"size": [36, 36], "pieces": [west, east, up]}
+	var t := TTTerrain.of(decks)
+	var from_west := false
+	for id in t.links:
+		var l: Dictionary = t.links[id]
+		if str(l.kind) == "gap" and t.node_xy[int(l.from)].x < 16.5 and t.node_xy[int(l.to)].x > 16.5:
+			from_west = true
+	ok(from_west, "the gap is recorded from the west deck")
+	var rep := TurfTableGen.reach_report(decks)
+	eq(int(rep.east.reached), int(rep.east.places), "the east deck up its ladder")
+	eq(int(rep.west.reached), int(rep.west.places), "the west deck across the gap from the east")
+	# Every short gap joins both its ends, whichever end the terrain recorded it from.
+	var adj := TurfTableGen._adjacency(t, false)
+	var both := 0
+	var one := 0
+	for id in t.links:
+		var l: Dictionary = t.links[id]
+		if str(l.kind) != "gap" or float(l.g) > TurfRules.FREE_GAP:
+			continue
+		if (adj.get(int(l.from), []) as Array).has(int(l.to)) and (adj.get(int(l.to), []) as Array).has(int(l.from)):
+			both += 1
+		else:
+			one += 1
+	ok(both > 0, "short gaps between the decks (%d)" % both)
+	eq(one, 0, "none taken one way only")
+
 func _any(probs: Array, prefix: String) -> bool:
 	for p in probs:
 		if str(p).begins_with(prefix):

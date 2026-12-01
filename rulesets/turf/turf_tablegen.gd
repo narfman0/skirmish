@@ -11,8 +11,10 @@
 ## never the battle's dice; every draw an integer and every length on a quarter-inch grid,
 ## so the same choices give the same table byte for byte anywhere):
 ##   1. structures of the kind and height (buildings, towers, decks, stacks), each with its
-##      own way up (a ladder inside joins every floor; stairs, outside ladders, climbable
-##      faces), kept out of the deployment zones and off the objectives;
+##      own way up (a ladder inside joins every floor; stairs, outside ladders: no face is
+##      climbed) or marked cover only ("cover_only": containers in a yard or works, crates
+##      and stalls, a shed without a ladder), kept out of the deployment zones and off the
+##      objectives;
 ##   2. bridges between buildings that face each other, at a floor both have;
 ##   3. screens: while a line of sight joins two gangs' zones, a wall, container or block
 ##      across it;
@@ -36,7 +38,7 @@ const KIND_TEXT := {
 	"ruins": "Broken walls and roofless shells, rubble, gutted towers.",
 }
 const HEIGHTS := ["flat", "low", "tall"]
-const HEIGHT_TEXT := {"flat": "nothing to climb but crates", "low": "one or two storeys", "tall": "three to five storeys"}
+const HEIGHT_TEXT := {"flat": "nothing to climb: walls and crates for cover", "low": "one or two storeys", "tall": "three to five storeys"}
 const CROWDS := ["sparse", "normal", "dense"]
 const SIZES := [30, 36, 48]
 const ZONE_KINDS := ["edges", "corners", "raid", "ambush"]
@@ -59,13 +61,15 @@ const ZONE_OPEN := 0.85
 const BIG_ZONE_OPEN := 0.6
 ## Objectives: a spot within this of where the scenario puts them.
 const OBJECTIVE_NUDGE := 3.0
-const OBJECTIVE_HIGH := 3.1
 ## Sight between zones: eyes this far apart along a zone's edge, blockers shrunk by this.
 const EYE_STEP := 0.25
 const SHRINK := 0.15
 ## A piece blocks sight between bases on the ground when it stops lines from 0.25" to 1".
 const SIGHT_TALL := 1.05
 const SIGHT_BASE := 0.2
+## A piece with no way up by design (containers at work, crates, stalls, a shed with no
+## ladder): its top is cover, not a place to fight from, and the reach check passes it by.
+const COVER_ONLY := {"cover_only": true}
 
 # ── Choices and codes ────────────────────────────────────────────────────────
 
@@ -270,12 +274,13 @@ static func objective_spots(zones: String, s: float) -> Array:
 ##   symmetry    the table is its own image under the choices' symmetry
 ##   height      flat: nothing to stand on over 1.5"; low: nothing over 6.5"; tall: a
 ##               structure of three to five storeys, nothing over 15"
-##   climbs      no climb taller than 6"
+##   climbs      no ladder climb taller than 6"
 ##   zones       each deployment zone clear (only low cover; a raid's half or an ambush's
 ##               centre may hold walls but nothing to stand on or hazards) and open
 ##               (85%, or 60% for the big ones), its edge open to fighters coming on late
-##   levels      every place to stand reached from the ground without a jump test, and
-##               the ground reached back from it
+##   levels      every place to stand reached from the ground without a jump test or a
+##               face climbed (stairs, ramps, ladders), except on pieces marked cover only;
+##               and the ground reached back from every place
 ##   paths       every zone joined to every other on the ground
 ##   objectives  each spot a scenario puts an objective at has open, reachable ground
 ##               within 2" (not in a hazard)
@@ -377,8 +382,8 @@ static func _check_height(t: TTTerrain, layout: Dictionary, c: Dictionary, probs
 				probs.append("height: a place %.1f\" up" % top)
 	for id in t.links:
 		var l: Dictionary = t.links[id]
-		if str(l.kind) == "up" and float(l.d) > CLIMB_MAX + 1e-3:
-			probs.append("climbs: a climb of %.1f\"" % float(l.d))
+		if str(l.kind) == "up" and bool(l.get("ladder", false)) and float(l.d) > CLIMB_MAX + 1e-3:
+			probs.append("climbs: a ladder climb of %.1f\"" % float(l.d))
 			break
 
 static func _check_zones(t: TTTerrain, layout: Dictionary, zl: Array, s: float, probs: Array) -> void:
@@ -445,10 +450,12 @@ static func _check_zones(t: TTTerrain, layout: Dictionary, zl: Array, s: float, 
 				if along > 0 and float(free) / along < 0.6:
 					probs.append("zones: zone %d's %s edge is %.0f%% open" % [z.side, e, 100.0 * free / along])
 
-## Nodes reached from the ground of the first zone without a jump test (climbs up to 6",
-## steps down up to 2", ladders, gaps up to 1"), and nodes from which the ground is reached
-## again (the same, and jumps down of up to 6": a fighter on a container gets off it as on
-## a hand-made table). Returns the reached set.
+## Nodes reached from the ground of the first zone without a jump test (walking, stairs,
+## ramps, ladders up to 6", steps down up to 2", gaps up to 1"; no face is climbed), and
+## nodes from which the ground is reached again (the same, and jumps down of up to 6": a
+## fighter who jumped onto a container gets off it as on a hand-made table). A place on a
+## piece marked "cover_only" need not be reached (it is cover by design); it must still have
+## a way down. Returns the reached set.
 static func _check_levels(t: TTTerrain, zl: Array, probs: Array) -> Dictionary:
 	var start := _zone_ground(t, zl[0])
 	if start.is_empty():
@@ -460,7 +467,7 @@ static func _check_levels(t: TTTerrain, zl: Array, probs: Array) -> Dictionary:
 	var stuck := 0
 	var where := Vector3.ZERO
 	for n in t.node_h.size():
-		if not fwd.has(n):
+		if not fwd.has(n) and not _cover_only(t, n):
 			lost += 1
 			where = Vector3(t.node_xy[n].x, t.node_xy[n].y, t.node_h[n])
 		elif not back.has(n):
@@ -471,6 +478,47 @@ static func _check_levels(t: TTTerrain, zl: Array, probs: Array) -> Dictionary:
 	if stuck > 0:
 		probs.append("levels: %d places have no way back down without a jump (one at %.1f, %.1f, %.1f\" up)" % [stuck, where.x, where.y, where.z])
 	return fwd
+
+## Is this node on a piece the layout marks cover only ("cover_only": no way up is meant;
+## a fighter may still land on it by a jump or a fall)?
+static func _cover_only(t: TTTerrain, n: int) -> bool:
+	var pi := int(t.surfaces[t.node_s[n]].piece)
+	return pi >= 0 and bool(t.pieces[pi].src.get("cover_only", false))
+
+## Of every piece with a place to stand above the ground, how much is reached from the
+## ground by walking, stairs, ramps, ladders, steps down to 2" and gaps to 1" (no jump test,
+## no face climbed): {piece id: {"places": nodes, "reached": nodes, "top": its highest
+## place, "cover_only": as the layout marks it}}. For tables made by hand and by the
+## generator alike (tools/turf_reach.gd prints it).
+static func reach_report(layout: Dictionary) -> Dictionary:
+	var t := TTTerrain.of(layout)
+	var fwd := ground_reach(t)
+	return _report(t, fwd)
+
+## The nodes reached from anywhere on the ground with no jump test and no face climbed:
+## {node: true}.
+static func ground_reach(t: TTTerrain) -> Dictionary:
+	var start: Array = []
+	for n in t.node_h.size():
+		if t.node_s[n] == 0:
+			start.append(n)
+	return _bfs(t, start, false, false)
+
+static func _report(t: TTTerrain, fwd: Dictionary) -> Dictionary:
+	var out := {}
+	for n in t.node_h.size():
+		var pi := int(t.surfaces[t.node_s[n]].piece)
+		if pi < 0 or t.node_h[n] < TTTerrain.STEP:
+			continue
+		var pc: Dictionary = t.pieces[pi]
+		if not out.has(pc.id):
+			out[pc.id] = {"places": 0, "reached": 0, "top": 0.0, "cover_only": bool(pc.src.get("cover_only", false))}
+		var e: Dictionary = out[pc.id]
+		e.places += 1
+		e.top = maxf(float(e.top), t.node_h[n])
+		if fwd.has(n):
+			e.reached += 1
+	return out
 
 static func _zone_ground(t: TTTerrain, z: Dictionary) -> Array:
 	var out: Array = []
@@ -513,18 +561,26 @@ static func _adjacency(t: TTTerrain, reverse: bool, drops: bool = false) -> Dict
 				to = m
 			elif t.links.has(m):
 				var l: Dictionary = t.links[m]
-				if int(l.from) != n:
+				# A gap is recorded once, from one end, and joins both ways; a climb or drop
+				# goes one way.
+				var other := -1
+				if int(l.from) == n:
+					other = int(l.to)
+				elif str(l.kind) == "gap" and int(l.to) == n:
+					other = int(l.from)
+				if other < 0:
 					continue
 				var ok := false
 				match str(l.kind):
 					"up":
-						ok = float(l.d) <= CLIMB_MAX + 1e-3
+						# Up only by a ladder: no face is climbed.
+						ok = bool(l.get("ladder", false)) and float(l.d) <= CLIMB_MAX + 1e-3
 					"down":
 						ok = bool(l.get("ladder", false)) or float(l.d) <= (TurfRules.MAX_DROP if drops else TurfRules.FREE_DROP) + 1e-3
 					"gap":
 						ok = float(l.g) <= TurfRules.FREE_GAP + 1e-3
 				if ok:
-					to = int(l.to)
+					to = other
 			if to < 0:
 				continue
 			var a := to if reverse else n
@@ -566,9 +622,8 @@ static func _check_objectives(t: TTTerrain, c: Dictionary, s: float, reach: Dict
 			probs.append("objectives: %s at (%.1f, %.1f) has no open, reachable ground within %.0f\"" % [o.what, o.at.x, o.at.y, OBJECTIVE_NUDGE])
 
 ## Where the scenario would put an objective asked for at p (TurfScenario.stand_spot: the
-## first spot outward, in half-inch rings, where a base fits, on its lowest level) is
-## within OBJECTIVE_NUDGE of p, no more than 3" up (a crate may land on a container), out
-## of hazards, and reached from the ground without a jump.
+## first spot outward, in half-inch rings, where a base fits on the ground) is within
+## OBJECTIVE_NUDGE of p, out of hazards, and reached from the ground without a jump.
 static func _open_near(t: TTTerrain, p: Vector2, reach: Dictionary) -> bool:
 	var s := t.size
 	for ring in 25:
@@ -578,11 +633,11 @@ static func _open_near(t: TTTerrain, p: Vector2, reach: Dictionary) -> bool:
 			var q := p + Vector2.RIGHT.rotated(TAU * k / n) * r
 			q = Vector2(clampf(q.x, 1.0, s.x - 1.0), clampf(q.y, 1.0, s.y - 1.0))
 			var lv := t.stand_list(q)
-			if lv.is_empty():
+			if lv.is_empty() or float(lv[0][0]) > TurfScenario.GROUND:
 				continue
 			# The first spot it finds is where it goes.
 			var z := float(lv[0][0])
-			if r > OBJECTIVE_NUDGE or z > OBJECTIVE_HIGH or t.traits_at(q, z).has("hazard"):
+			if r > OBJECTIVE_NUDGE or t.traits_at(q, z).has("hazard"):
 				return false
 			var node := t.node_at(q, z)
 			return node >= 0 and reach.has(node)
@@ -1145,14 +1200,23 @@ class _Gen:
 			out.append(_rect("stairs", "stairs", [], TurfTableGen.STOREY, w * 0.5 - sl * 0.5, d * 0.5 + 0.75, sl, 1.5, {"slope": [0, TurfTableGen.STOREY]}))
 		return out
 
-	## A solid block to climb onto (a shed, a container): faces climbable.
+	## A solid block (a shed, a container): no face is climbed, so with no ladder it is cover
+	## only.
 	func _block(w: float, d: float, h: float, look: String) -> Array:
-		return [_rect("block", look, ["elevated", "blocks_sight"], h, 0, 0, w, d)]
+		return [_rect("block", look, ["elevated", "blocks_sight"], h, 0, 0, w, d, COVER_ONLY)]
 
-	## Two containers, the upper one on half of the lower.
+	## A block lived in (a shed in the streets) with a ladder up one long face, its top a
+	## place to fight from.
+	func _block_with_ladder(w: float, d: float, h: float, look: String) -> Array:
+		var out := _block(w, d, h, look)
+		(out[0] as Dictionary).erase("cover_only")
+		out.append(_rect("ladder", "ladder", ["ladder"], h, _q(-w * 0.5 + 0.75, w * 0.5 - 0.75), d * 0.5 + 0.3, 1, 0.6))
+		return out
+
+	## Two containers, the upper one on half of the lower; at work, so no ladder: cover only.
 	func _stack() -> Array:
-		return [_rect("container", "container", ["elevated", "blocks_sight"], 2.5, 0, 0, 5, 2.5),
-			_rect("container", "container", ["elevated", "blocks_sight"], 5.0, 1.25, 0, 2.5, 2.5, {"base": 2.5})]
+		return [_rect("container", "container", ["elevated", "blocks_sight"], 2.5, 0, 0, 5, 2.5, COVER_ONLY),
+			_rect("container", "container", ["elevated", "blocks_sight"], 5.0, 1.25, 0, 2.5, 2.5, {"base": 2.5, "cover_only": true})]
 
 	## A deck on legs h up, with a ladder at one end (and stairs at the other when low).
 	func _deck(w: float, d: float, h: float, look: String, stairs: bool) -> Array:
@@ -1211,6 +1275,8 @@ class _Gen:
 						cat = "blocker"
 					elif _chance(55):
 						local = _building(2, _q(4.5, 6.5), _q(4.0, 5.5), "building", true, _chance(60))
+					elif _chance(40):
+						local = _block_with_ladder(_q(3.5, 5.0), _q(3.0, 4.0), 3.0, "building")
 					else:
 						local = _block(_q(3.5, 5.0), _q(3.0, 4.0), 3.0, "building")
 				"works":
@@ -1412,7 +1478,7 @@ class _Gen:
 			match c.kind:
 				"yard", "streets":
 					if not flat or len < 2.0:
-						return [_rect("crates", "crates", ["elevated", "blocks_sight"], 1.2, 0, 0, len, 1.25)]
+						return [_rect("crates", "crates", ["elevated", "blocks_sight"], 1.2, 0, 0, len, 1.25, COVER_ONLY)]
 					return [_rect("wall", "barricade", ["impassable", "blocks_sight"], 1.2, 0, 0, len, 0.5)]
 				"works":
 					return [_rect("pipes", "pipes", ["impassable", "blocks_sight"], 1.2, 0, 0, len, 1.0)]
@@ -1421,11 +1487,11 @@ class _Gen:
 			"yard":
 				if flat:
 					return [_rect("wreck", "wreck", ["impassable", "blocks_sight"], 1.6, 0, 0, _q(3.5, 4.5), 2.0)]
-				return [_rect("container", "container", ["elevated", "blocks_sight"], 2.5, 0, 0, 5, 2.5)]
+				return [_rect("container", "container", ["elevated", "blocks_sight"], 2.5, 0, 0, 5, 2.5, COVER_ONLY)]
 			"streets":
 				if flat:
 					return [_rect("house", "building", ["impassable", "blocks_sight"], 3.0, 0, 0, _q(3.5, 5.0), 3.0)]
-				return [_rect("block", "building", ["elevated", "blocks_sight"], 3.0, 0, 0, _q(3.5, 5.0), 3.0)]
+				return [_rect("block", "building", ["elevated", "blocks_sight"], 3.0, 0, 0, _q(3.5, 5.0), 3.0, COVER_ONLY)]
 			"works":
 				return [_rect("pipes", "pipes", ["impassable", "blocks_sight"], 1.2, 0, 0, _q(4.0, 6.0), 1.0)]
 		return [_rect("wall", "ruin_wall", ["impassable", "blocks_sight"], 3.5, 0, 0, _q(3.0, 5.0), 0.6)]
@@ -1453,10 +1519,10 @@ class _Gen:
 		match c.kind:
 			"yard":
 				if roll < 40:
-					local = [_rect("crates", "crates", ["elevated", "blocks_sight"], 1.2, 0, 0, _q(1.5, 2.5), _q(1.5, 2.0))]
+					local = [_rect("crates", "crates", ["elevated", "blocks_sight"], 1.2, 0, 0, _q(1.5, 2.5), _q(1.5, 2.0), COVER_ONLY)]
 					cat = "raised"
 				elif roll < 60 and c.height != "flat":
-					local = [_rect("container", "container", ["elevated", "blocks_sight"], 2.5, 0, 0, 5, 2.5)]
+					local = [_rect("container", "container", ["elevated", "blocks_sight"], 2.5, 0, 0, 5, 2.5, COVER_ONLY)]
 					cat = "raised"
 				elif roll < 80:
 					local = _wall(_q(2.5, 4.0), false, "barricade")
@@ -1464,7 +1530,7 @@ class _Gen:
 					local = [_circle("rubble", "rubble", ["cover"], 0.5, 0, 0, _q(1.0, 1.75))]
 			"streets":
 				if roll < 35:
-					local = [_rect("stall", "crates", ["elevated", "blocks_sight"], 1.1, 0, 0, _q(2.0, 3.0), 1.25)]
+					local = [_rect("stall", "crates", ["elevated", "blocks_sight"], 1.1, 0, 0, _q(2.0, 3.0), 1.25, COVER_ONLY)]
 					cat = "raised"
 				elif roll < 60:
 					local = _wall(_q(2.5, 4.5), false, "barricade")
@@ -1478,7 +1544,7 @@ class _Gen:
 					local = [_rect("pipes", "pipes", ["impassable", "blocks_sight"], 1.2, 0, 0, _q(3.0, 6.0), 1.0)]
 					cat = "blocker"
 				elif roll < 60:
-					local = [_rect("crates", "crates", ["elevated", "blocks_sight"], 1.2, 0, 0, _q(1.5, 2.0), _q(1.5, 2.0))]
+					local = [_rect("crates", "crates", ["elevated", "blocks_sight"], 1.2, 0, 0, _q(1.5, 2.0), _q(1.5, 2.0), COVER_ONLY)]
 					cat = "raised"
 				elif roll < 80:
 					local = _wall(_q(2.5, 4.0), false, "barricade")

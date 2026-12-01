@@ -119,7 +119,11 @@ static func build(p: TableMap.Piece) -> Node3D:
 		"stairs", "rock_ramp":
 			_ramp(root, p, w, d)
 		"ladder":
-			_ladder(root, w, d, h)
+			# From its base (a ladder may stand on a container) to its top.
+			var lb := p.base * I
+			_ladder(root, w, d, h - lb)
+			for part in root.get_children():
+				(part as Node3D).position.y += lb
 		"wires", "geyser", "hazard":
 			_hazard(root, p, w, d, rng)
 		_:
