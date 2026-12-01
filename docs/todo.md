@@ -41,9 +41,9 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   four kinds of place, three heights, three crowds, three sizes, every table checked and
   the same from every seat, a code to share, a preview on the setup screen, online made by
   the server, kept whole in saves, replays and records.
-- [ ] **Bruisers against Mob** sits near the top of the 35-65 band: about 0.58 over many
-  seeds, 0.62 to 0.70 for some seeds' random gangs, on the old tables and the new alike,
-  before and after the tall tables. A gang question, left to the owner.
+- [ ] **Bruisers against Mob** sits at the top of the 35-65 band: 0.63 over 1,200 games on the
+  six older tables, the same before and after the tall tables, so a balance run of 10 or 20
+  games a table fails on it now and then (0.70 seen). A gang question, left to the owner.
 - [ ] **Stairs inside buildings.** Floors have no openings, so a building's storeys are
   joined by a ladder inside; stairs reach only the first floor from outside.
 - [ ] **Walls of buildings are walked through**: a hollow piece stops sight from outside but
