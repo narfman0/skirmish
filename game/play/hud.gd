@@ -24,6 +24,8 @@ signal result_choice(choice: String)
 signal speed_toggled
 ## The level control was clicked: show fewer levels (or all again).
 signal levels_clicked
+## The level control's Lower / Higher: step = -1 cuts one level lower, +1 one higher.
+signal level_step(step: int)
 ## A button of a question was pressed (its value).
 signal answered(value: Variant)
 signal next_unit
@@ -34,6 +36,8 @@ var turn_lbl: RichTextLabel
 var score_lbl: RichTextLabel
 var chips: HBoxContainer
 var levels_btn: Button
+## Lower / Higher beside the level control (hidden on a table with nothing to cut).
+var level_steps: HBoxContainer
 var save_btn: Button
 var mission_panel: PanelContainer
 var mission_text: RichTextLabel
@@ -348,8 +352,22 @@ func _build_tools() -> void:
 	speed_btn.name = "Tool_speed"
 	log_btn = add.call("Log", "Hide or show the battle log [L]", toggle_log)
 	log_btn.name = "Tool_log"
-	levels_btn = add.call("Levels: all", "Cut the table away above a level, to see and pick what is under roofs and decks", func(): levels_clicked.emit())
+	levels_btn = add.call("Levels: all", "Cut the table away above a level, to see and pick what is under roofs, floors and decks (steps down, then all again)", func(): levels_clicked.emit())
 	levels_btn.name = "Tool_levels"
+	# One level down or up at a time, so any storey of a tall building is two taps away
+	# from the next.
+	var steps := HBoxContainer.new()
+	steps.add_theme_constant_override("separation", 4)
+	steps.name = "LevelSteps"
+	tool_col.add_child(steps)
+	for spec in [["Lower", -1, "Cut the table one level lower [ [ ]"], ["Higher", 1, "Show one level more [ ] ]"]]:
+		var sb2 := UI.button(str(spec[0]), func(): level_step.emit(int(spec[1])))
+		sb2.add_theme_font_size_override("font_size", 13)
+		sb2.tooltip_text = str(spec[2])
+		sb2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb2.name = "Tool_level_" + ("down" if int(spec[1]) < 0 else "up")
+		steps.add_child(sb2)
+	level_steps = steps
 	scenario_btn = add.call("Scenario", "Show or hide the scenario: what wins, how many rounds", func(): panel_open = not panel_open; set_panel(panel_text))
 	scenario_btn.name = "Tool_scenario"
 	save_btn = add.call("Save", "Save the battle to go on with it later", func(): result_choice.emit("save"))
@@ -373,9 +391,12 @@ func set_panel(text: String) -> void:
 		mission_text.text = text
 	mission_panel.visible = panel_open
 
-func set_levels(text: String) -> void:
+func set_levels(text: String, count: int = 2) -> void:
 	if levels_btn != null:
 		levels_btn.text = text
+		levels_btn.visible = count > 1
+	if level_steps != null:
+		level_steps.visible = count > 2
 
 ## who: "you", "computer" or "player" (another person, online); "" goes by `human`.
 func set_turn(round_no: int, rounds: int, active: int, human: bool, phase: String, controller: String = "") -> void:

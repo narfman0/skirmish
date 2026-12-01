@@ -406,7 +406,15 @@ static func figure_material(_outlined: bool = true) -> ShaderMaterial:
 		var ol := ShaderMaterial.new()
 		ol.shader = load("res://game/looks/shaders/figure_outline.gdshader")
 		_fig_mat.next_pass = ol
+		ol.next_pass = ghost_material(false)
 	return _fig_mat
+
+## The pass that shows a figure through whatever hides it (figure_ghost.gdshader).
+static func ghost_material(textured: bool) -> ShaderMaterial:
+	var g := ShaderMaterial.new()
+	g.shader = load("res://game/looks/shaders/figure_tex_ghost.gdshader" if textured else "res://game/looks/shaders/figure_ghost.gdshader")
+	g.render_priority = 2
+	return g
 
 ## The bases' material: their colours are in the mesh (one mesh per side).
 static func base_material() -> StandardMaterial3D:
@@ -439,6 +447,7 @@ static func toon_scene(root: Node) -> Array:
 				var ol := ShaderMaterial.new()
 				ol.shader = load("res://game/looks/shaders/figure_tex_outline.gdshader")
 				m.next_pass = ol
+				ol.next_pass = ghost_material(true)
 				_fig_tex_mats[key] = m
 			mi.set_surface_override_material(si, _fig_tex_mats[key])
 		out.append(mi)

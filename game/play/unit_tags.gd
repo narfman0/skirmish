@@ -6,6 +6,8 @@ class_name UnitTags
 extends Control
 
 var tags := {}  # unit id -> PanelContainer
+## The colour of the height on a tag.
+const HEIGHT_COLOR := Color(0.62, 0.8, 1.0)
 ## Words rising off units during playback: [{"id", "label", "age", "delay", "life"}].
 var floaters: Array = []
 ## Unit names without the gang's shared first word ("Gang Leader" -> "Leader").
@@ -194,6 +196,10 @@ func _fill(p: PanelContainer, v: UnitView, selected: bool, hovered: bool) -> voi
 	var extra := str(d.get("tag", ""))
 	if extra != "":
 		t += " " + UI.paint(extra)
+	# Up off the ground: how high, so which storey or deck it is on reads at any camera.
+	var z := float(d.get("z", 0.0))
+	if z >= 0.6:
+		t += " [color=#%s]%d\" up[/color]" % [UI.hex(HEIGHT_COLOR), roundi(z)]
 	var r: RichTextLabel = p.get_node("Text")
 	if r.text != t:
 		r.text = t

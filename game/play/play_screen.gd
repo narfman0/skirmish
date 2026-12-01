@@ -109,6 +109,7 @@ func _ready() -> void:
 	hud.extra_picked.connect(_pick_extra)
 	hud.result_choice.connect(_on_result)
 	hud.levels_clicked.connect(_cycle_levels)
+	hud.level_step.connect(_step_level)
 	hud.answered.connect(_answer)
 	hud.next_unit.connect(func(): if _my_turn() and not _deploying(): _next_unit())
 	hud.recenter.connect(func(): cam.recenter())
@@ -147,19 +148,8 @@ func begin(s: GameSession) -> void:
 	range_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	range_mm.visible = false
 	add_child(range_mm)
-	# The level control steps down through the heights people stand at on this table.
-	var hs: Array = []
-	for sf in m.terrain.surfaces:
-		var h := snappedf(float(sf.h), 0.5)
-		if h > 0.5 and not hs.has(h) and sf.kind != "slope":
-			hs.append(h)
-	hs.sort()
-	hs.reverse()
-	level_options = [1000.0]
-	for h in hs.slice(1) if hs.size() > 1 else []:
-		level_options.append(h + 1.0)
-	if not hs.is_empty():
-		level_options.append(1.0)
+	level_options = level_cuts(m.terrain)
+	level_i = 0
 	_show_levels()
 	_build_views(st)
 	hud.tags.short_names = UnitTags.shorten(st.units, s.sides())
@@ -1326,6 +1316,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_log"):
 		hud.toggle_log()
 		return
+	if event.is_action_pressed("level_down"):
+		_step_level(-1)
+		return
+	if event.is_action_pressed("level_up"):
+		_step_level(1)
+		return
 	if ended and looking and event.is_action_pressed("cancel"):
 		_back_to_result()
 		return
@@ -1629,14 +1625,16 @@ func _show_range() -> void:
 			far = o
 		near = minf(near, float(o.dest.reach))
 	var d := unit_data(sel)
-	var key := "%d|%s|%s|%s|%s" % [sel, str(d.get("pos")), str(d.get("z", 0.0)), str(far.id), str(near)]
+	var key := "%d|%s|%s|%s|%s|%d" % [sel, str(d.get("pos")), str(d.get("z", 0.0)), str(far.id), str(near), level_i]
 	if key != _range_key:
 		_range_key = key
 		var mr := session.move_range(sel, str(far.id))
 		if mr.is_empty():
 			return
 		var reach := float(mr.get("reach", far.dest.reach))
-		var spots: Array = (mr.get("spots", []) as Array).filter(func(sp): return float(sp[3]) <= reach)
+		# Spots on levels the level control has cut away are not shaded (they would float).
+		var cut_at: float = level_options[level_i]
+		var spots: Array = (mr.get("spots", []) as Array).filter(func(sp): return float(sp[3]) <= reach and float(sp[2]) < cut_at - 0.05)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
@@ -1707,15 +1705,49 @@ func _rect_outline(r: Array, margin: float, color: Color) -> MeshInstance3D:
 
 # ── Levels: what is cut away ─────────────────────────────────────────────────
 
+## The heights the level control cuts at, highest first: everything, then just over each
+## level people stand on (roofs, floors, decks 2" up or more; levels within an inch of each
+## other are one), down to the ground.
+static func level_cuts(t: TTTerrain) -> Array:
+	var hs: Array = []
+	for sf in t.surfaces:
+		var h := snappedf(float(sf.h), 0.5)
+		if h >= 2.0 and not hs.has(h) and sf.kind != "slope":
+			hs.append(h)
+	hs.sort()
+	hs.reverse()
+	var kept: Array = []
+	for h in hs:
+		if kept.is_empty() or float(kept[-1]) - h > 1.0:
+			kept.append(h)
+	var out: Array = [1000.0]
+	for h in kept.slice(1) if kept.size() > 1 else []:
+		out.append(h + 1.0)
+	if not kept.is_empty():
+		out.append(1.0)
+	return out
+
 func _cycle_levels() -> void:
 	level_i = (level_i + 1) % level_options.size()
+	_levels_changed()
+
+## One level lower (step -1) or higher (+1), stopping at the ground and at everything.
+func _step_level(step: int) -> void:
+	var i := clampi(level_i - step, 0, level_options.size() - 1)
+	if i == level_i:
+		return
+	level_i = i
+	_levels_changed()
+
+func _levels_changed() -> void:
 	_show_levels()
 	_hover_key = ""
+	_range_key = ""
 	_redraw()
 
 func _show_levels() -> void:
 	var h: float = level_options[level_i]
-	hud.set_levels("Levels: all" if h >= 999.0 else ("Levels: ground" if h <= 1.0 else "Levels: up to %d\"" % roundi(h - 1.0)))
+	hud.set_levels("Levels: all" if h >= 999.0 else ("Levels: ground" if h <= 1.0 else "Levels: up to %d\"" % roundi(h - 1.0)), level_options.size())
 	_update_cut()
 
 ## Cuts the table away where it hides the unit being ordered or what it aims at (roofs,
