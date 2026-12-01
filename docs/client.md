@@ -291,7 +291,7 @@ tools/client_shots.sh <dir>                                         # pictures: 
   floors) and `tools/table_shots.gd` (generated tables, the setup screen's generator);
   `tools/door_shots.sh <dir>` runs `tools/door_shots.gd` on both renderers at 1920x1080 and
   a phone's size by touch (each hand-made table with buildings at a door, shut and open; a
-  move preview through a shut door, the order bar's Shut door, the door swinging in play).
+  move preview through a shut door, the order bar's Shut door, the door the move opened, after it).
 
 ## Known gaps
 

@@ -1,7 +1,7 @@
 ## Pictures of doors (under Xvfb, like tools/storey_shots.gd): each hand-made table with
 ## buildings, close in on a door shut and then with every door open; on the first table a
 ## move preview through a shut door (the 2" it costs), the order bar's Shut door choice, the
-## same move with the door shut behind, and the door swinging open as the move plays.
+## same move with the door shut behind, and the door the move opened, after it.
 ##   ... -s res://tools/door_shots.gd -- out=<dir> [tables=towers,foundry,...] [seed=5]
 ## Doors are opened for the "open" pictures and fighters put by the door by hand (a picture
 ## tool's shortcut, as in storey_shots.gd); everything else is the real play screen.
@@ -104,14 +104,21 @@ func _move_through(s: LocalSession, d: Dictionary, outward: Vector2, yaw: float,
 	await _shot("%s_order_shut" % tname)
 	p.toggle_shut(str(d.id))
 	await _frames(5)
+	# Played at its own pace.
+	var speed := p.speed_i
+	p.speed_i = 0
 	p._confirm()
-	await _frames(14)
-	await _shot("%s_door_swinging" % tname)
-	for i in 240:
+	for i in 600:
 		if not p.playing:
 			break
 		await process_frame
-	await _frames(20)
+	p.speed_i = speed
+	# The door it opened, from outside (held there: a hot seat swings the camera round).
+	var look := TableView.world(d.at, float(d.z) + 1.0)
+	for i in 30:
+		p.cam._goal_yaw = INF
+		p.cam.snap(look, 10.0, yaw)
+		await process_frame
 	await _shot("%s_door_after" % tname)
 
 func _doors_all(s: LocalSession, open: bool) -> void:
