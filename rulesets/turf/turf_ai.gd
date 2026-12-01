@@ -151,6 +151,9 @@ static func choose(b: TTBattle, u: TurfFighter) -> Dictionary:
 	if u.rattled:
 		if u.has_gear("tonic") and not u.once.has("tonic"):
 			return act("tonic")
+		# Rattled again after rallying this activation: nothing is left but to end it.
+		if u.free_used.has("rally"):
+			return act("end")
 		return act("rally")
 	# A leader brings friends along first.
 	if first and u.role in ["boss", "second"]:
