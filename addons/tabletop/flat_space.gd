@@ -338,6 +338,9 @@ func _switch_off(u: TTUnit, ctx: Dictionary, opts: Dictionary, _target: TTUnit, 
 		if float(e[0]) <= max_gap + 1e-4:
 			break
 		off.append(e[1])
+	# No face climbs: up only by stairs, ramps and ladders.
+	if not bool(opts.get("climb_faces", true)):
+		off.append_array(t.climbs)
 	for id in off:
 		t.astar.set_point_disabled(id, true)
 	return off
@@ -504,7 +507,8 @@ func _crossing(a: Vector2, b: Vector2, leg: Dictionary) -> Array:
 			return []
 		var low := a.lerp(b, float(kl) / n)
 		var high := a.lerp(b, float(kh) / n)
-		if not terrain.climbable(low, high, hi_s, lo_h, hi_h):
+		# A climb the search made by a ladder stays on the ladder: no face elsewhere instead.
+		if not terrain.can_climb(low, high, hi_s, lo_h, hi_h, not bool(leg.get("ladder", false))):
 			return []
 		return [low, high]
 	var last_hi := -1
@@ -519,7 +523,12 @@ func _crossing(a: Vector2, b: Vector2, leg: Dictionary) -> Array:
 		if (k - last_hi) * step > 2.0:
 			return []
 		if on_lo[k]:
-			return [a.lerp(b, float(last_hi) / n), a.lerp(b, float(k) / n)]
+			var top := a.lerp(b, float(last_hi) / n)
+			var foot := a.lerp(b, float(k) / n)
+			# Down a ladder is climbed where the ladder is, not off an edge beside it.
+			if bool(leg.get("ladder", false)) and not terrain.can_climb(foot, top, hi_s, lo_h, hi_h, false):
+				return []
+			return [top, foot]
 		if on_hi[k]:
 			return []
 	return []

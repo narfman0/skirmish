@@ -93,7 +93,9 @@ func cover_kind(target: TTUnit, from: TTUnit) -> String:
 ## (entering terrain with that trait limits the whole move to cap inches), "ignore" (traits
 ## that cap nothing), "free_drop" (inches of drop that are plain movement), "max_jump" (the
 ## most a unit may drop), "free_gap" (a gap crossed as plain movement), "max_gap" (the widest
-## gap that may be jumped), "jumps" (false: no jumps at all, plain movement only).
+## gap that may be jumped), "jumps" (false: no jumps at all, plain movement only),
+## "climb_faces" (false: nothing is climbed but ladders; up is by stairs, ramps and ladders
+## only. Default true: a face low enough or marked climbable may be climbed).
 ## Returns {"end": Vector2, "end_z": float, "inches": float, "path": [Vector2],
 ## "heights": [float], "crossed": [traits], "jumps": [{"kind": "drop" | "gap", "at",
 ## "at_z", "bottom", "bottom_z", "height" (the fall if missed), "length" (inches jumped)}],

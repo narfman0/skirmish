@@ -20,6 +20,9 @@
 ##                 from slope[0] at one end to slope[1] at the other; solid beneath
 ##   ladder        joins the surfaces inside its footprint by climbing, from its base up to
 ##                 its height (a ladder 6" tall against a taller wall reaches 6" and no higher)
+##   climb         (a key) whether the top may be climbed by its faces (default: a solid block
+##                 an inch or more tall); a query may allow no face climbs at all (TTFlatSpace's
+##                 "climb_faces" option), and then only a ladder goes up
 ##   blocks_sight  stops lines of sight from its base to its height (units standing in a
 ##                 hollow or walk-in piece see out of it)
 ## Floors, roofs, decks and ramps always stop lines of sight through them.
@@ -77,6 +80,9 @@ var node_xy := PackedVector2Array()
 var links := {}
 var downs: Array = []
 var gaps: Array = []
+## The "up" connectors that climb a face (not a ladder): a query that allows no face climbs
+## switches them all off. Climbs by a ladder are never here.
+var climbs: Array = []
 ## Node ids inside each piece (at its levels), for paths that avoid a piece.
 var piece_nodes: Array = []
 var astar := AStar3D.new()
@@ -551,6 +557,8 @@ func _vertical(next: Array, hi: int, lo: int, climbable: bool, ladder: bool = fa
 		astar.connect_points(lo, cu, false)
 		astar.connect_points(cu, hi, false)
 		links[cu] = {"kind": "up", "d": d, "g": 0.0, "from": lo, "to": hi, "ladder": ladder}
+		if not ladder:
+			climbs.append(cu)
 
 func _has_near(ci: int, h: float) -> bool:
 	return _near(ci, h) >= 0
@@ -585,7 +593,12 @@ func _ladder_reaches(ci: int, lo: float, hi: float) -> bool:
 ## May a base climb from low (at height lo_h) up to high (at height hi_h, on surface high_s)
 ## here: the higher surface can be climbed, or a ladder at either end reaches?
 func climbable(low: Vector2, high: Vector2, high_s: int, lo_h: float = 0.0, hi_h: float = -1.0) -> bool:
-	if high_s >= 0 and surfaces[high_s].climb:
+	return can_climb(low, high, high_s, lo_h, hi_h, true)
+
+## As climbable, saying whether a face may be climbed at all: with faces false, only a
+## ladder at either end will do.
+func can_climb(low: Vector2, high: Vector2, high_s: int, lo_h: float, hi_h: float, faces: bool) -> bool:
+	if faces and high_s >= 0 and surfaces[high_s].climb:
 		return true
 	if hi_h < 0.0:
 		hi_h = surfaces[high_s].h if high_s >= 0 else 0.0
