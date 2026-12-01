@@ -1052,7 +1052,7 @@ class _Gen:
 					for k in keep_big:
 						if (k as Rect2).intersects(fr):
 							return false
-				if not TurfTableGen._doorway(p) and not (p.traits as Array).has("ladder") and float(sp.lo) < 1.0:
+				if _blocks_walk(p) and not TurfTableGen._doorway(p):
 					for k in keep_doors:
 						if (k as Rect2).intersects(fr):
 							return false
@@ -1142,7 +1142,7 @@ class _Gen:
 				if _blocks_walk(q):
 					_mark(blocked, q)
 				if TurfTableGen._doorway(q) and float(q.get("base", 0.0)) < 0.5:
-					keep_doors.append((sp.rect as Rect2).grow(1.5))
+					keep_doors.append((sp.rect as Rect2).grow(1.0))
 
 	## Tries spots for a module until one is free. area: where its centre may go. Returns the
 	## pieces placed ([] if none fitted).

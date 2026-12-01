@@ -228,7 +228,7 @@ both have; screens (walls, containers, blocks, pipes, or tarps and thickets that
 but not feet) until no line of sight joins two sides' zones; cover to the crowd; a hazard
 or two. A building's ways in are doors (a ruin's are openings): two on its ground floor (its
 back and its left), one at the top of its outside stairs, one where its deck (a tower's at
-6") or a bridge meets a storey; nothing standing on the ground is placed within 1.5" of a
+6") or a bridge meets a storey; nothing that blocks feet is placed within 1" of a
 ground-floor doorway, and a building's walls count as blocking the ground when a piece is
 checked for cutting ground off. The reach check goes through doors (a shut one can be
 opened); the sight check takes every door shut, as they start. Every piece is placed with its images under the table's symmetry (a half turn for
