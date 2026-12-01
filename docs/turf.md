@@ -214,7 +214,8 @@ off from the first zone. Its draws are integers from its own `RandomNumberGenera
 grid; the battle's dice are never touched.
 
 **The checks** (`TurfTableGen.check`; a try that fails any is thrown away and the next
-made, up to 60; `make` reports the tries):
+made, up to 60; `make` reports the tries; from the 30th try a building may stand where a
+Grab crate can fall, its ground floor taking the crate):
 
 - every piece on the table; no two overlap (a ladder may stand in or against what it
   climbs; a container may stand on another); the table is its own image;

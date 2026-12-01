@@ -4,7 +4,8 @@
 ## Every combination of the choices given (all of each by default), seeds from..from+n-1.
 ## Prints a line per combination (made, failed, tries mean and most, ms mean and most) and
 ## one RESULT line. same=1 also makes each table twice and compares the bytes; each table's
-## md5 goes to the HASH lines (to compare across processes and platforms).
+## md5 goes to the HASH lines (to compare across processes and platforms). skip=<file>:
+## combinations already done, one "kind-height-crowd-size|zones" a line (from COMBO lines).
 extends SceneTree
 
 func _init() -> void:
@@ -21,6 +22,12 @@ func _init() -> void:
 				for s in str(opt.size).split(","):
 					for z in str(opt.zones).split(","):
 						combos.append({"kind": k, "height": h, "crowd": c, "size": int(s), "zones": z})
+	if opt.has("skip"):
+		var done := {}
+		for line in FileAccess.get_file_as_string(str(opt.skip)).split("\n"):
+			if line.strip_edges() != "":
+				done[line.strip_edges()] = true
+		combos = combos.filter(func(cb): return not done.has("%s-%s-%s-%d|%s" % [cb.kind, cb.height, cb.crowd, cb.size, cb.zones]))
 	var sh := str(opt.shard).split("/")
 	var si := int(sh[0])
 	var sn := maxi(1, int(sh[1]))
