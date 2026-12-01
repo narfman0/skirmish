@@ -187,7 +187,10 @@ floors and roof of a building, a ramp or stairs. A fighter stands on one level; 
 can stand at the same spot on two levels.
 
 - **Climbing.** A fighter may climb a ladder, or a face that is low enough or marked as
-  climbable. Climbing counts its height against the move (a 3" climb costs 3").
+  climbable. Climbing counts its height against the move (a 3" climb costs 3"). A climb is
+  made whole in one move or not at all: a fighter who can't pay for all of it stops at its
+  foot. A ladder reaches from its foot to its top and no higher; a ladder inside a building
+  joins each floor to the next.
 - **Ramps and stairs** are walked: the distance along them counts.
 - **Stepping down** up to 2" counts its height against the move, like a climb.
 - **Jumping down** from 2" to 6": the drop itself costs nothing, but the fighter takes a
@@ -198,9 +201,9 @@ can stand at the same spot on two levels.
   rounded up) + 1 (2" needs 3+, 4" needs 5+). Fail and the fighter falls into the gap.
   Nobody jumps a gap wider than 4".
 - **Falling.** A fighter who falls lands on the first surface below and takes a hit with
-  Punch equal to half the height fallen (rounded up, at least 1), Pierce 0, Damage 1, with
-  no armour roll. If still Up afterwards, they are Pinned. A fall ends the fighter's
-  activation.
+  Punch equal to half the height fallen (rounded up, at least 1), Pierce 0, with no armour
+  roll. Its Damage is 1, or 2 for a fall of more than 6", or 3 for more than 12". If still
+  Up afterwards, they are Pinned. A fall ends the fighter's activation.
 - A fighter pushed over an edge (by a Shove) falls the same way.
 
 **Hazards.** A fighter who ends a move in a hazard (fire, a pit of something nasty: the table
@@ -208,7 +211,9 @@ marks them) takes a hit with Punch 3, Pierce 0, Damage 1.
 
 *Designer's note.* Jumping is a gamble with plain odds you can read off the table. Height buys
 shots (section 6) and safety; the price is ladders, the risk of the drop, and the fact that
-a Shove near an edge can end your fighter's day.
+a Shove near an edge can end your fighter's day. On tall tables a building may be five storeys
+high: climbing it takes a fighter most of two activations, and a fall from its roof is
+likely to take them Out.
 
 ## 6. Shooting
 

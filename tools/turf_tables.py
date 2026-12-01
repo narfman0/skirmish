@@ -40,6 +40,33 @@ def mirror(p):
         q["rotation"] = (p.get("rotation", 0) + 180) % 360
     return q
 
+def rot90(p, k):
+    """The piece turned k quarter turns about the table's centre (x, y) -> (W - y, x)."""
+    q = json.loads(json.dumps(p))
+    if k == 0:
+        return q
+    q["id"] = "%s_r%d" % (p["id"], k)
+    x, y = p["at"]
+    for _ in range(k):
+        x, y = W - y, x
+    q["at"] = [x, y]
+    if q["shape"] == "rect":
+        q["rotation"] = (p.get("rotation", 0) + 90 * k) % 360
+    return q
+
+def table4(name, title, quarter, centre=()):
+    """A table the same from every corner: the quarter turned four times about the centre,
+    so two, three or four gangs all see the same table."""
+    pieces = [rot90(p, k) for k in range(4) for p in quarter] + list(centre)
+    return {"id": name, "name": title, "size": [W, H], "pieces": pieces}
+
+def storeys(id, x, y, w, d, n, look="storey_tower", storey=3.0, roof=True):
+    """A building of n storeys, storey inches each: hollow, a floor at every storey, a roof
+    on top (or none for a ruin); inside it is cover (walls with windows)."""
+    floors = [storey * i for i in range(1, n)]
+    traits = (["elevated"] if roof else []) + ["blocks_sight", "cover"]
+    return rect(id, "building", look, traits, storey * n, x, y, w, d, floors=floors)
+
 def table(name, title, half, centre=()):
     pieces = list(half) + [mirror(p) for p in half] + list(centre)
     return {"id": name, "name": title, "size": [W, H], "pieces": pieces}
@@ -83,6 +110,28 @@ TABLES = [
       hazard("pit1", 16, 21, 1.4), hazard("pit2", 28, 8, 1.2),
       container("furnace", 7, 12, 0, 3.0), crates("crates", 30, 20, 1.2), rubble("slag", 21, 9, 1.4),
   ], [tower("hall", 18, 18, 4, 4, [3], 6), ladder("hall_ladder", 18, 18, 6, 1, 1)]),
+  # Four towers of five storeys round a small square, a terrace of three storeys against
+  # each, bridges across the alleys at the third and fourth floors.
+  table4("highrise", "Highrise", [
+      storeys("tower", 13, 13, 6, 6, 5), ladder("tower_shaft", 10.75, 10.75, 15, 1, 1),
+      storeys("terrace", 8, 14, 4, 4, 3, "building"), ladder("terrace_shaft", 6.75, 15.25, 9, 1, 1),
+      stairs("tower_stairs", 13.5, 9.25, 4, 1.5, 3.0, 0),
+      rect("bridge9", "bridge", "bridge", ["elevated"], 9, 18, 12.5, 4, 1.5, base=8.75),
+      rect("bridge12", "bridge", "bridge", ["elevated"], 12, 18, 15.0, 4, 1.2, base=11.75),
+      crates("crates", 16.5, 7.5, 1.2, 2, 1.5), wall("wall", 12, 3.5, 4, 0.5), rubble("rubble", 4, 8, 1.3),
+      rubble("square", 17, 17, 1.0),
+  ]),
+  # Scaffold towers of four storeys joined by gantries at 6", container stacks to climb.
+  table4("stacks", "The stacks", [
+      storeys("scaffold", 12, 12, 4, 4, 4), ladder("scaffold_shaft", 10.75, 10.75, 12, 1, 1),
+      rect("gantry", "gantry", "gantry", ["elevated"], 6, 18, 12, 8, 1.5, base=5.75),
+      ladder("gantry_ladder", 18, 13.1, 6, 1, 0.5),
+      stairs("scaffold_stairs", 12, 14.75, 4, 1.5, 3.0, 0),
+      container("box", 14, 7.75, 0, 2.5),
+      rect("box_top", "container", "container", SOLID, 5.0, 15.25, 7.75, 2.5, 2.5, base=2.5),
+      crates("crates", 7.5, 15, 1.2, 1.5, 2), wall("wall", 3.5, 13, 0.5, 4), rubble("rubble", 16, 16.5, 1.2),
+      hazard("oil", 8, 20.5, 1.0),
+  ]),
 ]
 
 def show(t):

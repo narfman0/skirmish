@@ -504,7 +504,7 @@ func _crossing(a: Vector2, b: Vector2, leg: Dictionary) -> Array:
 			return []
 		var low := a.lerp(b, float(kl) / n)
 		var high := a.lerp(b, float(kh) / n)
-		if not terrain.climbable(low, high, hi_s):
+		if not terrain.climbable(low, high, hi_s, lo_h, hi_h):
 			return []
 		return [low, high]
 	var last_hi := -1

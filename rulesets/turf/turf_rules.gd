@@ -34,6 +34,8 @@ const QUICK_START := 2.0
 const FREE_DROP := 2.0
 const SURE_DROP := 3.0
 const MAX_DROP := 6.0
+## A fall longer than this does one more Damage, and one more again past twice it.
+const LONG_FALL := 6.0
 const FREE_GAP := 1.0
 const MAX_GAP := 4.0
 const HIGH_GROUND := 3.0
@@ -777,6 +779,10 @@ func _do(b: TTBattle, u: TurfFighter, action: String, params: Dictionary) -> Dic
 			return {"end": true}
 	return {}
 
+## The Damage of a fall of h inches: 1, 2 for more than LONG_FALL, 3 for more than twice it.
+static func fall_damage(h: float) -> int:
+	return 1 + (1 if h > LONG_FALL + 1e-4 else 0) + (1 if h > LONG_FALL * 2.0 + 1e-4 else 0)
+
 ## Moves a fighter along a planned move: each jump is tested in turn, a failed one falls.
 ## Returns {"inches", "fell", "end"}.
 func follow(b: TTBattle, u: TurfFighter, plan: Dictionary, kind: String) -> Dictionary:
@@ -815,15 +821,16 @@ func jump_test(b: TTBattle, u: TurfFighter, j: Dictionary) -> Dictionary:
 	return {"pass": r >= n, "roll": r, "need": n}
 
 ## A fall from an edge at `at` (height from_z) toward `bottom`: lands on the first surface
-## below, takes a hit of Punch half the height (rounded up, at least 1), no armour roll,
-## and is Pinned if still Up.
+## below, takes a hit of Punch half the height (rounded up, at least 1) and Damage 1 (2 for
+## a fall of more than 6", 3 for more than 12"), no armour roll, and is Pinned if still Up.
 func fall(b: TTBattle, u: TurfFighter, at: Vector2, bottom: Vector2, from_z: float) -> void:
 	var land := b.space.landing(u, at, bottom, from_z)
 	b.space.place(u, land.at, land.z)
 	var h := maxf(0.0, from_z - float(land.z))
 	var punch := maxi(1, ceili(h / 2.0 - 0.001))
-	b.record("fall", {"unit": u.id, "name": u.name, "height": h, "punch": punch, "at": u.pos, "z": u.elev})
-	wound(b, u, {"id": "fall", "punch": punch, "pierce": 0, "damage": 1, "traits": {}}, null, 0, false, {"no_armour": true})
+	var dmg := fall_damage(h)
+	b.record("fall", {"unit": u.id, "name": u.name, "height": h, "punch": punch, "damage": dmg, "at": u.pos, "z": u.elev})
+	wound(b, u, {"id": "fall", "punch": punch, "pierce": 0, "damage": dmg, "traits": {}}, null, 0, false, {"no_armour": true})
 	if u.is_up():
 		u.pinned = true
 

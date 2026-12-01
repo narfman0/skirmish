@@ -1,0 +1,867 @@
+{
+ "id": "stacks",
+ "name": "The stacks",
+ "size": [
+  36.0,
+  36.0
+ ],
+ "pieces": [
+  {
+   "id": "scaffold",
+   "kind": "building",
+   "look": "storey_tower",
+   "traits": [
+    "elevated",
+    "blocks_sight",
+    "cover"
+   ],
+   "height": 12.0,
+   "shape": "rect",
+   "at": [
+    12,
+    12
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "floors": [
+    3.0,
+    6.0,
+    9.0
+   ]
+  },
+  {
+   "id": "scaffold_shaft",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 12,
+   "shape": "rect",
+   "at": [
+    10.75,
+    10.75
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "gantry",
+   "kind": "gantry",
+   "look": "gantry",
+   "traits": [
+    "elevated"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    18,
+    12
+   ],
+   "size": [
+    8,
+    1.5
+   ],
+   "base": 5.75
+  },
+  {
+   "id": "gantry_ladder",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    18,
+    13.1
+   ],
+   "size": [
+    1,
+    0.5
+   ]
+  },
+  {
+   "id": "scaffold_stairs",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    12,
+    14.75
+   ],
+   "size": [
+    4,
+    1.5
+   ],
+   "slope": [
+    0,
+    3.0
+   ],
+   "rotation": 0
+  },
+  {
+   "id": "box",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 2.5,
+   "shape": "rect",
+   "at": [
+    14,
+    7.75
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 0
+  },
+  {
+   "id": "box_top",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5.0,
+   "shape": "rect",
+   "at": [
+    15.25,
+    7.75
+   ],
+   "size": [
+    2.5,
+    2.5
+   ],
+   "base": 2.5
+  },
+  {
+   "id": "crates",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    7.5,
+    15
+   ],
+   "size": [
+    1.5,
+    2
+   ]
+  },
+  {
+   "id": "wall",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    3.5,
+    13
+   ],
+   "size": [
+    0.5,
+    4
+   ]
+  },
+  {
+   "id": "rubble",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    16,
+    16.5
+   ],
+   "radius": 1.2
+  },
+  {
+   "id": "oil",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    8,
+    20.5
+   ],
+   "radius": 1.0
+  },
+  {
+   "id": "scaffold_r1",
+   "kind": "building",
+   "look": "storey_tower",
+   "traits": [
+    "elevated",
+    "blocks_sight",
+    "cover"
+   ],
+   "height": 12.0,
+   "shape": "rect",
+   "at": [
+    24.0,
+    12
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "floors": [
+    3.0,
+    6.0,
+    9.0
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "scaffold_shaft_r1",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 12,
+   "shape": "rect",
+   "at": [
+    25.25,
+    10.75
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "gantry_r1",
+   "kind": "gantry",
+   "look": "gantry",
+   "traits": [
+    "elevated"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    24.0,
+    18
+   ],
+   "size": [
+    8,
+    1.5
+   ],
+   "base": 5.75,
+   "rotation": 90
+  },
+  {
+   "id": "gantry_ladder_r1",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    22.9,
+    18
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "scaffold_stairs_r1",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    21.25,
+    12
+   ],
+   "size": [
+    4,
+    1.5
+   ],
+   "slope": [
+    0,
+    3.0
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "box_r1",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 2.5,
+   "shape": "rect",
+   "at": [
+    28.25,
+    14
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "box_top_r1",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5.0,
+   "shape": "rect",
+   "at": [
+    28.25,
+    15.25
+   ],
+   "size": [
+    2.5,
+    2.5
+   ],
+   "base": 2.5,
+   "rotation": 90
+  },
+  {
+   "id": "crates_r1",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    21.0,
+    7.5
+   ],
+   "size": [
+    1.5,
+    2
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "wall_r1",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    23.0,
+    3.5
+   ],
+   "size": [
+    0.5,
+    4
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "rubble_r1",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    19.5,
+    16
+   ],
+   "radius": 1.2
+  },
+  {
+   "id": "oil_r1",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    15.5,
+    8
+   ],
+   "radius": 1.0
+  },
+  {
+   "id": "scaffold_r2",
+   "kind": "building",
+   "look": "storey_tower",
+   "traits": [
+    "elevated",
+    "blocks_sight",
+    "cover"
+   ],
+   "height": 12.0,
+   "shape": "rect",
+   "at": [
+    24.0,
+    24.0
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "floors": [
+    3.0,
+    6.0,
+    9.0
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "scaffold_shaft_r2",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 12,
+   "shape": "rect",
+   "at": [
+    25.25,
+    25.25
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "gantry_r2",
+   "kind": "gantry",
+   "look": "gantry",
+   "traits": [
+    "elevated"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    18.0,
+    24.0
+   ],
+   "size": [
+    8,
+    1.5
+   ],
+   "base": 5.75,
+   "rotation": 180
+  },
+  {
+   "id": "gantry_ladder_r2",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    18.0,
+    22.9
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "scaffold_stairs_r2",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    24.0,
+    21.25
+   ],
+   "size": [
+    4,
+    1.5
+   ],
+   "slope": [
+    0,
+    3.0
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "box_r2",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 2.5,
+   "shape": "rect",
+   "at": [
+    22.0,
+    28.25
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "box_top_r2",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5.0,
+   "shape": "rect",
+   "at": [
+    20.75,
+    28.25
+   ],
+   "size": [
+    2.5,
+    2.5
+   ],
+   "base": 2.5,
+   "rotation": 180
+  },
+  {
+   "id": "crates_r2",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    28.5,
+    21.0
+   ],
+   "size": [
+    1.5,
+    2
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "wall_r2",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    32.5,
+    23.0
+   ],
+   "size": [
+    0.5,
+    4
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "rubble_r2",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    20.0,
+    19.5
+   ],
+   "radius": 1.2
+  },
+  {
+   "id": "oil_r2",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    28.0,
+    15.5
+   ],
+   "radius": 1.0
+  },
+  {
+   "id": "scaffold_r3",
+   "kind": "building",
+   "look": "storey_tower",
+   "traits": [
+    "elevated",
+    "blocks_sight",
+    "cover"
+   ],
+   "height": 12.0,
+   "shape": "rect",
+   "at": [
+    12.0,
+    24.0
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "floors": [
+    3.0,
+    6.0,
+    9.0
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "scaffold_shaft_r3",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 12,
+   "shape": "rect",
+   "at": [
+    10.75,
+    25.25
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "gantry_r3",
+   "kind": "gantry",
+   "look": "gantry",
+   "traits": [
+    "elevated"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    12.0,
+    18.0
+   ],
+   "size": [
+    8,
+    1.5
+   ],
+   "base": 5.75,
+   "rotation": 270
+  },
+  {
+   "id": "gantry_ladder_r3",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    13.100000000000001,
+    18.0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "scaffold_stairs_r3",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    14.75,
+    24.0
+   ],
+   "size": [
+    4,
+    1.5
+   ],
+   "slope": [
+    0,
+    3.0
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "box_r3",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 2.5,
+   "shape": "rect",
+   "at": [
+    7.75,
+    22.0
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "box_top_r3",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5.0,
+   "shape": "rect",
+   "at": [
+    7.75,
+    20.75
+   ],
+   "size": [
+    2.5,
+    2.5
+   ],
+   "base": 2.5,
+   "rotation": 270
+  },
+  {
+   "id": "crates_r3",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    15.0,
+    28.5
+   ],
+   "size": [
+    1.5,
+    2
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "wall_r3",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    13.0,
+    32.5
+   ],
+   "size": [
+    0.5,
+    4
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "rubble_r3",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    16.5,
+    20.0
+   ],
+   "radius": 1.2
+  },
+  {
+   "id": "oil_r3",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    20.5,
+    28.0
+   ],
+   "radius": 1.0
+  }
+ ]
+}

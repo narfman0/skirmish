@@ -18,7 +18,8 @@
 ##                 its ground floor, each floor and (if elevated) its roof can be stood on
 ##   slope         (a key) a ramp or stairs: a rect whose surface rises along its own x axis
 ##                 from slope[0] at one end to slope[1] at the other; solid beneath
-##   ladder        joins the surfaces inside its footprint by climbing
+##   ladder        joins the surfaces inside its footprint by climbing, from its base up to
+##                 its height (a ladder 6" tall against a taller wall reaches 6" and no higher)
 ##   blocks_sight  stops lines of sight from its base to its height (units standing in a
 ##                 hollow or walk-in piece see out of it)
 ## Floors, roofs, decks and ramps always stop lines of sight through them.
@@ -61,8 +62,11 @@ var cell_pieces: Array = []
 var cell_nodes: Array = []
 ## Per cell: the highest solid thing in it (for gaps).
 var cell_top := PackedFloat32Array()
-## Per cell: is it inside a ladder.
+## Per cell: is it inside a ladder, and the heights the ladders there reach (lowest base,
+## highest top).
 var cell_ladder := PackedByteArray()
+var cell_ladder_lo := PackedFloat32Array()
+var cell_ladder_hi := PackedFloat32Array()
 var node_h := PackedFloat32Array()
 var node_s := PackedInt32Array()
 var node_xy := PackedVector2Array()
@@ -360,6 +364,8 @@ func _build_cells() -> void:
 	cell_nodes.resize(n)
 	cell_top.resize(n)
 	cell_ladder.resize(n)
+	cell_ladder_lo.resize(n)
+	cell_ladder_hi.resize(n)
 	for ci in n:
 		cell_pieces[ci] = PackedInt32Array()
 		cell_nodes[ci] = PackedInt32Array()
@@ -379,7 +385,14 @@ func _build_cells() -> void:
 				cell_pieces[ci] = arr
 				var c := cell_center(ci)
 				if ladder and Geometry2D.is_point_in_polygon(c, lad_poly):
+					var lb: float = pieces[i].base
+					var lt: float = pieces[i].height
+					if cell_ladder[ci] == 1:
+						lb = minf(lb, cell_ladder_lo[ci])
+						lt = maxf(lt, cell_ladder_hi[ci])
 					cell_ladder[ci] = 1
+					cell_ladder_lo[ci] = lb
+					cell_ladder_hi[ci] = lt
 				if Geometry2D.is_point_in_polygon(c, pieces[i].poly):
 					var top := 0.0
 					for iv in pieces[i].occ:
@@ -459,14 +472,14 @@ func _build_graph() -> void:
 						var lo := _highest_below(cj, hh - STEP)
 						if lo < 0:
 							continue
-						var climbable: bool = surfaces[node_s[hi]].climb or cell_ladder[ci] == 1 or cell_ladder[cj] == 1
+						var climbable: bool = surfaces[node_s[hi]].climb or _ladder_reaches(ci, node_h[lo], hh) or _ladder_reaches(cj, node_h[lo], hh)
 						_vertical(next, hi, lo, climbable)
 						break
 			# A ladder inside a piece joins the storeys stacked in its own cell.
 			if cell_ladder[ci] == 1:
 				var ids: PackedInt32Array = cell_nodes[ci]
 				for k in range(1, ids.size()):
-					if node_h[ids[k]] - node_h[ids[k - 1]] > STEP:
+					if node_h[ids[k]] - node_h[ids[k - 1]] > STEP and _ladder_reaches(ci, node_h[ids[k - 1]], node_h[ids[k]]):
 						_vertical(next, ids[k], ids[k - 1], true)
 	# Gaps: from the edge of a raised surface, across lower ground, to a surface at about
 	# the same height.
@@ -561,12 +574,18 @@ func _edge_node(x: int, y: int, h: float) -> bool:
 			return true
 	return false
 
-## May a base climb from low (on its surface) up to high here: the higher surface can be
-## climbed, or a ladder is at either end?
-func climbable(low: Vector2, high: Vector2, high_s: int) -> bool:
+## Does a ladder in this cell reach from height lo up to height hi?
+func _ladder_reaches(ci: int, lo: float, hi: float) -> bool:
+	return cell_ladder[ci] == 1 and lo >= cell_ladder_lo[ci] - STEP and hi <= cell_ladder_hi[ci] + STEP
+
+## May a base climb from low (at height lo_h) up to high (at height hi_h, on surface high_s)
+## here: the higher surface can be climbed, or a ladder at either end reaches?
+func climbable(low: Vector2, high: Vector2, high_s: int, lo_h: float = 0.0, hi_h: float = -1.0) -> bool:
 	if high_s >= 0 and surfaces[high_s].climb:
 		return true
-	return cell_ladder[cell_index(low)] == 1 or cell_ladder[cell_index(high)] == 1
+	if hi_h < 0.0:
+		hi_h = surfaces[high_s].h if high_s >= 0 else 0.0
+	return _ladder_reaches(cell_index(low), lo_h, hi_h) or _ladder_reaches(cell_index(high), lo_h, hi_h)
 
 ## The node a base at p, height z, stands on (or the nearest one on its level), or -1.
 func node_at(p: Vector2, z: float) -> int:

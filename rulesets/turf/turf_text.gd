@@ -86,7 +86,9 @@ static func describe(b: TTBattle, ev: Dictionary) -> Dictionary:
 			out.dice = "Jump %s" % _test(ev.roll, ev.need)
 			out.floats.append([int(u), "jump %s" % ("made" if ev.made else "missed"), "good" if ev.made else "bad"])
 		"fall":
-			out.line = "%s falls %s\" (a Punch %d hit, no armour)." % [me, TurfOrders._n(snappedf(float(ev.height), 0.5)), int(ev.punch)]
+			var fdmg := int(ev.get("damage", 1))
+			out.line = "%s falls %s\" (a Punch %d hit%s, no armour)." % [me, TurfOrders._n(snappedf(float(ev.height), 0.5)), int(ev.punch),
+				(", Damage %d" % fdmg) if fdmg > 1 else ""]
 			out.cue = {"kind": "drop", "unit": int(u), "at": ev.get("at"), "z": float(ev.get("z", 0.0))}
 			out.floats.append([int(u), "falls!", "bad"])
 		"hazard":
