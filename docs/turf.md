@@ -70,6 +70,11 @@ Everything in the rulebook, sections 3 to 14, with these exceptions and readings
   doors are shut after it, if the fighter did not fall or go Down. "Their base within 1" of
   its doorway" is `TTSpace.at_door(..., AT_DOOR)`. Doors as an objective (Work) are not
   built.
+- **A Lurker's set-up** (section 12): "where a fighter could walk to from the ground" is
+  `TTSpace.from_ground` under the Lurker's own move options with no jump (`move_opts(u,
+  {"no_jumps": true})`: stairs, ramps, ladders, doors opened on the way, steps down to 2",
+  gaps to 1"), from anywhere on the ground, however far, with nobody in the way
+  (`TurfDeploy.check`). The computer's spots go through the same check.
 - **Shooting at a target in base contact with an enemy of another gang** (three-way battles)
   is allowed; only a target Locked with one of the shooter's own friends is refused.
 - **Lines of sight, cover and distances** are the engine's (`TTFlatSpace`): nine rays from an

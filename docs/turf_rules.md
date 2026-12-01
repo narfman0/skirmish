@@ -503,8 +503,11 @@ A scenario says:
 
 Fighters are placed one at a time, gangs taking turns, attacker and defender as the scenario
 says: in Raid, Night run and Ambush the defender places all its fighters first; otherwise a
-roll-off decides who places first and the others follow in seat order round from them. A fighter with **Lurker** may be held back and
-placed after everyone else, anywhere at least 10" from every enemy.
+roll-off decides who places first and the others follow in seat order round from them. A
+fighter with **Lurker** may be held back and placed after everyone else, anywhere at least
+10" from every enemy that a fighter could walk to from the ground: by stairs, ramps, ladders
+and doors, with no jump (section 5). Never on a container, a stack of crates or anything
+else with no way up.
 
 ### Late arrivals
 
@@ -797,7 +800,7 @@ this appendix and the data agree.
 | Stubborn | Iron | When this fighter would go Down and is not already Battered, roll a die: on a 5+ the fighter is Battered instead. |
 | Second wind | Iron | Pulls together on a 2+ instead of a 4+. |
 | Unseen | Shadow | Can't be shot from more than 12 inches away while in cover. |
-| Lurker | Shadow | May set up anywhere at least 10 inches from every enemy instead of in the gang's zone, after the other fighters are placed. |
+| Lurker | Shadow | May set up anywhere at least 10 inches from every enemy that a fighter could walk to from the ground, instead of in the gang's zone, after the other fighters are placed. |
 | Blindside | Shadow | +1 to hit and +1 Punch in the Fight of a Charge that began where the target could not see this fighter. |
 | Fade | Shadow | After shooting, may move up to 2 inches as a free action. |
 | Safety in numbers | Gang | +1 to Nerve tests while two or more friends are within 3 inches. |

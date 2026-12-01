@@ -204,6 +204,10 @@ static func check(b: TTBattle, u: TurfFighter, at: Vector2, z: float = -1.0) -> 
 		for o in b.units:
 			if o.side != u.side and o.on_table() and b.space.distance_if_at(u, at, o, z) < LURK:
 				return "a Lurker sets up at least %d\" from every enemy" % int(LURK)
+		# Only where a fighter could walk to from the ground: by stairs, ramps, ladders and
+		# doors, no jump (section 12); never on a piece with no way up.
+		if not b.space.from_ground(u, at, z, (b.rules as TurfRules).move_opts(u, {"no_jumps": true})):
+			return "a Lurker sets up only where a fighter could walk to from the ground"
 	elif not in_zone(b, u.side, at):
 		return "outside the gang's deployment zone"
 	if not b.space.can_stand(u, at, z):

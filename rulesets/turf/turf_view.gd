@@ -296,7 +296,7 @@ static func deploy_state(b: TTBattle) -> Dictionary:
 	var out := {"side": side, "step": step, "units": waiting, "zones": zs, "anywhere": step == "lurk",
 		"area": TurfDeploy.zone(b, side).get("rects", [[0, 0, 0, 0]])[0], "circle": TurfDeploy.zone(b, side).get("circle", []), "buttons": []}
 	if step == "lurk":
-		out["text"] = "[b]Lurkers[/b]: place anywhere at least %d\" from every enemy." % int(TurfDeploy.LURK)
+		out["text"] = "[b]Lurkers[/b]: place anywhere at least %d\" from every enemy, where a fighter could walk to from the ground (no jump)." % int(TurfDeploy.LURK)
 		var away: Array = []
 		for o in b.units:
 			if o.side != side and o.on_table():

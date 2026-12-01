@@ -103,6 +103,12 @@ func set_doors(_state: Dictionary) -> void:
 func by_wall(_at: Vector2, _z: float = 0.0) -> bool:
 	return false
 
+## Is the spot (level z, or the lowest there) a place reached from the ground under these
+## move options (the same as plan_move's), from anywhere on the ground, however far, with
+## nobody in the way? A space with no levels: yes.
+func from_ground(_u: TTUnit, _at: Vector2, _z: float = -1.0, _opts: Dictionary = {}) -> bool:
+	return true
+
 ## Is a base standing at `at` (level z) at this door: on its storey, its edge within
 ## `within` inches of the doorway, on either side?
 func at_door(_id: String, _at: Vector2, _z: float, _within: float = 1.0) -> bool:

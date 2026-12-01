@@ -54,7 +54,8 @@ random legal gang; save and load (`user://gangs/`).
 **Deployment** as the scenario says: gangs place one fighter at a time in seat order; the
 zones are outlined (yours bright, the others dim), the ring under the pointer is green when
 the spot will do and red with the reason when not; Lurkers may be held back and placed
-later at least 10" from every enemy. Late arrivals come on later with Enter: they are
+later at least 10" from every enemy, where a fighter could walk to from the ground (not on
+a container or anything else with no way up). Late arrivals come on later with Enter: they are
 listed on the order bar as "off the table" until then.
 
 **An activation** is two actions. Pick a fighter (ringed when it may act; Tab or Next for

@@ -47,6 +47,8 @@ var layout: Dictionary = {"size": [48, 48], "pieces": []}
 ## set it). The rules keep it (set_door, set_doors); sight and paths read it.
 var door_state: Dictionary = {}
 var _shut_cache: Variant = null
+## ground_reach's answers, by terrain, options and door state (the space's, not the terrain's).
+var _ground_cache: Dictionary = {}
 
 ## Terrain pieces as TTTerrain parsed them ({"id", "kind", "traits", "height", "poly", ...}).
 var pieces: Array:
@@ -1278,6 +1280,51 @@ func route_preview(u: TTUnit, dest: Vector2, dest_z: float, max_inches: float, o
 ## A charge as the rules would make it, without logging it.
 func charge_preview(u: TTUnit, target: TTUnit, max_inches: float, opts: Dictionary = {}) -> Dictionary:
 	return plan_charge(u, target, max_inches, opts)
+
+## Every place reached from the ground under these options (the same ways as plan_move
+## and reach: drops, gaps, face climbs and doors switched as the options say), from
+## anywhere on the ground at once, however far, with nobody in the way: {node: true}.
+## Nothing moves; the answer is kept for the same terrain, options and door state.
+func ground_reach(u: TTUnit, opts: Dictionary = {}) -> Dictionary:
+	var t := terrain
+	var key := "%d|%s|%s" % [t.get_instance_id(), JSON.stringify(opts), JSON.stringify(door_state)]
+	if _ground_cache.has(key):
+		return _ground_cache[key]
+	var off := _switch_off(u, {"discs": [], "avoid": []}, opts, null, -1)
+	var seen := {}
+	var queue: Array = []
+	for n in t.node_h.size():
+		if t.node_s[n] == 0 and not t.astar.is_point_disabled(n):
+			seen[n] = true
+			queue.append(n)
+	var i := 0
+	while i < queue.size():
+		var n: int = queue[i]
+		i += 1
+		for m in t.astar.get_point_connections(n):
+			if seen.has(m) or t.astar.is_point_disabled(m):
+				continue
+			seen[m] = true
+			queue.append(m)
+	for id in off:
+		t.astar.set_point_disabled(id, false)
+	var out := {}
+	for n in seen:
+		if not t.links.has(n):
+			out[n] = true
+	if _ground_cache.size() > 16:
+		_ground_cache.clear()
+	_ground_cache[key] = out
+	return out
+
+## Is the spot (level z, or the lowest there) a place reached from the ground under these
+## options (ground_reach)?
+func from_ground(u: TTUnit, at: Vector2, z: float = -1.0, opts: Dictionary = {}) -> bool:
+	var s := terrain.stand_at(at, z)
+	if s.is_empty():
+		return false
+	var n := terrain.node_at(at, float(s[0]))
+	return n >= 0 and ground_reach(u, opts).has(n)
 
 ## How far the unit could get, for shading the table: the least cost to every surface cell
 ## within limit inches, by the rules' numbers in opts (climbs count up, drops over

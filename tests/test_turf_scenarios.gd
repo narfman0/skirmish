@@ -108,6 +108,60 @@ func test_a_lurker_sets_up_last_away_from_enemies() -> void:
 		if o.side == 1:
 			ok(b.space.distance(lk, o) >= 10.0, "10\" or more from %s" % o.name)
 
+## A Lurker sets up only where a fighter could walk to from the ground, by stairs, ramps,
+## ladders and doors with no jump (section 12): not on a container marked cover only, nor on
+## a shed with no way up, though both are 10" from every enemy; on a deck with a ladder and
+## on the ground, yes. The computer, who likes height, picks such a place too.
+func test_a_lurker_sets_up_only_where_a_fighter_could_walk_to() -> void:
+	var layout := {"id": "lurk_test", "size": [36, 36], "pieces": [
+		{"id": "shed", "kind": "block", "traits": ["elevated", "blocks_sight"], "height": 5.0,
+			"shape": "rect", "at": [18, 19], "size": [24, 8]},
+		{"id": "box", "kind": "container", "traits": ["elevated", "blocks_sight"], "height": 2.5,
+			"shape": "rect", "at": [5, 27], "size": [5, 2.5], "cover_only": true},
+		{"id": "deck", "kind": "deck", "traits": ["elevated"], "height": 3.0, "base": 2.75,
+			"shape": "rect", "at": [31, 27], "size": [4, 2]},
+		{"id": "deck_ladder", "kind": "ladder", "traits": ["ladder"], "height": 3.0,
+			"shape": "rect", "at": [31, 28.3], "size": [1, 0.6]},
+	]}
+	var r := _roster("shades", 4)
+	var lurker := {}
+	for e in r.fighters:
+		if e.type == "lurker":
+			lurker = e
+	if lurker.is_empty():
+		lurker = {"uid": "lk", "type": "lurker", "name": "Lurker", "gear": [], "skills": [], "adv": {}, "harm": {}}
+		r.fighters.append(lurker)
+	var uids: Array = [lurker.uid]
+	for e in r.fighters:
+		if e.uid != lurker.uid:
+			uids.append(e.uid)
+	var b := TurfMatch.prepare([r, _roster("mob", 2)], {"seed": 4, "scenario": "scrap", "crews": {0: uids}, "table": layout})
+	var lk: TurfFighter = null
+	for u in b.units:
+		if u.has_skill("lurker") and u.side == 0:
+			lk = u
+	while TurfDeploy.step(b) == "place" and TurfDeploy.turn(b) != 0:
+		TurfMatch.submit(b, TurfAI.deploy_command(b))
+	ok(not TurfDeploy.set_aside(b, lk).has("error"), "held back")
+	while TurfDeploy.step(b) == "place":
+		TurfMatch.submit(b, TurfAI.deploy_command(b))
+	eq(TurfDeploy.step(b), "lurk", "the Lurkers' step")
+	for o in b.units:
+		if o.side == 1 and o.on_table():
+			ok(o.pos.y < 7.0, "%s set up in the north zone" % o.name)
+	ok(TurfDeploy.check(b, lk, Vector2(18, 19), 5.0).contains("walk to from the ground"), "not on the shed: no way up")
+	ok(TurfDeploy.check(b, lk, Vector2(5, 27), 2.5).contains("walk to from the ground"), "not on the container: cover only")
+	eq(TurfDeploy.check(b, lk, Vector2(31, 27), 3.0), "", "on the deck, up its ladder")
+	eq(TurfDeploy.check(b, lk, Vector2(18, 25), 0.0), "", "on the ground")
+	var cmd := TurfAI.deploy_command(b)
+	var at := Vector2(float(cmd.at[0]), float(cmd.at[1]))
+	var on_shed := absf(at.x - 18.0) < 12.0 and absf(at.y - 19.0) < 4.0 and float(cmd.z) > 4.0
+	ok(not on_shed, "the computer does not set the Lurker on the shed: %s" % str(cmd))
+	ok(not TurfMatch.submit(b, cmd).has("error"), "the computer's spot is allowed")
+	var placed := TurfRules.fighter_by_id(b, int(cmd.unit))
+	ok(placed.deployed, "%s is placed" % placed.name)
+	ok(b.space.from_ground(placed, placed.pos, placed.elev, rules(b).move_opts(placed, {"no_jumps": true})), "and a fighter could walk there (%s, %.1f up)" % [str(placed.pos), placed.elev])
+
 func test_grab_crates_placed_picked_carried_banked_dropped() -> void:
 	var b := battle([], 2, "grab")
 	b.dice.force([1, 1, 3, 4, 3])

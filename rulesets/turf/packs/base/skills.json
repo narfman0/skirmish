@@ -168,7 +168,7 @@
    "id": "lurker",
    "name": "Lurker",
    "family": "shadow",
-   "text": "May set up anywhere at least 10 inches from every enemy instead of in the gang's zone, after the other fighters are placed."
+   "text": "May set up anywhere at least 10 inches from every enemy that a fighter could walk to from the ground, instead of in the gang's zone, after the other fighters are placed."
   },
   {
    "id": "blindside",
