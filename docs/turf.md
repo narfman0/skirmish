@@ -77,6 +77,12 @@ Everything in the rulebook, sections 3 to 14, with these exceptions and readings
 - **A falling fighter** lands where the engine's `landing` puts them: the first surface below,
   within 2" of the foot of the edge. The fall's Damage is 1, 2 past 6", 3 past 12"
   (`TurfRules.fall_damage`).
+- **Up is by stairs, ramps and ladders only.** Every move Turf makes passes
+  `"climb_faces": false` (`TurfRules.move_opts`), so the engine's face climbs (a solid block
+  an inch or more tall, or a piece marked `"climb": true`) are switched off for previews,
+  the reach shading, the computer player and the rules alike; a rise of the engine's step
+  (0.6") or less is walked. A climb the search made by a ladder is drawn and paid on the
+  ladder, never on the face beside it.
 - **Ladders** reach from their foot to their top; one inside a building joins each floor to
   the next. Down a ladder is climbed (it costs its height, no jump test); off any other edge
   it is a step down or a jump.
@@ -91,7 +97,8 @@ then one action at a time (Call first for a leader with friends near; finish a D
 fight or break away when Locked; Work an objective; tend a Down friend; the best expected
 shot or charge; close in; reload; move). Moves are scored by progress to the scenario's goal,
 cover from the two nearest enemies, height for shooters, staying out of enemy charge reach,
-and avoiding jumps; it also considers raised spots within reach. Questions: it Hits the dirt
+and avoiding jumps; it also considers the raised spots it can get to this move by the ways
+the rules allow (stairs, ramps and ladders up; `TTFlatSpace.reach`). Questions: it Hits the dirt
 when the hits could put the fighter Down (or two or more hit), and always Snap shoots.
 
 ## Data formats
@@ -171,7 +178,10 @@ The engine's layout format (`TTTerrain`; `docs/layouts.md` describes it), 36" sq
 loaded by the neutral `TTLayouts`. Traits Turf reads: `cover`, `blocks_sight`, `impassable`,
 `elevated`, `ladder`, and `hazard` (a fighter ending a move in it takes a Punch 3 hit). Pieces
 keep a `look` from the client's list. `tools/turf_tables.py` writes them; every raised
-surface must be reachable (`tests/test_turf_match.gd` checks). Two are built round height,
+surface is reached from the ground by walking, stairs and ladders, or is marked
+`cover_only` (containers at work, crates, stalls) and reached by nobody that way, and every
+objective lands within reach (`tests/test_turf_match.gd` checks; `tools/turf_reach.gd`
+prints each piece's share). Two are built round height,
 the same from every corner for two to four gangs: **Highrise** (towers of five storeys,
 terraces of three, bridges at 9" and 12") and **The stacks** (scaffold towers of four
 storeys, gantries at 6", container stacks). A building of storeys is a hollow piece with
@@ -184,7 +194,7 @@ A table made for one battle, in the same format, from **choices** and a **seed**
 | Choice | Values |
 |---|---|
 | place (`kind`) | `yard` (containers and stacks, crane towers with gantries, wrecks), `streets` (houses of one to five storeys, bridges between them, stalls, sheds), `works` (pipes, catwalks on legs with stairs and ladders, halls with floors inside, pits), `ruins` (broken walls, roofless shells, gutted towers, rubble, craters) |
-| `height` | `flat` (nothing to stand on over 1.5"), `low` (one or two storeys, nothing over 6.5"), `tall` (at least one structure of three to five storeys) |
+| `height` | `flat` (nothing to stand on over 1.5", and nothing to climb: walls and crates are cover), `low` (one or two storeys, nothing over 6.5"), `tall` (at least one structure of three to five storeys) |
 | `crowd` | `sparse`, `normal`, `dense` (how much of the table is built on, and the cover range checked) |
 | `size` | 30, 36 or 48 inches square |
 | `seed` | any number |
@@ -201,9 +211,11 @@ save and the server's record never make it again: a later change to the generato
 break them.
 
 **How it is made** (`TurfTableGen._Gen`, one try): structures of the place and height, each
-with its own way up (a ladder inside joins every floor; outside stairs, deck ladders,
-climbable faces); bridges between buildings facing each other 2" to 6" apart at a floor
-both have; screens (walls, containers, blocks, pipes, or tarps and thickets that stop sight
+with its own way up (a ladder inside joins every floor; outside stairs, deck ladders; no
+face is climbed) or cover by design, marked `cover_only` (docs/layouts.md): containers and
+container stacks in a yard or works get no ladder, nor do crates and stalls; in the streets
+a shed gets a ladder up one face two times in five and is cover otherwise; bridges between
+buildings facing each other 2" to 6" apart at a floor both have; screens (walls, containers, blocks, pipes, or tarps and thickets that stop sight
 but not feet) until no line of sight joins two sides' zones; cover to the crowd; a hazard
 or two. Every piece is placed with its images under the table's symmetry (a half turn for
 edges and ambush, quarter turns for corners, a left-right mirror for a raid, whose
@@ -219,17 +231,18 @@ Grab crate can fall, its ground floor taking the crate):
 
 - every piece on the table; no two overlap (a ladder may stand in or against what it
   climbs; a container may stand on another); the table is its own image;
-- height as chosen, no structure over 15", no climb over 6";
+- height as chosen, no structure over 15", no ladder climb over 6";
 - each deployment zone clear (only rubble; a raid's half and an ambush's centre may hold
   walls and thickets but nothing to stand on, no hazard), open (85%, 60% for the big ones,
   of where a fighter's centre may be set up), its table edge open to late fighters (60%);
-- every place to stand reached from the ground without a jump test (climbs up to 6", steps
-  down up to 2", ladders, gaps up to 1"), and the ground reached back from it (drops up to
-  6" allowed);
+- every place to stand reached from the ground without a jump test (walking, stairs and
+  ramps, ladders up to 6", steps down up to 2", gaps up to 1" taken either way; no face
+  climbed), except on pieces marked `cover_only`; and the ground reached back from every
+  place, those too (drops up to 6" allowed);
 - every zone joined to the others on the ground;
 - every spot a scenario puts an objective at (the centre marker, every place a Grab crate
-  can fall, the raid's caches) lands, by `TurfScenario.stand_spot`, within 3" on a reachable
-  place no more than 3" up and out of hazards;
+  can fall, the raid's caches) lands, by `TurfScenario.stand_spot` (on the ground, rulebook
+  section 12), within 3" on ground reached from the first zone and out of hazards;
 - no line of sight from any zone to another side's zone (zones hold only ground, so the
   question is flat and exact: eyes every quarter inch along each zone's edge, blockers
   merged where they touch and shrunk by more than half that spacing, so a line missed

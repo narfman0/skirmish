@@ -46,27 +46,36 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   games a table fails on it now and then (0.70 seen). A gang question, left to the owner.
 - [ ] **Stairs inside buildings.** Floors have no openings, so a building's storeys are
   joined by a ladder inside; stairs reach only the first floor from outside.
-- [ ] **Storeys joined only by stairs and ladders** (owner's call). No more climbing a face:
+- [x] **Storeys joined only by stairs and ladders** (owner's call). No more climbing a face:
   a container, block, shed or deck is climbed only where a ladder or stairs reach it, and
   everything else is a wall to the feet. Kept as they are: stepping down up to 2", jumping
   down 2" to 6" and leaping gaps of 1" to 4" with jump tests, and every fall (failed jumps,
   Shoves over an edge); falling stays important. Containers don't need ladders: give one
   only where the place makes it sensible (in the streets, a container lived in may have a
   ladder up; at a working dock or yard, none), so most become cover and sight blockers.
-  Measured on the tree as it stands (faces made unclimbable, nothing else changed): raised
-  places no longer reached from the ground: Docks 100%, Scrapyard 81%, Foundry 29%, Towers
-  20%, Stacks 10%, Market, Rooftops and Highrise 5% or less (crates and stalls); generated
-  ruins 0%, low yards and works 35% to 100%, streets mostly under 30%. The work: the engine
-  keeps the face climbs apart (as it does drops and gaps) and `plan_move` takes an option
-  to switch them off, which Turf does (other rulesets unchanged); the tables and the
-  generator are reworked to match, with ladders only where the place calls for them and
-  places nobody can reach either given a way up or not made standable; section 5 of the
-  rulebook, the climbing tests and the generator's text for flat tables ("nothing to climb
-  but crates") follow; balance rerun against `main` on the same seeds.
-  Found on the way, to fix whatever happens: on Docks both stair flights are buried under
-  the mirrored containers (`box2_b` on `pier_stairs`, `box2` on `pier_stairs_b`); and the
-  generator's reach check (`TurfTableGen._adjacency`) takes a gap one way only (the engine
-  records each gap once, but it joins both ways), so it undercounts reach across gaps.
+  Done: the engine keeps face climbs apart (`TTTerrain.climbs`) and `plan_move` takes
+  `"climb_faces": false`, which every Turf move passes (other rulesets unchanged); a climb
+  by a ladder is drawn and paid on the ladder. Rulebook section 5 rewritten (the way up is
+  stairs, ramps and ladders; anything over 0.6" is a wall to the feet). Pieces with no way
+  up by design are marked `cover_only` (docs/layouts.md): containers, crates and stalls on
+  the hand-made tables, containers at work and crates in the generator; Docks' stairs no
+  longer lie under a container and its piers have stairs and a ladder; The stacks' container
+  stacks have ladders (lived in). The generator's reach check climbs no face and takes gaps
+  both ways; a street shed has a ladder two times in five. The computer looks for raised
+  spots along the ways the rules allow (`TTFlatSpace.reach`).
+- [ ] **Objectives on the ground** (found on the way, decided here, for the owner to confirm):
+  a Grab crate could land on a container or a stack of crates nobody can now climb, so the
+  rulebook (section 12, Objectives) now sets every objective on the ground, nudged to the
+  nearest spot a fighter can stand. The alternative was moving pieces off every crate spot
+  on Docks, Market, Scrapyard and Towers.
+- [ ] **The computer climbs less** on tables whose height was mostly containers and roofs
+  climbed by their faces (Rooftops, Foundry, Scrapyard, Towers, Docks): a ladder is out of
+  its way more often than a face was. It still values height and still climbs the tall
+  tables as often as before; planning a climb over two activations would help.
+- [ ] **Walls and doors, after the merge:** outside stairs (the generator's `_building`,
+  Highrise's and The stacks' tower stairs, Market's `house2_stairs`) end against a wall at
+  the first floor, and bridges end against walls: once walls stop feet, each needs a door
+  there, or those floors are reached only by the ladder inside.
 - [ ] **Walls and doors** (owner's call). The walls of a building stop feet (today a hollow
   piece stops sight from outside but is walked through), and its ways in are doors. A
   fighter opens or closes a door as part of a move, for 2" of it. A closed door stops feet

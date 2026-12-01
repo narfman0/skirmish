@@ -488,29 +488,25 @@ static func _move_choice(b: TTBattle, u: TurfFighter, left: int) -> Dictionary:
 		return {}
 	return act(action, best)
 
-## Raised spots (2" up or more) a shooter might climb to this move: the few nearest that are
-## no further from the goal than it is now, within the move's straight reach.
+## Raised spots (2" up or more) a shooter might climb to this move: the few cheapest that
+## are no further from the goal than it is now, found along the ways the rules allow (stairs,
+## ramps and ladders up, no face climbed; TTFlatSpace.reach), one every 2" or so.
 static func _perches(b: TTBattle, u: TurfFighter, g: Vector2, inches: float) -> Array:
 	if not (b.space is TTFlatSpace):
 		return []
-	if not b.has_meta("turf_perches"):
-		var t := (b.space as TTFlatSpace).terrain
-		var all: Array = []
-		for i in t.node_s.size():
-			if t.node_h[i] < 2.0 or t.node_s[i] <= 0:
-				continue
-			var xy := t.node_xy[i]
-			if int(roundf(xy.x * 2.0)) % 4 == 1 and int(roundf(xy.y * 2.0)) % 4 == 1:
-				all.append([xy, float(t.node_h[i])])
-		b.set_meta("turf_perches", all)
+	var spots: Array = (b.space as TTFlatSpace).reach(u, inches, _r(b).move_opts(u)).spots
 	var out: Array = []
 	var here := u.pos.distance_to(g)
-	for pc in b.get_meta("turf_perches"):
-		var p: Vector2 = pc[0]
-		var d := u.pos.distance_to(p)
-		if d > inches or d < 1.0 or p.distance_to(g) > here + 2.0 or absf(float(pc[1]) - u.elev) < 1.0:
+	for sp in spots:
+		var p := Vector2(float(sp[0]), float(sp[1]))
+		var z := float(sp[2])
+		if z < 2.0 or absf(z - u.elev) < 1.0:
 			continue
-		out.append([p, pc[1], d])
+		if int(roundf(p.x * 2.0)) % 4 != 1 or int(roundf(p.y * 2.0)) % 4 != 1:
+			continue
+		if u.pos.distance_to(p) < 1.0 or p.distance_to(g) > here + 2.0:
+			continue
+		out.append([p, z, float(sp[3])])
 	out.sort_custom(func(x, y): return x[2] < y[2])
 	return out.slice(0, 4)
 
