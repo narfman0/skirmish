@@ -6,8 +6,9 @@
 ## The setup (b.state.setup) is plain data: {"seed", "rosters": [roster per side],
 ## "scenario": id, "attacker": side or -1, "crews": [{"crew": [uids], "late": [uids]}],
 ## "table": layout name or "", "packs": [pack ids], "humans": [bool per side],
-## "perks": {side: [holding perks]}}. With the command log (meta "commands") it replays the
-## battle exactly.
+## "perks": {side: [holding perks]}, "layout": the table itself when it was generated}.
+## With the command log (meta "commands") it replays the battle exactly; a generated table
+## is replayed from the layout kept in the setup, never made again.
 class_name TurfMatch
 extends RefCounted
 
@@ -16,14 +17,24 @@ const TABLES := "res://rulesets/turf/tables"
 static func table_names() -> Array:
 	return TTLayouts.names(TABLES)
 
+## A generated table for a "gen:<code>" name, a scenario and a number of gangs:
+## TurfTableGen.make's result ({"layout": {} if the code is not one}).
+static func generate(table_name: String, sc: Dictionary, sides: int) -> Dictionary:
+	var ch := TurfTableGen.parse(table_name.trim_prefix("gen:"))
+	if ch.is_empty():
+		return {"layout": {}, "tries": 0, "problems": ["not a table code: %s" % table_name], "code": ""}
+	ch["zones"] = TurfTableGen.zones_for(str(sc.get("deploy", "edges")), sides)
+	return TurfTableGen.make(ch)
+
 static func load_table(table_name: String) -> Dictionary:
 	return TTLayouts.load_layout(TABLES, table_name)
 
 ## A battle ready to deploy: random legal gangs (or given rosters) at the budget, a table and
 ## scenario, crews picked. gangs: [gang id or roster per side] (two or more). opts:
-## "table" (a name, "random" (default) or "none"), "scenario" (id, default "scrap", or
-## "random"), "attacker" (side; default rolled), "crews" ({side: [uids]} chosen), "humans",
-## "packs", "space", "perks".
+## "table" (a name, "random" (default), "none", a layout, or "gen:<code>": a table made by
+## TurfTableGen from the code, for the scenario's zones), "scenario" (id, default "scrap",
+## or "random"), "attacker" (side; default rolled), "crews" ({side: [uids]} chosen),
+## "humans", "packs", "space", "perks".
 static func setup_match(gangs: Array, budget: int, seed_value: int, opts: Dictionary = {}) -> TTBattle:
 	var data := TurfData.load_packs(opts.get("packs", []))
 	var pre := TTDice.new(seed_value)
@@ -40,6 +51,9 @@ static func setup_match(gangs: Array, budget: int, seed_value: int, opts: Dictio
 	if sid == "random":
 		sid = pre.pick(TurfScenario.for_sides(rosters.size(), data))
 	o["scenario"] = sid
+	if t is String and (t as String).begins_with("gen:"):
+		var made := generate(t, data.scenario(sid), rosters.size())
+		o["table"] = made.layout if not (made.layout as Dictionary).is_empty() else "none"
 	if not o.has("attacker"):
 		o["attacker"] = pre.pick(range(rosters.size())) if str(data.scenario(sid).get("sides", "any")) != "any" else -1
 	o["crews"] = TurfScenario.crews(data.scenario(sid), rosters, int(o.attacker), opts.get("crews", {}), pre, data)
@@ -94,6 +108,8 @@ static func prepare(rosters: Array, opts: Dictionary = {}) -> TTBattle:
 	b.state["setup"] = {"seed": seed_value, "rosters": rosters.duplicate(true), "scenario": sid, "attacker": att,
 		"crews": crews.duplicate(true), "table": table_name, "packs": opts.get("packs", []), "humans": humans.duplicate(),
 		"perks": (opts.get("perks", {}) as Dictionary).duplicate(true)}
+	if layout.has("generated") or (t is Dictionary and table_name != "" and load_table(table_name).is_empty()):
+		b.state.setup["layout"] = layout.duplicate(true)
 	for side in rosters.size():
 		var roster: Dictionary = rosters[side]
 		var crew: Array = crews[side].get("crew", [])
@@ -257,7 +273,12 @@ static func replay(setup: Dictionary, commands: Array, opts: Dictionary = {}) ->
 	for k in ["scenario", "attacker", "crews", "packs", "humans", "perks"]:
 		if setup.has(k):
 			o[k] = setup[k]
-	if not o.has("table"):
+	# A table kept in the setup (a generated one) is played as kept, even when the table is
+	# asked for by its name.
+	var kept: Variant = setup.get("layout")
+	if kept is Dictionary and not (kept as Dictionary).is_empty() and (not o.has("table") or str(o.table) == str(setup.get("table", ""))):
+		o["table"] = (kept as Dictionary).duplicate(true)
+	elif not o.has("table"):
 		o["table"] = setup.get("table", "none") if str(setup.get("table", "")) != "" else "none"
 	var b := prepare(setup.get("rosters", []), o)
 	for cmd in commands:

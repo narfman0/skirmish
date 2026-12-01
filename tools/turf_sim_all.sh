@@ -2,6 +2,8 @@
 # Every pairing of the Turf base pack's gangs (each against itself too), computer against
 # computer, at equal budgets, on every table, seats alternating:
 #   tools/turf_sim_all.sh [games per table] [scenario] [budget] [jobs]
+# TABLES=gen (or a list of names, or gen:<place>-<height>-<crowd>-<size>) plays generated
+# tables instead of the hand-made ones (tools/turf_sim.gd says how).
 # Fails on a script error, a refused action, an unfinished battle, a mirror match with a seat
 # edge past 35-65, or a pairing past 35-65 (draws split). Godot runs through
 # tools/client_godot.sh (SKIRMISH_XDG picks its data dir), each run under timeout.
@@ -16,7 +18,7 @@ for ((i=0; i<${#gangs[@]}; i++)); do for ((j=i; j<${#gangs[@]}; j++)); do pairs+
 run() {
   set -- $1
   local log="$out/$1__$2.log"
-  timeout "${SIM_TIMEOUT:-1800}" tools/client_godot.sh --headless -s res://tools/turf_sim.gd -- a="$1" b="$2" games="$games" budget="$budget" scenario="$scenario" seed="$(( $(printf '%s%s' "$1" "$2" | cksum | cut -d' ' -f1) % 100000 ))" > "$log" 2>&1
+timeout "${SIM_TIMEOUT:-1800}" tools/client_godot.sh --headless -s res://tools/turf_sim.gd -- a="$1" b="$2" games="$games" budget="$budget" scenario="$scenario" tables="${TABLES:-all}" seed="$(( $(printf '%s%s' "$1" "$2" | cksum | cut -d' ' -f1) % 100000 ))" > "$log" 2>&1
   echo "exit=$?" >> "$log"
 }
 export -f run; export out games budget scenario

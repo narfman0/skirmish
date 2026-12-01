@@ -87,6 +87,24 @@ func _initialize() -> void:
 			if most >= 4:
 				await _match({"pack": pack.id(), "teams": [teams[1 % teams.size()], teams[3 % teams.size()], teams[5 % teams.size()], teams[0]], "budget": budget,
 					"seed": 11, "layout": lays[3 % lays.size()], "scenario": "grab", "humans": [false, true, false, false]}, true)
+		if only != "online" and not pack.generator().is_empty():
+			# Tables the generator makes, through the same screens: each place, each height,
+			# two to four gangs; a person's side on a tall one.
+			var gk: Array = []
+			for c in pack.generator().choices:
+				if str(c.id) == "kind":
+					for o2 in c.options:
+						gk.append(str(o2.id))
+			var heights := ["tall", "low", "flat"]
+			for i in gk.size():
+				await _match({"pack": pack.id(), "teams": [teams[i % teams.size()], teams[(i + 2) % teams.size()]], "budget": budget, "seed": 200 + i,
+					"layout": "gen:%s-%s-normal-36-%d" % [gk[i], heights[i % 3], 31 + i], "scenario": "random", "humans": [false, false]})
+			await _match({"pack": pack.id(), "teams": [teams[1 % teams.size()], teams[3 % teams.size()]], "budget": budget, "seed": 210,
+				"layout": "gen:streets-tall-dense-36-5", "scenario": "random", "humans": [true, false]}, true)
+			await _match({"pack": pack.id(), "teams": [teams[0], teams[2 % teams.size()], teams[4 % teams.size()]], "budget": budget, "seed": 211,
+				"layout": "gen:yard-tall-normal-36-6", "scenario": "scrap", "humans": [false, true, false]}, true)
+			await _match({"pack": pack.id(), "teams": [teams[0], teams[1 % teams.size()], teams[3 % teams.size()], teams[5 % teams.size()]], "budget": budget,
+				"seed": 212, "layout": "gen:works-tall-sparse-48-7", "scenario": "grab", "humans": [false, false, false, false]})
 		if pack.is_default() and only != "online":
 			await _builder_match(pack)
 			await _campaign(pack)
@@ -94,6 +112,8 @@ func _initialize() -> void:
 			var lays2 := pack.layouts()
 			await _online_match(pack.id(), lays2[0], 47030)
 			await _online_match(pack.id(), lays2[1 % lays2.size()], 47031)
+			if not pack.generator().is_empty():
+				await _online_match(pack.id(), "gen:ruins-tall-normal-36-3", 47032)
 	print("orders the rules refused and the bot replaced: %d %s" % [OrderBot.refused.size(), str(OrderBot.refused.slice(0, 5))])
 	if only == "" or only == "picks":
 		await _pick_check()
@@ -345,6 +365,11 @@ func _online_match(pack_id: String, map: String, port: int) -> void:
 	for i in ss._layouts.size():
 		if str(ss._layouts[i].id) == map:
 			ss.map_pick.select(i + 1)
+	if map.begins_with("gen:"):
+		# The generator's entry, the code typed in.
+		ss.map_pick.select(ss.map_pick.item_count - 1)
+		ss.map_pick.item_selected.emit(ss.map_pick.selected)
+		ss._use_code(map.trim_prefix("gen:"))
 	ss._refresh()
 	ss.start_btn.pressed.emit()
 	var code := ""

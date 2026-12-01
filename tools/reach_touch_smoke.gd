@@ -5,10 +5,13 @@
 ## pictures, or headless:
 ##   tools/client_godot.sh [--headless] [--resolution 915x412] -s res://tools/reach_touch_smoke.gd \
 ##       -- touch=1 [ui_dpi=160] [out=<dir> for screenshots] [map=towers] [seed=7] [sides=2]
+## map may be gen:<code> for a table the generator makes (picked on the setup screen).
 ## Checks: the battle ends with nothing refused; pan, pinch and twist move the camera; a
 ## long press shows a unit's details; a move is picked on an upper level and the unit
 ## ends up there; a mouse click and a key still work; at every turn of ours no two HUD
-## panels overlap, none leaves the screen, and no label is cut off. Prints ALL PASS.
+## panels overlap, none leaves the screen, and no label is cut off; on a table with levels,
+## the level control is stepped by taps down to the ground and back up, through every
+## level. Prints ALL PASS.
 extends SceneTree
 
 class ErrorCounter extends Logger:
@@ -156,6 +159,10 @@ func _run() -> void:
 	for i in ss._layouts.size():
 		if str(ss._layouts[i].id) == str(opt.map):
 			ss.map_pick.select(i + 1)
+	if str(opt.map).begins_with("gen:"):
+		ss.map_pick.select(ss.map_pick.item_count - 1)
+		ss.map_pick.item_selected.emit(ss.map_pick.selected)
+		ss._use_code(str(opt.map).trim_prefix("gen:"))
 	if int(opt.sides) > 2:
 		ss.sides_pick.select(int(opt.sides) - 2)
 		ss._build_sides()
@@ -348,6 +355,7 @@ func _order() -> void:
 			var sp: Vector2 = await _look(v.global_position + Vector3.UP * 0.4 * TableView.INCH)
 			if not gestures_done:
 				await _gestures(sp)
+				await _levels_by_touch()
 			await _tap_unit(id)
 		if p.sel != id:
 			fails.append("tapping %s did not pick it (picked %d; the tap was over unit %d, the fighter shown: %s, acting: %s, ready: %s)" % [p.unit_data(id).get("name", "?"), p.sel,
@@ -460,6 +468,34 @@ func _gestures(c: Vector2) -> void:
 				pass
 			hold_done = shown
 			break
+
+## The level control by taps alone: Lower until the ground, Higher until everything, each
+## tap one level; a picture at each.
+var levels_done := false
+func _levels_by_touch() -> void:
+	var n: int = p.level_options.size()
+	if n <= 2:
+		return
+	var down: Button = p.hud.find_child("Tool_level_down", true, false)
+	var up: Button = p.hud.find_child("Tool_level_up", true, false)
+	if down == null or up == null or not down.is_visible_in_tree():
+		fails.append("no Lower / Higher buttons on a table with %d levels" % n)
+		return
+	var seen: Array = [p.level_i]
+	for i in n - 1:
+		await _tap_control(down)
+		await _frames(3)
+		seen.append(p.level_i)
+		await _shot("level_down_%d" % (i + 1))
+	if p.level_i != n - 1:
+		fails.append("tapping Lower %d times reached level %d of %d" % [n - 1, p.level_i, n])
+	for i in n - 1:
+		await _tap_control(up)
+		await _frames(3)
+	if p.level_i != 0:
+		fails.append("tapping Higher did not bring every level back (at %d)" % p.level_i)
+	notes.append("levels by touch: %s" % str(seen))
+	levels_done = true
 
 ## A move to a spot on a raised surface, picked by a tap through the screen: no order
 ## picked first, so the tap itself picks the move that gets there.
@@ -576,8 +612,10 @@ func _end() -> void:
 		fails.append("engine error: " + e)
 	if p != null and not p.errors.is_empty():
 		fails.append("commands refused: %s" % str(p.errors))
-	if not upper_done and str(opt.map) in ["towers", "gantry_works"]:
+	if not upper_done and (str(opt.map) in ["towers", "gantry_works", "highrise", "stacks"] or str(opt.map).contains("-tall-")):
 		fails.append("no move was picked on an upper level")
+	if not levels_done and p != null and p.level_options.size() > 2:
+		fails.append("the level control was not stepped by touch")
 	if not hold_done:
 		fails.append("no long press showed details")
 	var vp := root.get_visible_rect().size

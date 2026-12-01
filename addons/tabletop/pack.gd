@@ -16,8 +16,12 @@
 ##   "name", "text", "sides": [min, max]}], "layouts": [{"id", "name"}], "builder": bool
 ##   (the pack has a screen to build a team: screen("builder"))}.
 ## setup_match config (every pack): {"teams": [team id per side], "rosters": [roster or null
-##   per side], "budget", "seed", "layout" (name or "random"), "scenario" (id or "random"),
-##   "humans": [bool per side]}, plus keys of the pack's own.
+##   per side], "budget", "seed", "layout" (name, "random", or "gen:<code>" for a table the
+##   pack's generator makes), "scenario" (id or "random"), "humans": [bool per side]}, plus
+##   keys of the pack's own.
+## Generator (generator(), {} when the pack has none): {"choices": [{"id", "name",
+##   "options": [{"id", "name", "text"}]}], "defaults": {choice: value, "seed"}, "code"}.
+##   A code (generator_code) holds the choices and the seed in words a player can type.
 ##
 ## Commands a screen sends (submit), as plain data:
 ##   {"type": "activate", "unit": id, "action": order id, "dest": [x, y, z], "target": id,
@@ -86,6 +90,24 @@ func layout(_layout_name: String) -> Dictionary:
 
 ## What can be set up (see the header).
 func setup_options() -> Dictionary:
+	return {}
+
+## The pack's table generator (see the header), or {} if it has none.
+func generator() -> Dictionary:
+	return {}
+
+## The code for a set of generator choices ({choice: value, "seed"}), and the choices in a
+## code ({} if it is not one).
+func generator_code(_choices: Dictionary) -> String:
+	return ""
+
+func generator_choices(_code: String) -> Dictionary:
+	return {}
+
+## The table a setup config would be played on, for a screen to show before the battle:
+## {"layout" ({} if none), "name", "code", "tries", "problems", "zones": [{"side", "rects":
+## [[x, y, w, h]]}]}. Made the same way setup_match makes it.
+func preview_table(_config: Dictionary) -> Dictionary:
 	return {}
 
 ## A battle ready for deployment, from plain config (the header's keys, plus the pack's).

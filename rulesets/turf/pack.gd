@@ -42,7 +42,56 @@ func setup_options() -> Dictionary:
 	var money := str(data.info.get("money", "funds"))
 	return {"sides": [2, 4], "team_word": "Gang", "teams": teams,
 		"budget": {"word": money.capitalize(), "default": TurfGang.ONE_OFF_BUDGET, "min": 300, "max": 2000, "step": 50},
-		"scenarios": scen, "layouts": lays, "builder": true, "campaign": true}
+		"scenarios": scen, "layouts": lays, "builder": true, "campaign": true, "generator": generator()}
+
+func generator() -> Dictionary:
+	return TurfTableGen.options()
+
+func generator_code(choices: Dictionary) -> String:
+	return TurfTableGen.code_of(choices)
+
+func generator_choices(code: String) -> Dictionary:
+	return TurfTableGen.parse(code)
+
+## The table a config would be played on. A generated one needs the scenario (its zones):
+## with "random", the scenario the seed draws (as setup_match draws it).
+func preview_table(config: Dictionary) -> Dictionary:
+	var lay := str(config.get("layout", "random"))
+	var teams: Array = config.get("teams", ["", ""])
+	var sides := maxi(2, teams.size())
+	var data := TurfData.load_packs(config.get("packs", []))
+	var sid := str(config.get("scenario", "scrap"))
+	if sid == "random" or lay == "random":
+		# The same draws setup_match makes, from the battle's seed.
+		var pre := TTDice.new(int(config.get("seed", 1)))
+		var rosters: Array = config.get("rosters", [])
+		for i in teams.size():
+			var r: Variant = rosters[i] if i < rosters.size() else null
+			if not (r is Dictionary) or (r as Dictionary).is_empty():
+				TurfGang.random(str(teams[i]), int(config.get("budget", TurfGang.ONE_OFF_BUDGET)), pre, data)
+		if lay == "random":
+			lay = pre.pick(TurfMatch.table_names())
+		if sid == "random":
+			sid = pre.pick(TurfScenario.for_sides(sides, data))
+	var sc := data.scenario(sid)
+	var out := {"layout": {}, "name": "", "code": "", "tries": 0, "problems": [], "zones": [], "scenario": sid}
+	if lay.begins_with("gen:"):
+		var made := TurfMatch.generate(lay, sc, sides)
+		out.layout = made.layout
+		out.code = made.code
+		out.tries = made.tries
+		out.problems = made.problems
+	else:
+		out.layout = TurfMatch.load_table(lay)
+	if (out.layout as Dictionary).is_empty():
+		return out
+	out.name = str(out.layout.get("name", lay))
+	var size := Vector2(float(out.layout.size[0]), float(out.layout.size[1]))
+	var att := 0 if str(sc.get("sides", "any")) != "any" else -1
+	var zs := TurfDeploy.zones(str(sc.get("deploy", "edges")), sides, size, att)
+	for i in zs.size():
+		out.zones.append({"side": i, "rects": zs[i].rects})
+	return out
 
 ## The battle from the door's config: random legal gangs (fixed by the seed) for sides
 ## without a roster.
@@ -68,6 +117,9 @@ func setup_problem(config: Dictionary) -> String:
 	for i in teams.size():
 		if data.gang(str(teams[i])).is_empty() and not (i < (config.get("rosters", []) as Array).size() and config.rosters[i] is Dictionary):
 			return "no gang called %s" % str(teams[i])
+	var lay := str(config.get("layout", "random"))
+	if lay.begins_with("gen:") and TurfTableGen.parse(lay.trim_prefix("gen:")).is_empty():
+		return "%s is not a table code (place-height-crowd-size-seed, like streets-tall-dense-36-4821)" % lay.trim_prefix("gen:")
 	var sid := str(config.get("scenario", "scrap"))
 	if sid != "random":
 		var sc := data.scenario(sid)
