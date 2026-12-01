@@ -22,6 +22,7 @@ other ruleset pack in any way.
 | `turf_campaign.gd` (`TurfCampaign`) | The campaign in steps, as JSON. |
 | `turf_pack.gd` (`TurfPack`) | Turf through the engine's ruleset-neutral door, `TTPack`. |
 | `turf_book.gd` (`TurfBook`) | Writes the rulebook's appendix from the data. |
+| `turf_tablegen.gd` (`TurfTableGen`) | Random tables for one-off battles: made from a seed and a few choices, checked, thrown away and made again until every check passes. |
 
 ## Playing a battle from code
 
@@ -47,7 +48,10 @@ Tools (all through `tools/client_godot.sh`, under `timeout`):
 | `tools/turf_sim_all.sh [games] [scenario] [budget] [jobs]` | Every pairing in parallel; checks errors, refusals, unfinished battles, seat balance and the 35-65 band. |
 | `tools/turf_campaign.gd -- gangs= cycles= seed=` | A campaign saved and loaded after every step, checked against one never saved. |
 | `tools/turf_book.gd` | Writes the base pack's tables into the rulebook. |
-| `tools/turf_tables.py [--show]` | Writes the six tables (mirrored through the centre); `--show` prints maps. |
+| `tools/turf_tables.py [--show]` | Writes the hand-made tables (mirrored through the centre, or turned four ways); `--show` prints maps. |
+| `tools/turf_tablegen_sweep.sh [seeds=500] [jobs=20]` | Every combination of the generator's choices over many seeds, in parallel: no table may fail; tries, time and a hash of each table. |
+| `tools/turf_sim_gen.gd -- sides=2..4 games= seed=` | Battles on generated tables with two to four gangs: seats, gangs, refusals, time by table height. |
+| `tools/turf_table_make.gd -- code= [zones=] [name=] [title=]` | Makes a table with the generator and keeps it as a hand-made one (`rulesets/turf/tables/<name>.json`). |
 | `tools/turf_check_scripts.gd` | Compiles every engine and Turf script, to find warnings that are errors. |
 
 ## What is implemented
@@ -71,7 +75,11 @@ Everything in the rulebook, sections 3 to 14, with these exceptions and readings
 - **Flee** goes straight away from the nearest enemy the fighter can see (or who is in contact),
   else toward the gang's own deployment zone.
 - **A falling fighter** lands where the engine's `landing` puts them: the first surface below,
-  within 2" of the foot of the edge.
+  within 2" of the foot of the edge. The fall's Damage is 1, 2 past 6", 3 past 12"
+  (`TurfRules.fall_damage`).
+- **Ladders** reach from their foot to their top; one inside a building joins each floor to
+  the next. Down a ladder is climbed (it costs its height, no jump test); off any other edge
+  it is a step down or a jump.
 - **Priority** rerolls only among the gangs tied for the top.
 - **Hold tests** count the whole crew (late fighters too) and come in seat order; two gangs
   may quit at the same end step (then neither wins).
@@ -163,7 +171,77 @@ The engine's layout format (`TTTerrain`; `docs/layouts.md` describes it), 36" sq
 loaded by the neutral `TTLayouts`. Traits Turf reads: `cover`, `blocks_sight`, `impassable`,
 `elevated`, `ladder`, and `hazard` (a fighter ending a move in it takes a Punch 3 hit). Pieces
 keep a `look` from the client's list. `tools/turf_tables.py` writes them; every raised
-surface must be reachable (`tests/test_turf_match.gd` checks).
+surface must be reachable (`tests/test_turf_match.gd` checks). Two are built round height,
+the same from every corner for two to four gangs: **Highrise** (towers of five storeys,
+terraces of three, bridges at 9" and 12") and **The stacks** (scaffold towers of four
+storeys, gantries at 6", container stacks). A building of storeys is a hollow piece with
+`floors` every 3", `cover` (its walls have windows: inside is cover) and a ladder inside.
+
+### Generated tables (`TurfTableGen`)
+
+A table made for one battle, in the same format, from **choices** and a **seed**:
+
+| Choice | Values |
+|---|---|
+| place (`kind`) | `yard` (containers and stacks, crane towers with gantries, wrecks), `streets` (houses of one to five storeys, bridges between them, stalls, sheds), `works` (pipes, catwalks on legs with stairs and ladders, halls with floors inside, pits), `ruins` (broken walls, roofless shells, gutted towers, rubble, craters) |
+| `height` | `flat` (nothing to stand on over 1.5"), `low` (one or two storeys, nothing over 6.5"), `tall` (at least one structure of three to five storeys) |
+| `crowd` | `sparse`, `normal`, `dense` (how much of the table is built on, and the cover range checked) |
+| `size` | 30, 36 or 48 inches square |
+| `seed` | any number |
+
+A **code** holds them, readable and typeable: `streets-tall-dense-36-4821`
+(`TurfTableGen.code_of`, `parse`; a bare number is a seed with the defaults). The **zones**
+are not a choice: they follow the scenario and the number of gangs (`zones_for`): `edges`
+for two gangs, `corners` for three or four, `raid` and `ambush` for those scenarios. The
+same code gives the same table for the same zones.
+
+The table is played from `"table": "gen:<code>"` (`TurfMatch.setup_match`, the door's
+`"layout"`). The battle keeps the whole layout in its setup (`setup.layout`), so a replay, a
+save and the server's record never make it again: a later change to the generator can't
+break them.
+
+**How it is made** (`TurfTableGen._Gen`, one try): structures of the place and height, each
+with its own way up (a ladder inside joins every floor; outside stairs, deck ladders,
+climbable faces); bridges between buildings facing each other 2" to 6" apart at a floor
+both have; screens (walls, containers, blocks, pipes, or tarps and thickets that stop sight
+but not feet) until no line of sight joins two sides' zones; cover to the crowd; a hazard
+or two. Every piece is placed with its images under the table's symmetry (a half turn for
+edges and ambush, quarter turns for corners, a left-right mirror for a raid, whose
+attacker's edge and defender's half keep their roles), so the table is the same from every
+seat: fair by symmetry, not by simulation. A piece is not placed where it would cut ground
+off from the first zone. Its draws are integers from its own `RandomNumberGenerator`
+(seeded from the code, the zones and the try's number), every length is on a quarter-inch
+grid; the battle's dice are never touched.
+
+**The checks** (`TurfTableGen.check`; a try that fails any is thrown away and the next
+made, up to 60; `make` reports the tries):
+
+- every piece on the table; no two overlap (a ladder may stand in or against what it
+  climbs; a container may stand on another); the table is its own image;
+- height as chosen, no structure over 15", no climb over 6";
+- each deployment zone clear (only rubble; a raid's half and an ambush's centre may hold
+  walls and thickets but nothing to stand on, no hazard), open (85%, 60% for the big ones,
+  of where a fighter's centre may be set up), its table edge open to late fighters (60%);
+- every place to stand reached from the ground without a jump test (climbs up to 6", steps
+  down up to 2", ladders, gaps up to 1"), and the ground reached back from it (drops up to
+  6" allowed);
+- every zone joined to the others on the ground;
+- every spot a scenario puts an objective at (the centre marker, every place a Grab crate
+  can fall, the raid's caches) lands, by `TurfScenario.stand_spot`, within 3" on a reachable
+  place no more than 3" up and out of hazards;
+- no line of sight from any zone to another side's zone (zones hold only ground, so the
+  question is flat and exact: eyes every quarter inch along each zone's edge, blockers
+  merged where they touch and shrunk by more than half that spacing, so a line missed
+  between two eyes is missed by neither; Lurkers, who set up anywhere 10" from enemies,
+  are not covered);
+- the share of open ground within 1" of cover in the crowd's range (sparse 22-50%, normal
+  32-65%, dense 35-80%).
+
+**Adding a place:** a name in `KINDS`, `KIND_NAMES`, `KIND_TEXT`; a branch in `_structures`
+(what stands tall, low and flat), `_screen_piece` (what closes a line of sight), `_place_small`
+(its cover) and `_hazards`; pieces with looks the open look draws (`docs/layouts.md`). Then
+`tools/turf_tablegen_sweep.sh kind=<new>` must make every combination, and
+`tools/turf_sim_gen.gd kinds=<new>` show no gang or seat favoured.
 
 ### Rosters
 
@@ -177,7 +255,8 @@ surface must be reachable (`tests/test_turf_match.gd` checks).
 units as ids, points as `[x, y]`, a level as `<key>_z`, `answers` once answered), `deploy`
 (`at`, `z`), `set_aside`, `begin`, `withdraw`, `note`; `TurfMatch.submit` adds `answer`.
 `b.state.setup` is `{"seed", "rosters", "scenario", "attacker", "crews", "table", "packs",
-"humans", "perks"}`; with the command log (`meta "commands"`) it replays the battle.
+"humans", "perks"}`, plus `"layout"` (the table itself) when it was generated; with the
+command log (`meta "commands"`) it replays the battle.
 
 ### Questions
 
@@ -213,7 +292,7 @@ tools (`TTPack`, whose header gives the shapes):
 
 | File | What it gives the door |
 |---|---|
-| `pack.gd` (`TurfPack`) | setup options (six gangs, the budget, six scenarios, six tables), `setup_match` from the setup screen's config (random legal gangs from the seed, or built rosters, checked by `setup_problem`), `submit` (the door's commands turned into Turf's own, `native`), `check`, `suggest` (the computer's choice in the door's shape, its dice put back), saves, replays, the public snapshot, the record, its screens |
+| `pack.gd` (`TurfPack`) | setup options (six gangs, the budget, six scenarios, the tables, the generator), `setup_match` from the setup screen's config (random legal gangs from the seed, or built rosters, checked by `setup_problem`), `submit` (the door's commands turned into Turf's own, `native`), `check`, `suggest` (the computer's choice in the door's shape, its dice put back), saves, replays, the public snapshot, the record, its screens, the generator's choices and codes, `preview_table` (the table a config gets, with its zones) |
 | `turf_orders.gd` (`TurfOrders`) | the order bar: every action the fighter could take now (`TurfRules.gate` says why not), its size, what it needs (a spot within its reach, a target, a weapon, friends to Call); targets with their tips; previews: a move's way with each climb, drop and jump and what it needs, an attack's chain of chances (from `TurfRules.shot_need`, `fight_need`, `hurt_need`, `armour_need`, the numbers the rules roll against), a charge with its Snap shot warning |
 | `turf_view.gd` (`TurfView`) | the HUD's view: each fighter's pose (stand, cower when Pinned, down), outline (Rattled, Battered, burning), tag and panel in words, its look (a kind and what it holds), objectives, the score, the scenario panel, the deployment step with its zones, questions in words with their buttons, the result |
 | `turf_text.gd` (`TurfText`) | every event in words with its dice, and its playback cue (a walk along its path, a shot, a clash, a fall or shove, a pose, a fighter removed, a banner) |

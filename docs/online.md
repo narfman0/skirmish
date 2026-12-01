@@ -19,7 +19,10 @@ enough to replay it with the pack's `replay`), `quit_after=<n>` (stop once n gam
 the players have left; used by the tests).
 
 The server and both clients need the same ruleset pack and data (Turf's data packs and
-tables are in the tree) to build the mirror of the battle (below).
+tables are in the tree) to build the mirror of the battle (below) A table made for the
+battle (setup `layout` `gen:<code>`) is made by the server; the clients get it with the
+first snapshot like any table, and the record keeps it whole (`setup.layout`), so it
+replays without the generator.
 
 ## Play
 

@@ -51,7 +51,7 @@ const FLAT_MAX := 1.5
 const LOW_MAX := 6.5
 ## Share of the open ground within 1" of cover (standing in it, or beside a piece an inch or
 ## more tall), by how crowded the table is.
-const COVER := {"sparse": [0.22, 0.5], "normal": [0.32, 0.65], "dense": [0.42, 0.8]}
+const COVER := {"sparse": [0.22, 0.5], "normal": [0.32, 0.65], "dense": [0.35, 0.8]}
 ## Share of the table the structures and cover cover, by how crowded (what make aims at).
 const FILL := {"sparse": 0.13, "normal": 0.19, "dense": 0.26}
 ## A deployment zone kept this open (share of its ground a base can stand on).
@@ -846,9 +846,6 @@ class _Gen:
 				keep_crates.append(Rect2(o.at - Vector2(0.75, 0.75), Vector2(1.5, 1.5)))
 			else:
 				keep_spots.append(Rect2(o.at - Vector2(1.5, 1.5), Vector2(3, 3)))
-			# Four ways round: a square kept at the centre, or four turns of one wall would close it.
-			if sym == "rot4":
-				keep_spots.append(Rect2(Vector2(s, s) * 0.5 - Vector2(4, 4), Vector2(8, 8)))
 
 	func build() -> Dictionary:
 		var fill: float = TurfTableGen.FILL[c.crowd]

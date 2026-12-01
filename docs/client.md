@@ -19,7 +19,8 @@ godot --path . -- battle=1 a=bruisers b=swifts budget=800 seed=3 map=towers scen
 The last line skips the menu: `humans` is a digit per side (`1` a person, `0` the
 computer); `sides=3` and `c=`, `d=` give more gangs; `pack=` picks a ruleset other than the
 default. Teams are the gang ids of `rulesets/turf/packs/base/gangs.json`, tables the names
-in `rulesets/turf/tables/` (`docks`, `foundry`, `market`, `rooftops`, `scrapyard`, `towers`),
+in `rulesets/turf/tables/` (`docks`, `foundry`, `highrise`, `market`, `rooftops`, `scrapyard`,
+`stacks`, `towers`), or `gen:<code>` for a table made for the battle (`map=gen:streets-tall-dense-36-7`),
 scenarios `scrap`, `grab`, `hold`, `raid`, `night_run`, `ambush` (or `random`).
 
 `godot` is a Flatpak wrapper on the dev machine, and Flatpak replaces `XDG_DATA_HOME`.
@@ -34,6 +35,16 @@ than one, how many gangs (two to four), the budget, the scenario (or one drawn b
 the table (or one drawn), the seed; for each gang who plays it (you or the computer; online
 also the other player) and its roster: a random legal gang drawn from the seed exactly as
 the battle will draw it (the crew is listed), or one from the gang builder.
+
+The table may be **made for this battle** (the ruleset's generator, `TTPack.generator`):
+a pick for each of its choices (Turf: place, height, crowd, size), the **code** that holds
+them and the seed (read it, type or paste one and press Enter, share it: whoever types it
+gets the same table), and **Another** for a new seed. Beside the settings the table is
+drawn from above (`TablePreview`, from `TTPack.preview_table`): every piece shaded by how
+high it stands, buildings with their storeys counted, stairs and ladders, the deployment
+zones of the scenario in each side's colour; under it, its name and how many tries it took.
+Online the server makes the table from the code (for the scenario it draws when it is
+random); both players get the same one.
 
 **The gang builder** (Turf's `TurfGangScreen`, opened from setup): hire fighters of the
 gang's types and outsiders, name them, buy each one's weapons, armour and kit from the
@@ -91,6 +102,7 @@ off, shows each event's dice in a strip under the top bar and its words in the l
 | WASD or arrow keys | pan |
 | Q / E, or drag with the middle button | turn the camera |
 | mouse wheel, `+` / `-`, PgUp / PgDn | zoom (the view tips towards top-down as it pulls out) |
+| `[` / `]` | the level control: one level lower / higher |
 | Home | back to the table's centre |
 | left click | pick a fighter; the table to move; an enemy to attack; a friend for Tend, Shout or Call |
 | Shift + click on a second enemy | Open fire: weapons with nothing aimed yet fire at it |
@@ -103,7 +115,8 @@ off, shows each event's dice in a strip under the top bar and its words in the l
 | L | hide or show the battle log |
 
 The tool column at the right edge has a button for each thing only a key did: Next unit,
-Centre, Speed, Log, Levels, Scenario, Save, Leave (and Result after the end).
+Centre, Speed, Log, Levels with Lower and Higher (on a table with levels), Scenario, Save,
+Leave (and Result after the end).
 
 | By touch | |
 |---|---|
@@ -129,7 +142,17 @@ held upright is asked to turn sideways (the Android build is locked to landscape
 
 **Levels.** Floors, roofs and decks over the fighter being ordered, over what it aims at, or
 between them and the camera are cut away, so it is seen and the pointer picks through to
-it. The Levels button cuts the whole table down to a height.
+it. The level control cuts the whole table down to a height: **Levels** steps down a level
+at a time and back to everything; **Lower** and **Higher** (keys `[` and `]`) go one level
+down or up and stop at the ground and at everything. The levels are the heights people
+stand at 2" up or more, those within an inch of each other taken as one, so on a building
+of five storeys each storey is one tap from the next, by mouse or by touch. Move shading on
+levels cut away is not drawn.
+
+**Which storey.** A fighter off the ground has its height on its tag ("9" up"). A fighter
+hidden behind a wall, a floor or a roof shows through it as a silhouette in its side's
+colour, so fighters inside buildings are seen at the default camera without cutting
+anything away. A move's way up through a building labels each climb and climb down.
 
 **Campaign** (Turf's `TurfCampaignScreen`): start one with two to six gangs (you or the
 computer for each) and a number of cycles; each cycle the challenges (who fights whom, for
@@ -253,7 +276,9 @@ tools/client_shots.sh <dir>                                         # pictures: 
   cover); `tools/reach_shots.sh` runs it at phone and desktop sizes in both renderers.
 - `tools/reach_net_play.sh`: a server and two windows play online; `tools/reach_web_check.sh`:
   the web build in Chromium and Firefox (mouse, keys, touch, save and reload, online).
-- `tools/shot_client.gd`, `tools/looks_shots.gd`: the pictures.
+- `tools/shot_client.gd`, `tools/looks_shots.gd`: the pictures; `tools/storey_shots.gd`
+  (fighters on every storey of a building, the cut-away at each level, a move through
+  floors) and `tools/table_shots.gd` (generated tables, the setup screen's generator).
 
 ## Known gaps
 

@@ -32,7 +32,8 @@ geometric ones and the common ones): `cover` (standing in it is cover),
 `blocks_sight` (stops lines of sight from its base to its height; also gives cover
 "behind"), `difficult`, `dangerous`, `impassable` (no walking through or standing in it),
 `elevated` (its top is a surface `height` inches up), `ladder` (joins the surfaces in its
-footprint by climbing). Keys for levels:
+footprint by climbing, from its `base` up to its `height` and no higher; the way down a
+ladder is a climb too, never a jump). Keys for levels:
 
 - `base`: the bottom of the piece (default 0). An `elevated` piece is solid from its base to
   its height, so one with a base of 1.5" or more is a deck on legs with open ground beneath.
@@ -45,6 +46,14 @@ footprint by climbing). Keys for levels:
 
 A surface needs 1.5" of free height over it to stand on; a rise or drop of 0.6" or less is
 walked like level ground.
+
+A building of several storeys: a hollow piece (`floors` every 3", `elevated` for a roof), a
+`ladder` inside it as tall as its top and an inch and a half in from its walls (nearer, its
+reach spills outside and it also climbs the outside wall), outside stairs (`slope`) against a
+wall up to the first floor, bridges (`elevated` with a `base` a quarter inch under their
+top) between buildings at a floor both have, their ends against the walls. Its walls are
+drawn but walked through: a hollow piece stops sight from outside, not feet. Turf can make
+whole tables of these (`docs/turf.md`, "Generated tables").
 
 ## Adding a table
 

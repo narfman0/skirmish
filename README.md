@@ -4,7 +4,9 @@ A turn-based 3D gang-skirmish game in Godot 4.7, faithful to its tabletop rules:
 fighters with two actions each, tables with levels (roofs, decks, floors, ramps, ladders,
 gaps to jump), dice you can see, injuries and a campaign. It plays against the computer,
 hot-seat, computer against computer, with two to four gangs on one table, online, on the
-desktop, in a browser and on Android, with a mouse and keys or by touch alone.
+desktop, in a browser and on Android, with a mouse and keys or by touch alone. Battles are
+fought on hand-made tables or on one made for the battle from a code you can share
+(`streets-tall-dense-36-4821`), with buildings up to five storeys high.
 
 The rules are the owner's own, written for this game, and share its name (**Turf** for
 short; the engine underneath keeps its working name, Skirmish). The
@@ -46,7 +48,7 @@ Needs Godot 4.7.1 as `godot` and Python 3.10+ (stdlib only).
 | Path | What |
 |---|---|
 | `addons/tabletop/` | The engine, no rulebook in it: seeded dice, units, the battle (rounds, turns for any number of sides, questions for the side not acting), the table space with levels (`TTTerrain`, `TTFlatSpace`), and the door a ruleset opens to a client (`TTPack`, found by `TTPacks`) |
-| `rulesets/turf/` | Turf: the rules, six gangs as data, scenarios, the computer player, commands, saves and replay, the campaign, six tables, and its adapter for the screens |
+| `rulesets/turf/` | Turf: the rules, six gangs as data, scenarios, the computer player, commands, saves and replay, the campaign, eight hand-made tables (two of them five storeys tall), a random table generator, and its adapter for the screens |
 | `game/` | The client: 3D table and camera, the session the screens talk to, HUD, playback, menus, online client, touch, the look |
 | `server/` | The game server for online play |
 | `tools/` | Test runner, smoke, simulators, pictures, builds |

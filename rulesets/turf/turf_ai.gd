@@ -532,6 +532,7 @@ static func _spot_value(b: TTBattle, u: TurfFighter, at: Vector2, z: float, g: V
 	var was_z := u.elev
 	u.pos = at
 	u.elev = z
+	var shot_there := false
 	for e in watchers:
 		var seen := b.space.has_los(e, u)
 		if seen and b.space.cover_kind(u, e) != "":
@@ -540,8 +541,11 @@ static func _spot_value(b: TTBattle, u: TurfFighter, at: Vector2, z: float, g: V
 			v += 1.0 if not melee else 0.3
 		if not melee and seen and b.space.distance(u, e) <= reach:
 			v += 0.6
+			shot_there = true
 	if not melee:
-		v += minf(z, 6.0) * 0.6
+		# Height is worth most where it gives a shot; climbing where it gives none only
+		# spends the activation.
+		v += minf(z, 6.0) * (0.6 if shot_there else 0.15)
 		for e in watchers:
 			if _melee_minded(b, e) and b.space.distance(u, e) <= r.allowance(e, "charge"):
 				v -= 1.5

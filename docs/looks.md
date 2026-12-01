@@ -68,6 +68,11 @@ publishing.
   own copies of its materials (any other opaque material is converted), and
   `TableView.set_cut` sets their `cut`. Anything that can stand over a unit must be built
   through `Looks.surf` or be convertible (an opaque `BaseMaterial3D`).
+- **The ghost pass.** Figures have a third pass (`shaders/figure_ghost.gdshader`, textured
+  twin `figure_tex_ghost.gdshader`): unshaded, `depth_test_inverted`, no depth writes, so it
+  draws only where something nearer already covers the figure: a flat silhouette in the
+  side's colour (fainter once activated) through walls, floors and roofs, never over a
+  figure in plain sight. Both renderers.
 - **Why not per-instance values everywhere:** they come from one global buffer, 4096 slots
   on WebGL and 16 per instance, so about 256 instances. Only figures use them.
 
@@ -126,7 +131,8 @@ looking across from the player's edge), and how:
 - **Health:** a model with more than one point of health carries a ring of notches on its
   base, the lost ones red; the tag gives the numbers.
 - **Where it stands:** shadows, the cut-away and the level control; figures stand on their
-  level.
+  level; the tag of a fighter off the ground gives its height; a figure hidden behind
+  terrain shows through it as a silhouette in its side's colour (the ghost pass below).
 
 Cel shading reads at playing distance: two firm bands of light, an ink line of about two
 pixels whatever the distance, and a rim in the side's colour.
