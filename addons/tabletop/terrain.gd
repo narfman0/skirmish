@@ -71,8 +71,9 @@ var node_h := PackedFloat32Array()
 var node_s := PackedInt32Array()
 var node_xy := PackedVector2Array()
 ## Connector nodes: id -> {"kind": "up" | "down" | "gap", "d": height, "g": gap inches,
-## "from": node id, "to": node id}. Every climb, drop and jump goes through one, so a query
-## can switch them off by what its rules allow.
+## "from": node id, "to": node id, "ladder": bool}. Every climb, drop and jump goes through
+## one, so a query can switch them off by what its rules allow. A "down" with "ladder" is
+## climbed down a ladder (it is never a jump, so it is not in `downs`).
 var links := {}
 var downs: Array = []
 var gaps: Array = []
@@ -472,15 +473,16 @@ func _build_graph() -> void:
 						var lo := _highest_below(cj, hh - STEP)
 						if lo < 0:
 							continue
-						var climbable: bool = surfaces[node_s[hi]].climb or _ladder_reaches(ci, node_h[lo], hh) or _ladder_reaches(cj, node_h[lo], hh)
-						_vertical(next, hi, lo, climbable)
+						var by_ladder := _ladder_reaches(ci, node_h[lo], hh) or _ladder_reaches(cj, node_h[lo], hh)
+						var climbable: bool = surfaces[node_s[hi]].climb or by_ladder
+						_vertical(next, hi, lo, climbable, by_ladder)
 						break
 			# A ladder inside a piece joins the storeys stacked in its own cell.
 			if cell_ladder[ci] == 1:
 				var ids: PackedInt32Array = cell_nodes[ci]
 				for k in range(1, ids.size()):
 					if node_h[ids[k]] - node_h[ids[k - 1]] > STEP and _ladder_reaches(ci, node_h[ids[k - 1]], node_h[ids[k]]):
-						_vertical(next, ids[k], ids[k - 1], true)
+						_vertical(next, ids[k], ids[k - 1], true, true)
 	# Gaps: from the edge of a raised surface, across lower ground, to a surface at about
 	# the same height.
 	var seen := {}
@@ -529,8 +531,9 @@ func _build_graph() -> void:
 	gaps.sort_custom(func(p, q): return p[0] > q[0])
 
 ## A climb (if allowed) and a drop between a higher and a lower node, each through a
-## connector at the top of the step, so the search counts across plus up or down.
-func _vertical(next: Array, hi: int, lo: int, climbable: bool) -> void:
+## connector at the top of the step, so the search counts across plus up or down. By a
+## ladder, the way down is climbed too (ladder: true), not jumped.
+func _vertical(next: Array, hi: int, lo: int, climbable: bool, ladder: bool = false) -> void:
 	var d := node_h[hi] - node_h[lo]
 	var at := Vector3(node_xy[lo].x, node_xy[lo].y, node_h[hi])
 	var cd: int = next[0]
@@ -538,15 +541,16 @@ func _vertical(next: Array, hi: int, lo: int, climbable: bool) -> void:
 	astar.add_point(cd, at)
 	astar.connect_points(hi, cd, false)
 	astar.connect_points(cd, lo, false)
-	links[cd] = {"kind": "down", "d": d, "g": 0.0, "from": hi, "to": lo}
-	downs.append([d, cd])
+	links[cd] = {"kind": "down", "d": d, "g": 0.0, "from": hi, "to": lo, "ladder": ladder}
+	if not ladder:
+		downs.append([d, cd])
 	if climbable:
 		var cu: int = next[0]
 		next[0] += 1
 		astar.add_point(cu, at)
 		astar.connect_points(lo, cu, false)
 		astar.connect_points(cu, hi, false)
-		links[cu] = {"kind": "up", "d": d, "g": 0.0, "from": lo, "to": hi}
+		links[cu] = {"kind": "up", "d": d, "g": 0.0, "from": lo, "to": hi, "ladder": ladder}
 
 func _has_near(ci: int, h: float) -> bool:
 	return _near(ci, h) >= 0

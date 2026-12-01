@@ -515,6 +515,8 @@ static func step_words(u: TurfFighter, s: Dictionary) -> String:
 	match str(s.get("kind", "")):
 		"climb":
 			return "climb %s\" (costs %.1f\")" % [_n(snappedf(h, 0.5)), float(s.get("cost", h))]
+		"climb_down":
+			return "climb down %s\" (costs %.1f\")" % [_n(snappedf(h, 0.5)), float(s.get("cost", h))]
 		"jump":
 			return "jump down %s\" (needs %d+)" % [_n(snappedf(h, 0.5)), TurfRules.need(ceili(h - 0.01) - 1, easier)]
 		"leap":

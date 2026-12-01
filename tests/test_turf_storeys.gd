@@ -109,3 +109,21 @@ func test_a_shove_off_a_five_storey_roof() -> void:
 	eq(f.damage, 3, "Damage 3 for more than 12\"")
 	eq(t.state, "out", "the worst of three trauma dice: Out")
 	used_exactly(b, 0, 4)
+
+func test_a_ladder_is_climbed_down_not_jumped() -> void:
+	var b := battle(_tower())
+	var u := fighter(b, 0, Vector2(16, 16), {"z": 9.0, "move": 5})
+	fighter(b, 1, Vector2(18, 4))
+	go(b)
+	var from := b.dice.rolled
+	# Down the shaft from the third floor: each storey costs its 3", no jump test.
+	act(b, u, "run", {"dest": Vector2(16, 16), "dest_z": 0.0})
+	near(u.elev, 3.0, "a Run of 10\" climbs down two storeys")
+	eq(count(b, "jump"), 0, "no jump")
+	eq(b.dice.rolled - from, 0, "no dice")
+	var plan := b.space.plan_move(u, Vector2(16, 16), INF, rules(b).move_opts(u, {"no_jumps": true, "dest_z": 0.0}, "dest"))
+	near(plan.end_z, 0.0, "a fighter who will not jump still gets down by the ladder")
+	var kinds: Array = []
+	for s in plan.steps:
+		kinds.append(str(s.kind))
+	ok(kinds.has("climb_down"), "climbed down")

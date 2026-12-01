@@ -189,8 +189,9 @@ can stand at the same spot on two levels.
 - **Climbing.** A fighter may climb a ladder, or a face that is low enough or marked as
   climbable. Climbing counts its height against the move (a 3" climb costs 3"). A climb is
   made whole in one move or not at all: a fighter who can't pay for all of it stops at its
-  foot. A ladder reaches from its foot to its top and no higher; a ladder inside a building
-  joins each floor to the next.
+foot. A ladder reaches from its foot to its top and no higher; a ladder inside a building
+  joins each floor to the next. A ladder is climbed down the same way, its height counted
+  against the move, with no jump test.
 - **Ramps and stairs** are walked: the distance along them counts.
 - **Stepping down** up to 2" counts its height against the move, like a climb.
 - **Jumping down** from 2" to 6": the drop itself costs nothing, but the fighter takes a

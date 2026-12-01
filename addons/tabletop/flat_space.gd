@@ -379,7 +379,7 @@ func _legs(wp: Array, ctx: Dictionary) -> Array:
 				break
 			_flush(run, legs, ctx)
 			var leg := {"kind": info.kind, "a": a.p, "ah": a.h, "b": nxt.p, "bh": nxt.h, "d": info.d, "g": info.g,
-				"sa": a.s, "sb": nxt.s}
+				"sa": a.s, "sb": nxt.s, "ladder": bool(info.get("ladder", false))}
 			legs.append(leg)
 			run = [{"p": leg.b, "h": nxt.h, "s": nxt.s, "link": -1}]
 			i += 2
@@ -752,10 +752,11 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 				var across := (leg.a as Vector2).distance_to(leg.b)
 				var cost := across + d
 				var jump := {}
-				if d > max_jump + 1e-4:
+				var by_ladder: bool = leg.get("ladder", false)
+				if d > max_jump + 1e-4 and not by_ladder:
 					stop = true
 				else:
-					if d > free_drop + 1e-4:
+					if d > free_drop + 1e-4 and not by_ladder:
 						cost = across
 						jump = {"kind": "drop", "at": leg.a, "at_z": leg.ah, "bottom": leg.b, "bottom_z": leg.bh, "height": d, "length": d}
 					if spent + cost > limit + 0.001:
@@ -765,7 +766,8 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 						if not jump.is_empty():
 							jumps.append(jump)
 							jump_at.append(pts.size())
-						steps.append({"kind": "jump" if not jump.is_empty() else "drop", "at": leg.a, "z": leg.ah,
+						var sk := "jump" if not jump.is_empty() else ("climb_down" if by_ladder and d > free_drop + 1e-4 else "drop")
+						steps.append({"kind": sk, "at": leg.a, "z": leg.ah,
 							"to": leg.b, "to_z": leg.bh, "height": d, "cost": cost})
 						step_at.append(pts.size())
 						at = leg.b
@@ -1118,7 +1120,8 @@ func reach(u: TTUnit, limit: float, opts: Dictionary = {}) -> Dictionary:
 			if t.links.has(n):
 				var info: Dictionary = t.links[n]
 				# Leaving a connector: a jump down costs only the way across; so does a gap.
-				if info.kind == "down" and float(info.d) > free_drop:
+				# Down a ladder is climbed: it costs its height.
+				if info.kind == "down" and float(info.d) > free_drop and not bool(info.get("ladder", false)):
 					cost = 0.0
 				elif info.kind == "gap" and float(info.g) > free_gap:
 					cost = 0.0
