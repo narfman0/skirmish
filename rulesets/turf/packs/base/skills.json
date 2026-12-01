@@ -1,0 +1,198 @@
+{
+ "families": [
+  {
+   "id": "brawn",
+   "name": "Brawn",
+   "text": "Strength in a Fight."
+  },
+  {
+   "id": "eye",
+   "name": "Eye",
+   "text": "Shooting."
+  },
+  {
+   "id": "pace",
+   "name": "Pace",
+   "text": "Speed and footwork."
+  },
+  {
+   "id": "wits",
+   "name": "Wits",
+   "text": "Leading and reading a fight."
+  },
+  {
+   "id": "iron",
+   "name": "Iron",
+   "text": "Staying in the fight."
+  },
+  {
+   "id": "shadow",
+   "name": "Shadow",
+   "text": "Stealth."
+  },
+  {
+   "id": "gang",
+   "name": "Gang",
+   "text": "Given by a gang to its fighters; not learned.",
+   "learned": false
+  }
+ ],
+ "skills": [
+  {
+   "id": "heavy_hands",
+   "name": "Heavy hands",
+   "family": "brawn",
+   "text": "+1 Punch with every weapon in a Fight."
+  },
+  {
+   "id": "battering_charge",
+   "name": "Battering charge",
+   "family": "brawn",
+   "text": "When this fighter Charges, the target is Pinned before the Fight."
+  },
+  {
+   "id": "vice_grip",
+   "name": "Vice grip",
+   "family": "brawn",
+   "text": "An enemy Locked with this fighter needs 5+ to Break away instead of 3+."
+  },
+  {
+   "id": "wild_swings",
+   "name": "Wild swings",
+   "family": "brawn",
+   "text": "One more hit die in every Fight, and -1 to hit with all of them."
+  },
+  {
+   "id": "steady_aim",
+   "name": "Steady aim",
+   "family": "eye",
+   "text": "Aim gives one more +1 to hit."
+  },
+  {
+   "id": "second_shot",
+   "name": "Second shot",
+   "family": "eye",
+   "text": "May Shoot twice in an activation."
+  },
+  {
+   "id": "through_the_gap",
+   "name": "Through the gap",
+   "family": "eye",
+   "text": "Ignores cover when shooting."
+  },
+  {
+   "id": "gun_care",
+   "name": "Gun care",
+   "family": "eye",
+   "text": "+1 to reliability rolls, and the first Reload in each activation is a free action."
+  },
+  {
+   "id": "long_legs",
+   "name": "Long legs",
+   "family": "pace",
+   "text": "Runs 2 inches further."
+  },
+  {
+   "id": "sure_feet",
+   "name": "Sure feet",
+   "family": "pace",
+   "text": "+1 to jump tests, and drops of up to 3 inches are plain movement."
+  },
+  {
+   "id": "slip_free",
+   "name": "Slip free",
+   "family": "pace",
+   "text": "Breaks away without a roll, and enemies get no free strikes."
+  },
+  {
+   "id": "quick_start",
+   "name": "Quick start",
+   "family": "pace",
+   "text": "Charges 2 inches further."
+  },
+  {
+   "id": "born_leader",
+   "name": "Born leader",
+   "family": "wits",
+   "text": "Calls one more friend, from up to 9 inches away. Only fighters who can Call use it."
+  },
+  {
+   "id": "cool_head",
+   "name": "Cool head",
+   "family": "wits",
+   "text": "+1 to Nerve tests."
+  },
+  {
+   "id": "spot_weakness",
+   "name": "Spot weakness",
+   "family": "wits",
+   "text": "+1 to hit a Pinned enemy, shooting or in a Fight."
+  },
+  {
+   "id": "planner",
+   "name": "Planner",
+   "family": "wits",
+   "text": "+1 to the gang's priority roll while this fighter is up (once a gang)."
+  },
+  {
+   "id": "hard_to_kill",
+   "name": "Hard to kill",
+   "family": "iron",
+   "text": "-1 to each of this fighter's trauma dice."
+  },
+  {
+   "id": "thick_skin",
+   "name": "Thick skin",
+   "family": "iron",
+   "text": "+1 to armour rolls; armour 6+ if this fighter has none."
+  },
+  {
+   "id": "stubborn",
+   "name": "Stubborn",
+   "family": "iron",
+   "text": "When this fighter would go Down and is not already Battered, roll a die: on a 5+ the fighter is Battered instead."
+  },
+  {
+   "id": "second_wind",
+   "name": "Second wind",
+   "family": "iron",
+   "text": "Pulls together on a 2+ instead of a 4+."
+  },
+  {
+   "id": "unseen",
+   "name": "Unseen",
+   "family": "shadow",
+   "text": "Can't be shot from more than 12 inches away while in cover."
+  },
+  {
+   "id": "lurker",
+   "name": "Lurker",
+   "family": "shadow",
+   "text": "May set up anywhere at least 10 inches from every enemy instead of in the gang's zone, after the other fighters are placed."
+  },
+  {
+   "id": "blindside",
+   "name": "Blindside",
+   "family": "shadow",
+   "text": "+1 to hit and +1 Punch in the Fight of a Charge that began where the target could not see this fighter."
+  },
+  {
+   "id": "fade",
+   "name": "Fade",
+   "family": "shadow",
+   "text": "After shooting, may move up to 2 inches as a free action."
+  },
+  {
+   "id": "safety_in_numbers",
+   "name": "Safety in numbers",
+   "family": "gang",
+   "text": "+1 to Nerve tests while two or more friends are within 3 inches."
+  },
+  {
+   "id": "shield_wall",
+   "name": "Shield wall",
+   "family": "gang",
+   "text": "+1 to armour rolls against shooting while a friend is within 2 inches."
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "weapons": [
+  {"id": "fists", "name": "Fists", "cat": "melee", "punch": -1, "plus_body": true, "pierce": 0, "damage": 1, "rel": 0, "traits": {}, "cost": 0, "rarity": 0},
+  {"id": "knife", "name": "Knife", "cat": "melee", "punch": 0, "plus_body": true, "pierce": 0, "damage": 1, "rel": 0, "traits": {"keen": true}, "cost": 5, "rarity": 0},
+  {"id": "club", "name": "Club", "cat": "melee", "punch": 1, "plus_body": true, "pierce": 0, "damage": 1, "rel": 0, "traits": {"stun": true}, "cost": 10, "rarity": 0},
+  {"id": "blade", "name": "Blade", "cat": "melee", "punch": 0, "plus_body": true, "pierce": 1, "damage": 1, "rel": 0, "traits": {"guard": true}, "cost": 20, "rarity": 0},
+  {"id": "axe", "name": "Axe", "cat": "melee", "punch": 1, "plus_body": true, "pierce": 1, "damage": 2, "rel": 0, "traits": {"two_handed": true}, "cost": 30, "rarity": 0},
+  {"id": "maul", "name": "Maul", "cat": "melee", "punch": 2, "plus_body": true, "pierce": 1, "damage": 2, "rel": 0, "traits": {"two_handed": true, "shove": true}, "cost": 40, "rarity": 2},
+  {"id": "flail", "name": "Flail", "cat": "melee", "punch": 0, "plus_body": true, "pierce": 0, "damage": 1, "rel": 0, "traits": {"rate": 2}, "cost": 25, "rarity": 2},
+  {"id": "pistol", "name": "Pistol", "cat": "pistol", "short": 6, "short_acc": 1, "long": 12, "long_acc": 0, "punch": 3, "pierce": 0, "damage": 1, "rel": 4, "traits": {"close": true}, "cost": 10, "rarity": 0},
+  {"id": "heavy_pistol", "name": "Heavy pistol", "cat": "pistol", "short": 6, "short_acc": 1, "long": 12, "long_acc": -1, "punch": 4, "pierce": 1, "damage": 1, "rel": 5, "traits": {"close": true}, "cost": 25, "rarity": 0},
+  {"id": "carbine", "name": "Carbine", "cat": "basic", "short": 8, "short_acc": 1, "long": 18, "long_acc": 0, "punch": 3, "pierce": 0, "damage": 1, "rel": 4, "traits": {"rate": 2}, "cost": 35, "rarity": 0},
+  {"id": "rifle", "name": "Rifle", "cat": "basic", "short": 12, "short_acc": 1, "long": 24, "long_acc": 0, "punch": 3, "pierce": 0, "damage": 1, "rel": 3, "traits": {}, "cost": 20, "rarity": 0},
+  {"id": "shotgun", "name": "Shotgun", "cat": "basic", "short": 6, "short_acc": 1, "long": 12, "long_acc": -1, "punch": 4, "pierce": 0, "damage": 1, "rel": 4, "traits": {"shove": true}, "cost": 25, "rarity": 0},
+  {"id": "crossbow", "name": "Crossbow", "cat": "basic", "short": 10, "short_acc": 0, "long": 20, "long_acc": 0, "punch": 4, "pierce": 1, "damage": 1, "rel": 0, "traits": {"quiet": true}, "cost": 30, "rarity": 0},
+  {"id": "long_rifle", "name": "Long rifle", "cat": "special", "short": 12, "short_acc": 0, "long": 36, "long_acc": 1, "punch": 4, "pierce": 1, "damage": 2, "rel": 4, "traits": {"cumbersome": true, "keen": true}, "cost": 60, "rarity": 3},
+  {"id": "torch", "name": "Torch", "cat": "special", "short": 6, "short_acc": 2, "long": 6, "long_acc": 2, "punch": 4, "pierce": 0, "damage": 1, "rel": 5, "traits": {"spread": 1, "ignite": true}, "cost": 50, "rarity": 3},
+  {"id": "machine_gun", "name": "Machine gun", "cat": "heavy", "short": 12, "short_acc": 0, "long": 30, "long_acc": 0, "punch": 4, "pierce": 1, "damage": 1, "rel": 5, "traits": {"rate": 3, "cumbersome": true}, "cost": 100, "rarity": 4},
+  {"id": "launcher", "name": "Launcher", "cat": "heavy", "short": 12, "short_acc": 0, "long": 24, "long_acc": -1, "punch": 5, "pierce": 2, "damage": 2, "rel": 4, "traits": {"spread": 1.5, "cumbersome": true}, "cost": 120, "rarity": 5},
+  {"id": "grenades", "name": "Grenades", "cat": "thrown", "short": 4, "short_acc": 0, "long": 8, "long_acc": -1, "punch": 4, "pierce": 0, "damage": 1, "rel": 0, "traits": {"spread": 1.5, "few": 2}, "cost": 25, "rarity": 2},
+  {"id": "throwing_knives", "name": "Throwing knives", "cat": "thrown", "short": 4, "short_acc": 1, "long": 6, "long_acc": 0, "punch": 0, "plus_body": true, "pierce": 0, "damage": 1, "rel": 0, "traits": {"quiet": true, "few": 3}, "cost": 15, "rarity": 0}
+ ]
+}

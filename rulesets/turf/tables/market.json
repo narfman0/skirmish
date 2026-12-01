@@ -1,0 +1,441 @@
+{
+ "id": "market",
+ "name": "Market streets",
+ "size": [
+  36.0,
+  36.0
+ ],
+ "pieces": [
+  {
+   "id": "house1",
+   "kind": "tower",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    7,
+    13
+   ],
+   "size": [
+    6,
+    5
+   ],
+   "floors": [
+    2.5
+   ]
+  },
+  {
+   "id": "house1_ladder",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    4.5,
+    11
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "house2",
+   "kind": "tower",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    25,
+    11
+   ],
+   "size": [
+    6,
+    4
+   ],
+   "floors": [
+    2.5
+   ]
+  },
+  {
+   "id": "house2_stairs",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 2.5,
+   "shape": "rect",
+   "at": [
+    25,
+    14
+   ],
+   "size": [
+    6,
+    1.5
+   ],
+   "slope": [
+    0,
+    2.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "house2_ladder",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    22.6,
+    9.6
+   ],
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": "ruin1",
+   "kind": "ruin wall",
+   "look": "ruin_wall",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 3.5,
+   "shape": "rect",
+   "at": [
+    15,
+    15
+   ],
+   "size": [
+    4,
+    0.6
+   ]
+  },
+  {
+   "id": "ruin2",
+   "kind": "ruin wall",
+   "look": "ruin_wall",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 3.5,
+   "shape": "rect",
+   "at": [
+    13,
+    17.5
+   ],
+   "size": [
+    0.6,
+    4
+   ]
+  },
+  {
+   "id": "stall1",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.1,
+   "shape": "rect",
+   "at": [
+    19,
+    12
+   ],
+   "size": [
+    3,
+    1.2
+   ]
+  },
+  {
+   "id": "stall2",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.1,
+   "shape": "rect",
+   "at": [
+    31,
+    18
+   ],
+   "size": [
+    1.2,
+    3
+   ]
+  },
+  {
+   "id": "rubble1",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    9,
+    21
+   ],
+   "radius": 1.5
+  },
+  {
+   "id": "wall1",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    18,
+    8
+   ],
+   "size": [
+    6,
+    0.5
+   ]
+  },
+  {
+   "id": "house1_b",
+   "kind": "tower",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    29.0,
+    23.0
+   ],
+   "size": [
+    6,
+    5
+   ],
+   "floors": [
+    2.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "house1_ladder_b",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    31.5,
+    25.0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "house2_b",
+   "kind": "tower",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    11.0,
+    25.0
+   ],
+   "size": [
+    6,
+    4
+   ],
+   "floors": [
+    2.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "house2_stairs_b",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 2.5,
+   "shape": "rect",
+   "at": [
+    11.0,
+    22.0
+   ],
+   "size": [
+    6,
+    1.5
+   ],
+   "slope": [
+    0,
+    2.5
+   ],
+   "rotation": 0
+  },
+  {
+   "id": "house2_ladder_b",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 5,
+   "shape": "rect",
+   "at": [
+    13.399999999999999,
+    26.4
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "ruin1_b",
+   "kind": "ruin wall",
+   "look": "ruin_wall",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 3.5,
+   "shape": "rect",
+   "at": [
+    21.0,
+    21.0
+   ],
+   "size": [
+    4,
+    0.6
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "ruin2_b",
+   "kind": "ruin wall",
+   "look": "ruin_wall",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 3.5,
+   "shape": "rect",
+   "at": [
+    23.0,
+    18.5
+   ],
+   "size": [
+    0.6,
+    4
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "stall1_b",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.1,
+   "shape": "rect",
+   "at": [
+    17.0,
+    24.0
+   ],
+   "size": [
+    3,
+    1.2
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "stall2_b",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.1,
+   "shape": "rect",
+   "at": [
+    5.0,
+    18.0
+   ],
+   "size": [
+    1.2,
+    3
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "rubble1_b",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    27.0,
+    15.0
+   ],
+   "radius": 1.5
+  },
+  {
+   "id": "wall1_b",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    18.0,
+    28.0
+   ],
+   "size": [
+    6,
+    0.5
+   ],
+   "rotation": 180
+  }
+ ]
+}

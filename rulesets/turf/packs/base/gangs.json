@@ -1,0 +1,1019 @@
+{
+ "gangs": [
+  {
+   "id": "bruisers",
+   "name": "Bruisers",
+   "style": "strong and close-in",
+   "text": "Big, hard to hurt and happiest in a Fight. Short on guns and on aim.",
+   "traits": [],
+   "armoury": [
+    "knife",
+    "club",
+    "blade",
+    "axe",
+    "maul",
+    "flail",
+    "pistol",
+    "heavy_pistol",
+    "shotgun",
+    "grenades",
+    "padded_coat",
+    "plate_vest",
+    "shield",
+    "tonic",
+    "grip_boots"
+   ],
+   "types": [
+    {
+     "id": "bruiser_boss",
+     "name": "Bruiser boss",
+     "role": "boss",
+     "cost": 120,
+     "stats": {
+      "move": 5,
+      "aim": 4,
+      "fight": 3,
+      "body": 4,
+      "health": 2,
+      "nerve": 3
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "brawn",
+      "iron"
+     ],
+     "secondary": [
+      "wits",
+      "pace"
+     ],
+     "skills": []
+    },
+    {
+     "id": "heavy",
+     "name": "Heavy",
+     "role": "second",
+     "cost": 95,
+     "stats": {
+      "move": 5,
+      "aim": 5,
+      "fight": 3,
+      "body": 4,
+      "health": 2,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "brawn",
+      "iron"
+     ],
+     "secondary": [
+      "pace"
+     ],
+     "skills": []
+    },
+    {
+     "id": "smasher",
+     "name": "Smasher",
+     "role": "specialist",
+     "cost": 65,
+     "stats": {
+      "move": 5,
+      "aim": 5,
+      "fight": 3,
+      "body": 4,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "brawn"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": [
+      "battering_charge"
+     ]
+    },
+    {
+     "id": "bruiser",
+     "name": "Bruiser",
+     "role": "crew",
+     "cost": 52,
+     "stats": {
+      "move": 5,
+      "aim": 5,
+      "fight": 4,
+      "body": 4,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "brawn"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "lug",
+     "name": "Lug",
+     "role": "greenhorn",
+     "cost": 25,
+     "stats": {
+      "move": 5,
+      "aim": 6,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 5
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "armour"
+     ],
+     "primary": [
+      "brawn"
+     ],
+     "secondary": [],
+     "skills": []
+    }
+   ]
+  },
+  {
+   "id": "swifts",
+   "name": "Swifts",
+   "style": "fast and precise",
+   "text": "Quick on their feet and good shots, but they break when held.",
+   "traits": [],
+   "armoury": [
+    "knife",
+    "blade",
+    "pistol",
+    "carbine",
+    "rifle",
+    "long_rifle",
+    "throwing_knives",
+    "padded_coat",
+    "scope",
+    "grip_boots",
+    "goggles",
+    "tonic"
+   ],
+   "types": [
+    {
+     "id": "swift_boss",
+     "name": "Swift boss",
+     "role": "boss",
+     "cost": 125,
+     "stats": {
+      "move": 6,
+      "aim": 3,
+      "fight": 3,
+      "body": 3,
+      "health": 2,
+      "nerve": 3
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit",
+      "special"
+     ],
+     "primary": [
+      "pace",
+      "eye"
+     ],
+     "secondary": [
+      "wits"
+     ],
+     "skills": []
+    },
+    {
+     "id": "pathfinder",
+     "name": "Pathfinder",
+     "role": "second",
+     "cost": 85,
+     "stats": {
+      "move": 6,
+      "aim": 3,
+      "fight": 4,
+      "body": 3,
+      "health": 2,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "pace",
+      "eye"
+     ],
+     "secondary": [
+      "shadow"
+     ],
+     "skills": []
+    },
+    {
+     "id": "sharpshooter",
+     "name": "Sharpshooter",
+     "role": "specialist",
+     "cost": 70,
+     "stats": {
+      "move": 6,
+      "aim": 3,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "special",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "eye"
+     ],
+     "secondary": [
+      "pace"
+     ],
+     "skills": []
+    },
+    {
+     "id": "swift",
+     "name": "Swift",
+     "role": "crew",
+     "cost": 55,
+     "stats": {
+      "move": 6,
+      "aim": 4,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "pace"
+     ],
+     "secondary": [
+      "eye"
+     ],
+     "skills": []
+    },
+    {
+     "id": "runner",
+     "name": "Runner",
+     "role": "greenhorn",
+     "cost": 25,
+     "stats": {
+      "move": 6,
+      "aim": 5,
+      "fight": 5,
+      "body": 3,
+      "health": 1,
+      "nerve": 5
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "thrown",
+      "armour"
+     ],
+     "primary": [
+      "pace"
+     ],
+     "secondary": [],
+     "skills": []
+    }
+   ]
+  },
+  {
+   "id": "gunhands",
+   "name": "Gunhands",
+   "style": "well-armed and few",
+   "text": "Few fighters carrying the best guns there are.",
+   "traits": [],
+   "armoury": [
+    "knife",
+    "club",
+    "pistol",
+    "heavy_pistol",
+    "carbine",
+    "rifle",
+    "shotgun",
+    "long_rifle",
+    "torch",
+    "machine_gun",
+    "launcher",
+    "grenades",
+    "padded_coat",
+    "plate_vest",
+    "scope",
+    "ammo_belt",
+    "goggles"
+   ],
+   "types": [
+    {
+     "id": "gun_boss",
+     "name": "Gun boss",
+     "role": "boss",
+     "cost": 120,
+     "stats": {
+      "move": 5,
+      "aim": 3,
+      "fight": 4,
+      "body": 3,
+      "health": 2,
+      "nerve": 3
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit",
+      "special"
+     ],
+     "primary": [
+      "eye",
+      "wits"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "gunhand",
+     "name": "Gunhand",
+     "role": "second",
+     "cost": 85,
+     "stats": {
+      "move": 5,
+      "aim": 3,
+      "fight": 4,
+      "body": 3,
+      "health": 2,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit",
+      "special"
+     ],
+     "primary": [
+      "eye"
+     ],
+     "secondary": [
+      "wits",
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "heavy_gunner",
+     "name": "Heavy gunner",
+     "role": "specialist",
+     "cost": 75,
+     "stats": {
+      "move": 5,
+      "aim": 3,
+      "fight": 5,
+      "body": 4,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "heavy",
+      "special",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "eye"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "shooter",
+     "name": "Shooter",
+     "role": "crew",
+     "cost": 42,
+     "stats": {
+      "move": 5,
+      "aim": 4,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "eye"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "loader",
+     "name": "Loader",
+     "role": "greenhorn",
+     "cost": 30,
+     "stats": {
+      "move": 5,
+      "aim": 5,
+      "fight": 5,
+      "body": 3,
+      "health": 1,
+      "nerve": 5
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "armour"
+     ],
+     "primary": [
+      "eye"
+     ],
+     "secondary": [],
+     "skills": []
+    }
+   ]
+  },
+  {
+   "id": "mob",
+   "name": "Mob",
+   "style": "cheap and many",
+   "text": "Lots of them, badly armed, braver together.",
+   "traits": [
+    "safety_in_numbers"
+   ],
+   "armoury": [
+    "knife",
+    "club",
+    "axe",
+    "flail",
+    "pistol",
+    "rifle",
+    "shotgun",
+    "torch",
+    "grenades",
+    "padded_coat",
+    "tonic"
+   ],
+   "types": [
+    {
+     "id": "mob_boss",
+     "name": "Mob boss",
+     "role": "boss",
+     "cost": 85,
+     "stats": {
+      "move": 5,
+      "aim": 4,
+      "fight": 3,
+      "body": 4,
+      "health": 2,
+      "nerve": 3
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "brawn",
+      "wits"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "ringleader",
+     "name": "Ringleader",
+     "role": "second",
+     "cost": 50,
+     "stats": {
+      "move": 5,
+      "aim": 4,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "wits",
+      "brawn"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "firestarter",
+     "name": "Firestarter",
+     "role": "specialist",
+     "cost": 40,
+     "stats": {
+      "move": 5,
+      "aim": 4,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "special",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "brawn"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "mobber",
+     "name": "Mobber",
+     "role": "crew",
+     "cost": 20,
+     "stats": {
+      "move": 5,
+      "aim": 5,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 5
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour"
+     ],
+     "primary": [
+      "brawn"
+     ],
+     "secondary": [
+      "iron"
+     ],
+     "skills": []
+    },
+    {
+     "id": "tagalong",
+     "name": "Tagalong",
+     "role": "greenhorn",
+     "cost": 12,
+     "stats": {
+      "move": 5,
+      "aim": 5,
+      "fight": 5,
+      "body": 3,
+      "health": 1,
+      "nerve": 5
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "armour"
+     ],
+     "primary": [
+      "iron"
+     ],
+     "secondary": [],
+     "skills": []
+    }
+   ]
+  },
+  {
+   "id": "shades",
+   "name": "Shades",
+   "style": "sneaky",
+   "text": "They pick their spot, strike from where you are not looking, and are gone.",
+   "traits": [],
+   "armoury": [
+    "knife",
+    "blade",
+    "throwing_knives",
+    "pistol",
+    "crossbow",
+    "long_rifle",
+    "padded_coat",
+    "goggles",
+    "grip_boots",
+    "tonic"
+   ],
+   "types": [
+    {
+     "id": "shade_master",
+     "name": "Shade master",
+     "role": "boss",
+     "cost": 120,
+     "stats": {
+      "move": 6,
+      "aim": 3,
+      "fight": 3,
+      "body": 3,
+      "health": 2,
+      "nerve": 3
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit",
+      "special"
+     ],
+     "primary": [
+      "shadow",
+      "pace"
+     ],
+     "secondary": [
+      "wits",
+      "eye"
+     ],
+     "skills": [
+      "unseen"
+     ]
+    },
+    {
+     "id": "knife",
+     "name": "Knife",
+     "role": "second",
+     "cost": 75,
+     "stats": {
+      "move": 6,
+      "aim": 4,
+      "fight": 3,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "shadow",
+      "brawn"
+     ],
+     "secondary": [
+      "pace"
+     ],
+     "skills": [
+      "blindside"
+     ]
+    },
+    {
+     "id": "lurker",
+     "name": "Lurker",
+     "role": "specialist",
+     "cost": 70,
+     "stats": {
+      "move": 6,
+      "aim": 3,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "special",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "shadow"
+     ],
+     "secondary": [
+      "eye"
+     ],
+     "skills": [
+      "lurker"
+     ]
+    },
+    {
+     "id": "shade",
+     "name": "Shade",
+     "role": "crew",
+     "cost": 45,
+     "stats": {
+      "move": 6,
+      "aim": 4,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "shadow"
+     ],
+     "secondary": [
+      "pace"
+     ],
+     "skills": []
+    },
+    {
+     "id": "watcher",
+     "name": "Watcher",
+     "role": "greenhorn",
+     "cost": 25,
+     "stats": {
+      "move": 6,
+      "aim": 5,
+      "fight": 5,
+      "body": 3,
+      "health": 1,
+      "nerve": 5
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "thrown",
+      "armour"
+     ],
+     "primary": [
+      "shadow"
+     ],
+     "secondary": [],
+     "skills": []
+    }
+   ]
+  },
+  {
+   "id": "bulwarks",
+   "name": "Bulwarks",
+   "style": "heavily armoured",
+   "text": "Slow, plated and hard to shift.",
+   "traits": [
+    "shield_wall"
+   ],
+   "armoury": [
+    "club",
+    "blade",
+    "axe",
+    "maul",
+    "pistol",
+    "heavy_pistol",
+    "shotgun",
+    "rifle",
+    "padded_coat",
+    "plate_vest",
+    "full_plate",
+    "shield",
+    "tonic",
+    "medkit"
+   ],
+   "types": [
+    {
+     "id": "bulwark_boss",
+     "name": "Bulwark boss",
+     "role": "boss",
+     "cost": 115,
+     "stats": {
+      "move": 4,
+      "aim": 4,
+      "fight": 3,
+      "body": 4,
+      "health": 2,
+      "nerve": 3
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "iron",
+      "brawn"
+     ],
+     "secondary": [
+      "wits"
+     ],
+     "skills": []
+    },
+    {
+     "id": "shieldbearer",
+     "name": "Shieldbearer",
+     "role": "second",
+     "cost": 80,
+     "stats": {
+      "move": 4,
+      "aim": 4,
+      "fight": 3,
+      "body": 4,
+      "health": 2,
+      "nerve": 3
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "iron"
+     ],
+     "secondary": [
+      "brawn",
+      "wits"
+     ],
+     "skills": []
+    },
+    {
+     "id": "breacher",
+     "name": "Breacher",
+     "role": "specialist",
+     "cost": 65,
+     "stats": {
+      "move": 4,
+      "aim": 4,
+      "fight": 4,
+      "body": 4,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "thrown",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "iron",
+      "brawn"
+     ],
+     "secondary": [],
+     "skills": []
+    },
+    {
+     "id": "bulwark",
+     "name": "Bulwark",
+     "role": "crew",
+     "cost": 37,
+     "stats": {
+      "move": 4,
+      "aim": 4,
+      "fight": 4,
+      "body": 3,
+      "health": 1,
+      "nerve": 4
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "basic",
+      "armour",
+      "kit"
+     ],
+     "primary": [
+      "iron"
+     ],
+     "secondary": [
+      "brawn"
+     ],
+     "skills": []
+    },
+    {
+     "id": "recruit",
+     "name": "Recruit",
+     "role": "greenhorn",
+     "cost": 20,
+     "stats": {
+      "move": 4,
+      "aim": 5,
+      "fight": 5,
+      "body": 3,
+      "health": 1,
+      "nerve": 5
+     },
+     "gear": [
+      "melee",
+      "pistol",
+      "armour"
+     ],
+     "primary": [
+      "iron"
+     ],
+     "secondary": [],
+     "skills": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "traits": [
+  {"id": "rate", "name": "Rate", "text": "Rolls this many hit dice instead of one."},
+  {"id": "close", "name": "Close", "text": "Also a hand weapon: it can be used in a Fight with its own profile."},
+  {"id": "cumbersome", "name": "Cumbersome", "text": "Can't be fired with a quick Shoot: only with Aim or Open fire."},
+  {"id": "spread", "name": "Spread", "text": "If it hits, every other fighter within this many inches of the target is also hit on a 4+."},
+  {"id": "ignite", "name": "Ignite", "text": "A fighter it hits catches fire on a 4+."},
+  {"id": "shove", "name": "Shove", "text": "A fighter it hits who stays standing is pushed 1 inch straight away from the attacker."},
+  {"id": "keen", "name": "Keen", "text": "A hit die that shows a natural 6 does 1 more Damage."},
+  {"id": "guard", "name": "Guard", "text": "A fighter carrying it who is attacked in a Fight cancels the attacker's best hit."},
+  {"id": "quiet", "name": "Quiet", "text": "Firing it does not light the firer up in the dark."},
+  {"id": "few", "name": "Few", "text": "Can be used this many times a battle; it never jams."},
+  {"id": "two_handed", "name": "Two-handed", "text": "Takes both hands in a Fight."},
+  {"id": "stun", "name": "Stun", "text": "A fighter it hits is Pinned, even if it does no harm."}
+ ]
+}

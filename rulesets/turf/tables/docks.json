@@ -1,0 +1,348 @@
+{
+ "id": "docks",
+ "name": "Docks",
+ "size": [
+  36.0,
+  36.0
+ ],
+ "pieces": [
+  {
+   "id": "pier",
+   "kind": "deck",
+   "look": "deck",
+   "traits": [
+    "elevated"
+   ],
+   "height": 2.0,
+   "shape": "rect",
+   "at": [
+    9,
+    15
+   ],
+   "size": [
+    10,
+    3
+   ],
+   "base": 1.75
+  },
+  {
+   "id": "pier_stairs",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 2.0,
+   "shape": "rect",
+   "at": [
+    9,
+    18
+   ],
+   "size": [
+    4,
+    2
+   ],
+   "slope": [
+    0,
+    2.0
+   ],
+   "rotation": 0
+  },
+  {
+   "id": "box1",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    20,
+    10
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 0
+  },
+  {
+   "id": "box2",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    28,
+    16
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 90
+  },
+  {
+   "id": "crates1",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    15,
+    20
+   ],
+   "size": [
+    2,
+    2
+   ]
+  },
+  {
+   "id": "crates2",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    4,
+    23
+   ],
+   "size": [
+    1.5,
+    3
+   ]
+  },
+  {
+   "id": "water",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    18,
+    15
+   ],
+   "radius": 1.5
+  },
+  {
+   "id": "wall",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    30,
+    9
+   ],
+   "size": [
+    5,
+    0.5
+   ]
+  },
+  {
+   "id": "nets",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    23,
+    21
+   ],
+   "radius": 1.3
+  },
+  {
+   "id": "pier_b",
+   "kind": "deck",
+   "look": "deck",
+   "traits": [
+    "elevated"
+   ],
+   "height": 2.0,
+   "shape": "rect",
+   "at": [
+    27.0,
+    21.0
+   ],
+   "size": [
+    10,
+    3
+   ],
+   "base": 1.75,
+   "rotation": 180
+  },
+  {
+   "id": "pier_stairs_b",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 2.0,
+   "shape": "rect",
+   "at": [
+    27.0,
+    18.0
+   ],
+   "size": [
+    4,
+    2
+   ],
+   "slope": [
+    0,
+    2.0
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "box1_b",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    16.0,
+    26.0
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "box2_b",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    8.0,
+    20.0
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 270
+  },
+  {
+   "id": "crates1_b",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    21.0,
+    16.0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "crates2_b",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    32.0,
+    13.0
+   ],
+   "size": [
+    1.5,
+    3
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "water_b",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    18.0,
+    21.0
+   ],
+   "radius": 1.5
+  },
+  {
+   "id": "wall_b",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    6.0,
+    27.0
+   ],
+   "size": [
+    5,
+    0.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "nets_b",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    13.0,
+    15.0
+   ],
+   "radius": 1.3
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "outsiders": [
+  {
+   "id": "drifter",
+   "name": "Drifter",
+   "role": "outsider",
+   "cost": 110,
+   "upkeep": 20,
+   "stats": {
+    "move": 5,
+    "aim": 3,
+    "fight": 4,
+    "body": 3,
+    "health": 2,
+    "nerve": 4
+   },
+   "kit": [
+    "rifle",
+    "pistol",
+    "padded_coat"
+   ],
+   "skills": [
+    "second_shot"
+   ],
+   "text": "A hired shooter."
+  },
+  {
+   "id": "bodyguard",
+   "name": "Bodyguard",
+   "role": "outsider",
+   "cost": 115,
+   "upkeep": 20,
+   "stats": {
+    "move": 5,
+    "aim": 5,
+    "fight": 3,
+    "body": 4,
+    "health": 2,
+    "nerve": 3
+   },
+   "kit": [
+    "blade",
+    "shield",
+    "plate_vest"
+   ],
+   "skills": [
+    "vice_grip"
+   ],
+   "text": "A hired fighter who holds the line."
+  },
+  {
+   "id": "doc",
+   "name": "Doc",
+   "role": "outsider",
+   "cost": 60,
+   "upkeep": 10,
+   "stats": {
+    "move": 5,
+    "aim": 5,
+    "fight": 5,
+    "body": 3,
+    "health": 1,
+    "nerve": 4
+   },
+   "kit": [
+    "pistol",
+    "medkit"
+   ],
+   "skills": [],
+   "text": "Patches people up, on the table and after it (+1 to the gang's lasting-harm rolls)."
+  }
+ ]
+}

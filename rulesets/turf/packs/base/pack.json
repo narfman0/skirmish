@@ -1,0 +1,41 @@
+{
+ "id": "base",
+ "name": "Base pack",
+ "text": "Plain names, no setting. A setting pack renames and adds to these.",
+ "money": "funds",
+ "roles": {
+  "boss": "Boss",
+  "second": "Second",
+  "specialist": "Specialist",
+  "crew": "Crew",
+  "greenhorn": "Greenhorn",
+  "outsider": "Outsider"
+ },
+ "stats": {
+  "move": "Move",
+  "aim": "Aim",
+  "fight": "Fight",
+  "body": "Body",
+  "health": "Health",
+  "nerve": "Nerve"
+ },
+ "categories": {
+  "melee": "Hand weapons",
+  "pistol": "Sidearms",
+  "basic": "Long arms",
+  "special": "Special weapons",
+  "heavy": "Heavy weapons",
+  "thrown": "Thrown",
+  "armour": "Armour",
+  "kit": "Kit"
+ },
+ "conditions": {
+  "pinned": "Pinned",
+  "battered": "Battered",
+  "burning": "Burning",
+  "rattled": "Rattled",
+  "down": "Down",
+  "out": "Out",
+  "locked": "Locked"
+ }
+}

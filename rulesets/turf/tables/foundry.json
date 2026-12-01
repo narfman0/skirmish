@@ -1,0 +1,378 @@
+{
+ "id": "foundry",
+ "name": "Foundry",
+ "size": [
+  36.0,
+  36.0
+ ],
+ "pieces": [
+  {
+   "id": "pipes1",
+   "kind": "pipes",
+   "look": "pipes",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 1.0,
+   "shape": "rect",
+   "at": [
+    12,
+    11
+   ],
+   "size": [
+    8,
+    1
+   ]
+  },
+  {
+   "id": "pipes2",
+   "kind": "pipes",
+   "look": "pipes",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 1.0,
+   "shape": "rect",
+   "at": [
+    6,
+    19
+   ],
+   "size": [
+    1,
+    6
+   ]
+  },
+  {
+   "id": "catwalk",
+   "kind": "gantry",
+   "look": "gantry",
+   "traits": [
+    "elevated"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    22,
+    14
+   ],
+   "size": [
+    10,
+    1.5
+   ],
+   "base": 2.75
+  },
+  {
+   "id": "catwalk_stairs",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    14.5,
+    14
+   ],
+   "size": [
+    5,
+    1.5
+   ],
+   "slope": [
+    0,
+    3.0
+   ],
+   "rotation": 0
+  },
+  {
+   "id": "pit1",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    16,
+    21
+   ],
+   "radius": 1.4
+  },
+  {
+   "id": "pit2",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    28,
+    8
+   ],
+   "radius": 1.2
+  },
+  {
+   "id": "furnace",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    7,
+    12
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 0
+  },
+  {
+   "id": "crates",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    30,
+    20
+   ],
+   "size": [
+    2,
+    2
+   ]
+  },
+  {
+   "id": "slag",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    21,
+    9
+   ],
+   "radius": 1.4
+  },
+  {
+   "id": "pipes1_b",
+   "kind": "pipes",
+   "look": "pipes",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 1.0,
+   "shape": "rect",
+   "at": [
+    24.0,
+    25.0
+   ],
+   "size": [
+    8,
+    1
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "pipes2_b",
+   "kind": "pipes",
+   "look": "pipes",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 1.0,
+   "shape": "rect",
+   "at": [
+    30.0,
+    17.0
+   ],
+   "size": [
+    1,
+    6
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "catwalk_b",
+   "kind": "gantry",
+   "look": "gantry",
+   "traits": [
+    "elevated"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    14.0,
+    22.0
+   ],
+   "size": [
+    10,
+    1.5
+   ],
+   "base": 2.75,
+   "rotation": 180
+  },
+  {
+   "id": "catwalk_stairs_b",
+   "kind": "stairs",
+   "look": "stairs",
+   "traits": [],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    21.5,
+    22.0
+   ],
+   "size": [
+    5,
+    1.5
+   ],
+   "slope": [
+    0,
+    3.0
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "pit1_b",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    20.0,
+    15.0
+   ],
+   "radius": 1.4
+  },
+  {
+   "id": "pit2_b",
+   "kind": "hazard",
+   "look": "hazard",
+   "traits": [
+    "hazard"
+   ],
+   "height": 0.1,
+   "shape": "circle",
+   "at": [
+    8.0,
+    28.0
+   ],
+   "radius": 1.2
+  },
+  {
+   "id": "furnace_b",
+   "kind": "container",
+   "look": "container",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3.0,
+   "shape": "rect",
+   "at": [
+    29.0,
+    24.0
+   ],
+   "size": [
+    5,
+    2.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "crates_b",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    6.0,
+    16.0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "slag_b",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    15.0,
+    27.0
+   ],
+   "radius": 1.4
+  },
+  {
+   "id": "hall",
+   "kind": "tower",
+   "look": "storey_tower",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    18,
+    18
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "floors": [
+    3
+   ]
+  },
+  {
+   "id": "hall_ladder",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 6,
+   "shape": "rect",
+   "at": [
+    18,
+    18
+   ],
+   "size": [
+    1,
+    1
+   ]
+  }
+ ]
+}

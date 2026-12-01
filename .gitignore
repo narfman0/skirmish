@@ -1,0 +1,19 @@
+.godot/
+*.import
+export/
+.screenshots/
+*.log
+tools/__pycache__/
+tools/.venv/
+# Fetched data (a pack's own fetch tools): never commit.
+# Anchored: only the top-level directory (a ruleset may have a data/ of its own).
+/data/
+# Private word lists and packs: never commit
+private/
+# The open look's textures keep their import settings (mipmaps): committed
+!game/looks/textures/*.png.import
+# The owner's look: model files licensed to the owner, their list and the tool that fetches
+# them: never committed
+/assets/
+/game/looks/owner_look.json
+/tools/fetch_assets.sh

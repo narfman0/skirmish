@@ -1,0 +1,25 @@
+{
+ "scenarios": [
+  {"id": "scrap", "name": "Scrap", "kind": "scrap", "sides": "any", "rounds": 8,
+   "crew": {"all": {"choose": 7}}, "deploy": "edges",
+   "text": "A straight fight. The last gang on the table wins; after the last round, the gang that took more enemies Out."},
+  {"id": "grab", "name": "Grab", "kind": "grab", "sides": "any", "rounds": 6,
+   "crew": {"all": {"choose": 6}}, "deploy": "edges", "loot": {"dice": 1, "sides": 3, "plus": 2},
+   "text": "Crates lie in the middle. Carry them home or hold them at the end."},
+  {"id": "hold", "name": "Hold the ground", "kind": "hold", "sides": "any", "rounds": 6,
+   "crew": {"all": {"choose": 6}}, "deploy": "edges", "radius": 3, "from_round": 2,
+   "text": "One spot in the middle. Each end step from the second round, the gang with the most fighters near it scores."},
+  {"id": "raid", "name": "Raid", "kind": "raid", "sides": 2, "rounds": 7,
+   "crew": {"attacker": {"choose": 6}, "defender": {"chance": {"dice": 1, "sides": 3, "plus": 2}, "late": true}},
+   "deploy": "raid", "late_on": 4, "targets": 2, "work": 2,
+   "text": "The attackers come to wreck two caches in the defenders' half; the rest of the defenders come running."},
+  {"id": "night_run", "name": "Night run", "kind": "night_run", "sides": 2, "rounds": 8, "dark": true,
+   "crew": {"attacker": {"choose": 5}, "defender": {"chance": {"dice": 0, "sides": 0, "plus": 4}, "late": true}},
+   "deploy": "edges", "late_on": 5, "escape": 2,
+   "text": "In the dark, the attackers try to slip across the table and off the defenders' edge."},
+  {"id": "ambush", "name": "Ambush", "kind": "ambush", "sides": 2, "rounds": 6,
+   "crew": {"attacker": {"choose": 6}, "defender": {"choose": 3, "chance": {"dice": 0, "sides": 0, "plus": 3}}},
+   "deploy": "ambush",
+   "text": "The defenders are caught in the open in the middle; the attackers come from two corners for their leader."}
+ ]
+}

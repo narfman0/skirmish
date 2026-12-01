@@ -1,0 +1,348 @@
+{
+ "id": "rooftops",
+ "name": "Rooftops",
+ "size": [
+  36.0,
+  36.0
+ ],
+ "pieces": [
+  {
+   "id": "roof1",
+   "kind": "block",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    7,
+    12
+   ],
+   "size": [
+    6,
+    6
+   ]
+  },
+  {
+   "id": "roof1_ladder",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    7,
+    8.7
+   ],
+   "size": [
+    1,
+    0.6
+   ]
+  },
+  {
+   "id": "roof2",
+   "kind": "block",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    15,
+    14
+   ],
+   "size": [
+    5,
+    4
+   ]
+  },
+  {
+   "id": "roof3",
+   "kind": "block",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3,
+   "shape": "rect",
+   "at": [
+    27,
+    10
+   ],
+   "size": [
+    6,
+    5
+   ]
+  },
+  {
+   "id": "roof3_ladder",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 3,
+   "shape": "rect",
+   "at": [
+    27,
+    13.3
+   ],
+   "size": [
+    1,
+    0.6
+   ]
+  },
+  {
+   "id": "crates",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    21,
+    19
+   ],
+   "size": [
+    2,
+    2
+   ]
+  },
+  {
+   "id": "wall",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    5,
+    22
+   ],
+   "size": [
+    5,
+    0.5
+   ]
+  },
+  {
+   "id": "rubble",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    13,
+    21
+   ],
+   "radius": 1.5
+  },
+  {
+   "id": "plank",
+   "kind": "bridge",
+   "look": "bridge",
+   "traits": [
+    "elevated"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    11,
+    13
+   ],
+   "size": [
+    2.2,
+    1
+   ],
+   "base": 3.75
+  },
+  {
+   "id": "roof1_b",
+   "kind": "block",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    29.0,
+    24.0
+   ],
+   "size": [
+    6,
+    6
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "roof1_ladder_b",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    29.0,
+    27.3
+   ],
+   "size": [
+    1,
+    0.6
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "roof2_b",
+   "kind": "block",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    21.0,
+    22.0
+   ],
+   "size": [
+    5,
+    4
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "roof3_b",
+   "kind": "block",
+   "look": "building",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 3,
+   "shape": "rect",
+   "at": [
+    9.0,
+    26.0
+   ],
+   "size": [
+    6,
+    5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "roof3_ladder_b",
+   "kind": "ladder",
+   "look": "ladder",
+   "traits": [
+    "ladder"
+   ],
+   "height": 3,
+   "shape": "rect",
+   "at": [
+    9.0,
+    22.7
+   ],
+   "size": [
+    1,
+    0.6
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "crates_b",
+   "kind": "crates",
+   "look": "crates",
+   "traits": [
+    "elevated",
+    "blocks_sight"
+   ],
+   "height": 1.2,
+   "shape": "rect",
+   "at": [
+    15.0,
+    17.0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "wall_b",
+   "kind": "barricade",
+   "look": "barricade",
+   "traits": [
+    "impassable",
+    "blocks_sight"
+   ],
+   "height": 0.8,
+   "shape": "rect",
+   "at": [
+    31.0,
+    14.0
+   ],
+   "size": [
+    5,
+    0.5
+   ],
+   "rotation": 180
+  },
+  {
+   "id": "rubble_b",
+   "kind": "rubble",
+   "look": "rubble",
+   "traits": [
+    "cover"
+   ],
+   "height": 0.5,
+   "shape": "circle",
+   "at": [
+    23.0,
+    15.0
+   ],
+   "radius": 1.5
+  },
+  {
+   "id": "plank_b",
+   "kind": "bridge",
+   "look": "bridge",
+   "traits": [
+    "elevated"
+   ],
+   "height": 4,
+   "shape": "rect",
+   "at": [
+    25.0,
+    23.0
+   ],
+   "size": [
+    2.2,
+    1
+   ],
+   "base": 3.75,
+   "rotation": 180
+  }
+ ]
+}

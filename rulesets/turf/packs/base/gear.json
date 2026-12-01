@@ -1,0 +1,14 @@
+{
+ "gear": [
+  {"id": "padded_coat", "name": "Padded coat", "cat": "armour", "armour": 6, "cost": 10, "rarity": 0, "text": "Armour 6+."},
+  {"id": "plate_vest", "name": "Plate vest", "cat": "armour", "armour": 5, "cost": 30, "rarity": 0, "text": "Armour 5+."},
+  {"id": "full_plate", "name": "Full plate", "cat": "armour", "armour": 4, "move": -1, "cost": 60, "rarity": 3, "text": "Armour 4+, and 1 less Move."},
+  {"id": "shield", "name": "Shield", "cat": "kit", "effect": "shield", "cost": 20, "rarity": 0, "text": "+1 to armour rolls against hits from a Fight (armour 6+ if none). Takes a hand in a Fight."},
+  {"id": "scope", "name": "Scope", "cat": "kit", "effect": "scope", "cost": 25, "rarity": 2, "text": "Aim gives +2 to hit instead of +1."},
+  {"id": "grip_boots", "name": "Grip boots", "cat": "kit", "effect": "grip_boots", "cost": 20, "rarity": 0, "text": "+1 to jump tests."},
+  {"id": "goggles", "name": "Night goggles", "cat": "kit", "effect": "goggles", "cost": 15, "rarity": 2, "text": "Sees in the dark: darkness does not stop this fighter shooting."},
+  {"id": "tonic", "name": "Tonic", "cat": "kit", "effect": "tonic", "cost": 15, "rarity": 0, "text": "Once a battle, as a free action: stop being Pinned and Rattled."},
+  {"id": "medkit", "name": "Medkit", "cat": "kit", "effect": "medkit", "cost": 25, "rarity": 2, "text": "A friend this fighter Tends gets up with 1 Health and is no longer Battered."},
+  {"id": "ammo_belt", "name": "Ammo belt", "cat": "kit", "effect": "ammo_belt", "cost": 15, "rarity": 0, "text": "+1 to reliability rolls."}
+ ]
+}

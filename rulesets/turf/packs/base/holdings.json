@@ -1,0 +1,92 @@
+{
+ "holdings": [
+  {
+   "id": "workshop",
+   "name": "Workshop",
+   "income": {
+    "dice": 1,
+    "times": 10,
+    "plus": 0
+   },
+   "perk": "trade",
+   "text": "+1 to the gang's market rolls."
+  },
+  {
+   "id": "stall",
+   "name": "Market stall",
+   "income": {
+    "dice": 2,
+    "times": 5,
+    "plus": 0
+   },
+   "perk": "",
+   "text": "Steady trade."
+  },
+  {
+   "id": "clinic",
+   "name": "Clinic",
+   "income": {
+    "dice": 1,
+    "times": 5,
+    "plus": 0
+   },
+   "perk": "clinic",
+   "text": "+1 to the gang's lasting-harm rolls."
+  },
+  {
+   "id": "lookout",
+   "name": "Lookout",
+   "income": {
+    "dice": 0,
+    "times": 0,
+    "plus": 10
+   },
+   "perk": "priority",
+   "text": "+1 to the gang's first priority roll in each battle."
+  },
+  {
+   "id": "tunnels",
+   "name": "Tunnels",
+   "income": {
+    "dice": 0,
+    "times": 0,
+    "plus": 10
+   },
+   "perk": "tunnels",
+   "text": "The gang's late fighters arrive on a 3+ instead of a 4+."
+  },
+  {
+   "id": "hall",
+   "name": "Meeting hall",
+   "income": {
+    "dice": 1,
+    "times": 5,
+    "plus": 5
+   },
+   "perk": "recruit",
+   "text": "New fighters cost 10 less (never under 10)."
+  },
+  {
+   "id": "scrapyard",
+   "name": "Scrapyard",
+   "income": {
+    "dice": 1,
+    "times": 10,
+    "plus": 5
+   },
+   "perk": "",
+   "text": "Plenty of salvage."
+  },
+  {
+   "id": "yard",
+   "name": "Training yard",
+   "income": {
+    "dice": 0,
+    "times": 0,
+    "plus": 5
+   },
+   "perk": "train",
+   "text": "Fighters who Train gain 2 XP instead of 1."
+  }
+ ]
+}
