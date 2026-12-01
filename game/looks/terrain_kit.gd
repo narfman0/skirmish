@@ -120,6 +120,10 @@ static func build(p: TableMap.Piece) -> Node3D:
 			_ramp(root, p, w, d)
 		"ladder":
 			_ladder(root, w, d, h)
+		"door":
+			_door(root, p, w)
+		"opening":
+			pass
 		"wires", "geyser", "hazard":
 			_hazard(root, p, w, d, rng)
 		_:
@@ -422,9 +426,7 @@ static func _storeys(root: Node3D, p: TableMap.Piece, w: float, d: float, h: flo
 	var tower := p.look == "storey_tower"
 	var wall := S("concrete", Color(0.88, 0.86, 0.84)) if tower else S("brick", Color(0.95, 0.92, 0.9))
 	var roofed := p.has_trait("elevated")
-	for spec in [[Vector3(w, h, t), Vector3(0, h * 0.5, -d * 0.5 + t * 0.5)], [Vector3(w, h, t), Vector3(0, h * 0.5, d * 0.5 - t * 0.5)],
-			[Vector3(t, h, d), Vector3(-w * 0.5 + t * 0.5, h * 0.5, 0)], [Vector3(t, h, d), Vector3(w * 0.5 - t * 0.5, h * 0.5, 0)]]:
-		box(root, spec[0], wall, spec[1])
+	_walls(root, p, h, t, wall)
 	var storeys: Array = [0.0] + p.floors
 	for s_i in storeys.size():
 		var y0: float = storeys[s_i] * I
@@ -434,16 +436,33 @@ static func _storeys(root: Node3D, p: TableMap.Piece, w: float, d: float, h: flo
 		for side in [-1.0, 1.0]:
 			var lit := rng.randf() < 0.25
 			var glass := S("plain", Color(1.3, 0.9, 0.45), 0.9) if lit else S("plain", GLASS * 1.7)
-			box(root, Vector3(w * 0.22, wh, t * 1.1), glass, Vector3(-w * 0.2, wy, side * (d * 0.5 - t * 0.5)))
-			box(root, Vector3(t * 1.1, wh, d * 0.22), glass, Vector3(side * (w * 0.5 - t * 0.5), wy, d * 0.2))
-			# Sills under the windows.
-			box(root, Vector3(w * 0.26, 0.06 * I, t * 1.4), S("concrete", Color(0.7, 0.68, 0.66)), Vector3(-w * 0.2, wy - wh * 0.5, side * (d * 0.5 - t * 0.5)))
+			# No window where a doorway is.
+			var y0i: float = storeys[s_i]
+			var y1i: float = y1 / I
+			if not _near_hole(p, Vector2(-p.size.x * 0.2, side * p.size.y * 0.5), p.size.x * 0.13 + 0.1, y0i, y1i):
+				box(root, Vector3(w * 0.22, wh, t * 1.1), glass, Vector3(-w * 0.2, wy, side * (d * 0.5 - t * 0.5)))
+				# Sills under the windows.
+				box(root, Vector3(w * 0.26, 0.06 * I, t * 1.4), S("concrete", Color(0.7, 0.68, 0.66)), Vector3(-w * 0.2, wy - wh * 0.5, side * (d * 0.5 - t * 0.5)))
+			if not _near_hole(p, Vector2(side * p.size.x * 0.5, p.size.y * 0.2), p.size.y * 0.11 + 0.1, y0i, y1i):
+				box(root, Vector3(t * 1.1, wh, d * 0.22), glass, Vector3(side * (w * 0.5 - t * 0.5), wy, d * 0.2))
 		if s_i > 0:
 			# A band at each floor on the outside.
 			for spec in [[Vector3(w + 0.04 * I, 0.08 * I, t * 1.2), Vector3(0, y0, -d * 0.5 + t * 0.5)], [Vector3(w + 0.04 * I, 0.08 * I, t * 1.2), Vector3(0, y0, d * 0.5 - t * 0.5)]]:
 				box(root, spec[0], S("concrete", Color(0.65, 0.63, 0.6)), spec[1])
-	box(root, Vector3(w * 0.26, 1.5 * I, t * 1.15), S("plain", GLASS * 1.4), Vector3(w * 0.15, 0.75 * I, -d * 0.5 + t * 0.5))
-	lamp(root, Vector3(w * 0.15, 1.7 * I, -d * 0.5 - 0.1 * I), Color(1.0, 0.68, 0.38), 1.5, 7.0, tower)
+	var ground_door := {}
+	for hole in p.holes:
+		if float(hole.lo) < 0.5 and ground_door.is_empty():
+			ground_door = hole
+	if ground_door.is_empty():
+		# No way in drawn: a painted door, and a lamp over it.
+		box(root, Vector3(w * 0.26, 1.5 * I, t * 1.15), S("plain", GLASS * 1.4), Vector3(w * 0.15, 0.75 * I, -d * 0.5 + t * 0.5))
+		lamp(root, Vector3(w * 0.15, 1.7 * I, -d * 0.5 - 0.1 * I), Color(1.0, 0.68, 0.38), 1.5, 7.0, tower)
+	else:
+		# A lamp over the way in on the ground floor, outside.
+		var mid: Vector2 = ((ground_door.a as Vector2) + (ground_door.b as Vector2)) * 0.5
+		var out := Vector2(0, signf(mid.y)) if absf(absf(mid.y) - p.size.y * 0.5) < 0.05 else Vector2(signf(mid.x), 0)
+		var at := (mid + out * 0.1) * I
+		lamp(root, Vector3(at.x, (float(ground_door.hi) + 0.2) * I, at.y), Color(1.0, 0.68, 0.38), 1.5, 7.0, tower)
 	for f in p.floors:
 		box(root, Vector3(w - 2 * t, TTTerrain.FLOOR * I, d - 2 * t), S("planks", Color(0.95, 0.85, 0.75)), Vector3(0, (f - TTTerrain.FLOOR * 0.5) * I, 0))
 	if roofed:
@@ -456,6 +475,91 @@ static func _storeys(root: Node3D, p: TableMap.Piece, w: float, d: float, h: flo
 		for i in 6:
 			var at := Vector3(rng.randf_range(-0.45, 0.45) * w, h, (1 if i % 2 else -1) * (d * 0.5 - t * 0.5))
 			box(root, Vector3(rng.randf_range(0.6, 1.2) * I, rng.randf_range(0.3, 0.8) * I, t * 1.05), wall, at)
+
+## The four walls of a walled piece, t thick inside its outline, from its base to h, with
+## its doorways left open (each the height of its storey's door).
+static func _walls(root: Node3D, p: TableMap.Piece, h: float, t: float, mat: Material) -> void:
+	var hw := p.size.x * 0.5
+	var hd := p.size.y * 0.5
+	var corners := [Vector2(-hw, -hd), Vector2(hw, -hd), Vector2(hw, hd), Vector2(-hw, hd)]
+	var top := h / I
+	for k in 4:
+		var a: Vector2 = corners[k]
+		var b: Vector2 = corners[(k + 1) % 4]
+		var length := a.distance_to(b)
+		var dir := (b - a) / length
+		var inward := Vector2(-dir.y, dir.x)
+		# Doorways on this wall, as stretches along it.
+		var holes: Array = []
+		var cuts: Array = [0.0, length]
+		for hole in p.holes:
+			var ha: Vector2 = hole.a
+			var hb: Vector2 = hole.b
+			if Geometry2D.get_closest_point_to_segment(ha, a, b).distance_to(ha) > 0.05 or Geometry2D.get_closest_point_to_segment(hb, a, b).distance_to(hb) > 0.05:
+				continue
+			var s0 := clampf(minf((ha - a).dot(dir), (hb - a).dot(dir)), 0.0, length)
+			var s1 := clampf(maxf((ha - a).dot(dir), (hb - a).dot(dir)), 0.0, length)
+			holes.append([s0, s1, float(hole.lo), float(hole.hi)])
+			cuts.append_array([s0, s1])
+		cuts.sort()
+		for i in range(1, cuts.size()):
+			var u: float = cuts[i - 1]
+			var v: float = cuts[i]
+			if v - u < 1e-3:
+				continue
+			var m := (u + v) * 0.5
+			# The wall from the base to the top, less the doorways here.
+			var solid: Array = [[p.base, top]]
+			for hl in holes:
+				if m <= float(hl[0]) or m >= float(hl[1]):
+					continue
+				var next: Array = []
+				for sr in solid:
+					if float(hl[2]) > float(sr[0]):
+						next.append([sr[0], minf(float(sr[1]), float(hl[2]))])
+					if float(hl[3]) < float(sr[1]):
+						next.append([maxf(float(sr[0]), float(hl[3])), sr[1]])
+				solid = next
+			var c := a + dir * m + inward * (t / I) * 0.5
+			for sr in solid:
+				var r0: float = sr[0]
+				var r1: float = sr[1]
+				if r1 - r0 < 1e-3:
+					continue
+				var size := Vector3((v - u) * I, (r1 - r0) * I, t) if absf(dir.x) > 0.5 else Vector3(t, (r1 - r0) * I, (v - u) * I)
+				box(root, size, mat, Vector3(c.x * I, (r0 + r1) * 0.5 * I, c.y * I))
+
+## Is a doorway of the piece within `half` inches of this spot on its wall (its own frame),
+## at heights from y0 to y1?
+static func _near_hole(p: TableMap.Piece, at: Vector2, half: float, y0: float, y1: float) -> bool:
+	for hole in p.holes:
+		if float(hole.lo) >= y1 - 0.01 or float(hole.hi) <= y0 + 0.01:
+			continue
+		if Geometry2D.get_closest_point_to_segment(at, hole.a, hole.b).distance_to(at) < half:
+			return true
+	return false
+
+## A door in its doorway: a steel frame and a plank leaf on a hinge at one side; the leaf
+## (DoorLeaf, left out of mesh merging) is turned open into the building by TableView.
+static func _door(root: Node3D, p: TableMap.Piece, w: float) -> void:
+	var y0 := p.base * I
+	var tall := maxf(0.5, p.height - p.base) * I
+	var post := 0.08 * I
+	var frame := S("metal", DARK_STEEL)
+	for side in [-1.0, 1.0]:
+		box(root, Vector3(post, tall, 0.2 * I), frame, Vector3(side * (w * 0.5 - post * 0.5), y0 + tall * 0.5, 0))
+	box(root, Vector3(w, 0.1 * I, 0.2 * I), frame, Vector3(0, y0 + tall - 0.05 * I, 0))
+	var hinge := Node3D.new()
+	hinge.name = "DoorLeaf"
+	hinge.set_meta("moves", true)
+	hinge.position = Vector3(-w * 0.5 + post, y0, 0)
+	root.add_child(hinge)
+	var lw := w - 2.0 * post
+	var lh := tall - 0.12 * I
+	box(hinge, Vector3(lw, lh, 0.08 * I), S("planks", Color(0.85, 0.6, 0.4)), Vector3(lw * 0.5, lh * 0.5, 0))
+	for k in 2:
+		box(hinge, Vector3(lw, 0.07 * I, 0.1 * I), S("metal", STEEL), Vector3(lw * 0.5, lh * (0.25 + 0.5 * k), 0))
+	box(hinge, Vector3(0.08 * I, 0.08 * I, 0.16 * I), S("metal", YELLOW), Vector3(lw * 0.85, lh * 0.45, 0))
 
 ## A deck on legs: a grated slab at its height with a steel edge, yellow railings along its
 ## long sides, steel legs with cross braces; a watch post gets a wooden parapet (it is

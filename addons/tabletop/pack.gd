@@ -25,7 +25,8 @@
 ##
 ## Commands a screen sends (submit), as plain data:
 ##   {"type": "activate", "unit": id, "action": order id, "dest": [x, y, z], "target": id,
-##    "weapon": id, "targets": {weapon id: unit id}, "picks": [ids], "spells": [...]}
+##    "weapon": id, "targets": {weapon id: unit id}, "picks": [ids], "spells": [...],
+##    "close": [door ids] (doors shut as part of a move)}
 ##   {"type": "deploy", "unit": id, "at": [x, y, z]}, and whatever the deployment state's
 ##   buttons carry; {"type": "answer", "value": v}.
 ##
@@ -43,13 +44,15 @@
 ##   An order with no needs is carried out as soon as it is picked.
 ## Previews (preview): for a command not yet complete, what it would do: with a dest
 ##   {"path": [[x, y, z]...], "full", "inches", "reach", "reached", "steps", "end", "word",
-##   "warn"}; with a target {"ok", "why", "lines": [bbcode], "path"}. targets(): every
+##   "warn", "doors": [{"id", "at": [x, y, z], "word"}] (doors this move may also shut, by
+##   adding their ids to "close")}; with a target {"ok", "why", "lines": [bbcode], "path"}. targets(): every
 ##   candidate for the order's target as [{"unit", "ok", "why", "tip": bbcode, "short",
 ##   "weapons": [ids that reach it]}].
 ## The view (view): {"round", "rounds", "active_side", "phase": "deploy" | "battle" |
 ##   "over", "over", "winner" (side or -1; -2 while it goes on), "sides", "score_text",
 ##   "objectives": [{"pos", "z", "owner", "label"}], "panel" (bbcode: the scenario),
-##   "deploy": deployment state (deploy_state), "result" (bbcode, when over), "units": [unit]}.
+##   "deploy": deployment state (deploy_state), "result" (bbcode, when over), "doors": {door
+##   id: open} (the table's doors as they stand now), "units": [unit]}.
 ##   A unit: {"id", "name", "side", "pos", "z", "removed", "ready" (may be picked to act
 ##   now), "acting", "activated", "pose": "stand" | "cower" | "down", "outline" ("" or a
 ##   state), "formation": [[x, y, z]...], "models": [{"look": {"kind", "gear": [...]},
@@ -57,7 +60,8 @@
 ##   "tip" (bbcode), "cost"}.
 ## Words (describe): for each event {"line": bbcode for the log, "dice": bbcode, "cue":
 ##   {"kind": "walk" | "shot" | "clash" | "fall" | "remove" | "round" | "banner" |
-##   "objectives" | "", "unit", "target", "hit", "move", "text"}, "floats": [[unit, text,
+##   "objectives" | "door" | "", "unit", "target", "hit", "move", "text", "door" (id), "open"},
+##   "floats": [[unit, text,
 ##   colour name]], "hp": {unit id: [hp per model]}, "wait": seconds}.
 ## Questions: {"id", "side", "kind", "text": bbcode, "options": [{"label", "value",
 ##   "key"}]}.

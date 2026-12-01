@@ -216,3 +216,46 @@ func test_generated_buildings_have_doors_and_ruins_openings() -> void:
 					on_ground += 1
 			ok(on_ground >= 2, "%s: %s has two ways in on the ground floor" % [code, t.pieces[i].id])
 	ok(seen.door > 0 and seen.opening > 0 and seen.high > 0, "doors, openings, and doorways above the ground: %s" % str(seen))
+
+func test_door_states_survive_a_save_and_a_replay() -> void:
+	var b := TurfMatch.setup_match(["gunhands", "shades"], 800, 7, {"table": "highrise"})
+	var guard := 0
+	while not b.over and guard < 4000 and (b.round_no < 2 or count(b, "door") == 0):
+		guard += 1
+		TurfMatch.ai_step(b)
+	ok(count(b, "door") > 0, "a door was opened or shut by round %d" % b.round_no)
+	ok(not b.over, "saved mid-battle")
+	var text := TurfSnapshot.to_json(b)
+	var c := TurfSnapshot.from_json(text)
+	eq(c.state.doors, b.state.doors, "the saved battle keeps every door's state")
+	var changed := 0
+	for d in b.space.door_list():
+		eq(c.space.door_open(str(d.id)), bool(d.open), "%s: the restored table has it the same" % d.id)
+		if bool(d.open):
+			changed += 1
+	ok(changed > 0, "some door stands open (%d)" % changed)
+	TurfMatch.play(b)
+	TurfMatch.play(c)
+	eq(TurfSnapshot.events_json(c), TurfSnapshot.events_json(b), "both go on to the same end")
+	var r := TurfMatch.replay(b.state.setup, b.get_meta("commands"))
+	eq(TurfSnapshot.events_json(r), TurfSnapshot.events_json(b), "the log replays it, doors and all")
+	eq(r.state.doors, b.state.doors, "every door ends the same")
+	# The public snapshot a client mirrors carries them too.
+	var pack := TurfPack.new()
+	var m := pack.restore(pack.public_snapshot(b, true))
+	for d in b.space.door_list():
+		eq(m.space.door_open(str(d.id)), bool(d.open), "%s: the mirror has it" % d.id)
+
+func test_the_computer_shuts_a_door_behind_it_against_a_shooter() -> void:
+	# Into a windowless hut by its open door, a rifle outside looking in through it.
+	var b := battle(_hut(false, true))
+	var u := fighter(b, 0, Vector2(18, 22), {"move": 8, "weapons": ["rifle"]})
+	var e := fighter(b, 1, Vector2(18, 30), {"weapons": ["rifle"]})
+	go(b)
+	var best := {"dest": Vector2(18, 18), "dest_z": 0.0}
+	eq(TurfAI._doors_to_shut(b, u, best, 8.0), ["hut_door"], "it shuts the door behind it")
+	ok(b.space.door_open("hut_door"), "asking changes nothing")
+	eq(TurfAI._doors_to_shut(b, u, best, 5.0), [], "not when the 2\" would leave it short")
+	# With nobody to shoot through it, the door is left as it is.
+	e.weapons = [{"id": "club", "jammed": false, "used": 0}]
+	eq(TurfAI._doors_to_shut(b, u, best, 8.0), [], "no shooter, no reason")

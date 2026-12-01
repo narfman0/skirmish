@@ -182,7 +182,8 @@ static func merge_meshes(root: Node3D) -> void:
 		var n: Node = item[0]
 		var xf: Transform3D = item[1]
 		for c in n.get_children():
-			if c.name.begins_with("Lamp") or not (c is Node3D):
+			# Lamps, and parts that move (a door's leaf), stay as they are.
+			if c.name.begins_with("Lamp") or c.has_meta("moves") or not (c is Node3D):
 				continue
 			var cx: Transform3D = xf * (c as Node3D).transform
 			stack.append([c, cx])

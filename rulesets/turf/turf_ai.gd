@@ -3,7 +3,9 @@
 ## do, moves that make for the scenario's goal and end in cover or up high, Calls when a
 ## leader has friends ready nearby, Work on objectives, and answers to the questions the
 ## rules ask the side that is not acting. Its own random choices use its own dice stream
-## (dice(b)), never the battle's.
+## (dice(b)), never the battle's. Doors: its moves open shut doors on the way like anyone's
+## (2" each); it shuts a door it passes or stands at when that hides it or a friend from an
+## enemy who shoots and it can spare the 2".
 class_name TurfAI
 extends RefCounted
 
@@ -482,11 +484,64 @@ static func _move_choice(b: TTBattle, u: TurfFighter, left: int) -> Dictionary:
 			break
 	if best.is_empty():
 		return {}
+	var shut := _doors_to_shut(b, u, best, inches)
+	if not shut.is_empty() and r.check(b, u, action, best.merged({"close": shut})) == "":
+		best["close"] = shut
 	if r.check(b, u, action, best) != "":
 		if action == "run" and r.check(b, u, "move", best) == "":
 			return act("move", best)
 		return {}
 	return act(action, best)
+
+## A door to shut as part of this move ([id] or []): one the move goes through or the
+## fighter stands at, open after the move, whose shutting leaves fewer lines of sight from
+## enemies who shoot to the fighter where it ends or to its friends; only when the move
+## still gets there with 2" less.
+static func _doors_to_shut(b: TTBattle, u: TurfFighter, best: Dictionary, inches: float) -> Array:
+	var r := _r(b)
+	var doors: Array = b.space.door_list().filter(func(d): return not bool(d.opening))
+	if doors.is_empty():
+		return []
+	var shooters: Array = _enemies_up(b, u).filter(func(e): return not _melee_minded(b, e) and _best_range(b, e) > 0.0)
+	if shooters.is_empty():
+		return []
+	var plan := b.space.plan_move(u, best.dest, inches - TurfRules.DOOR, r.move_opts(u, best, "dest"))
+	if (plan.end as Vector2).distance_to(best.dest) > 0.3 or absf(float(plan.end_z) - float(best.dest_z)) > 0.1:
+		return []
+	var opened: Array = (plan.get("doors", []) as Array).map(func(d): return str(d.id))
+	var was := u.pos
+	var was_z := u.elev
+	var out: Array = []
+	for d in doors:
+		var id := str(d.id)
+		if not bool(d.open) and not opened.has(id):
+			continue
+		if not (TurfRules.passes_door(plan, id) or b.space.at_door(id, was, was_z) or b.space.at_door(id, plan.end, plan.end_z)):
+			continue
+		u.pos = plan.end
+		u.elev = plan.end_z
+		b.space.set_door(id, true)
+		var open_lines := _lines_on(b, u, shooters)
+		b.space.set_door(id, false)
+		var shut_lines := _lines_on(b, u, shooters)
+		b.space.set_door(id, bool(d.open))
+		u.pos = was
+		u.elev = was_z
+		if shut_lines < open_lines:
+			out.append(id)
+			break
+	return out
+
+## Lines of sight from these enemies to the fighter and its friends who are Up.
+static func _lines_on(b: TTBattle, u: TurfFighter, shooters: Array) -> int:
+	var n := 0
+	var mine: Array = [u]
+	mine.append_array(_r(b).friends_of(b, u).filter(func(f): return f.is_up() and f.on_table()))
+	for e in shooters:
+		for f in mine:
+			if b.space.has_los(e, f):
+				n += 1
+	return n
 
 ## Raised spots (2" up or more) a shooter might climb to this move: the few nearest that are
 ## no further from the goal than it is now, within the move's straight reach.
