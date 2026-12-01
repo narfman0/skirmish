@@ -46,11 +46,34 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   games a table fails on it now and then (0.70 seen). A gang question, left to the owner.
 - [ ] **Stairs inside buildings.** Floors have no openings, so a building's storeys are
   joined by a ladder inside; stairs reach only the first floor from outside.
-- [ ] **Walls of buildings are walked through**: a hollow piece stops sight from outside but
-  not feet (the engine's long-standing reading). Doors and windows as terrain would need
-  walls that block movement with gaps in them.
-- [ ] **Climbing down a face** (a container's side) is still a jump; only ladders are climbed
-  down.
+- [ ] **Storeys joined only by stairs and ladders** (owner's call). No more climbing a face:
+  a container, block, shed or deck is climbed only where a ladder or stairs reach it, and
+  everything else is a wall to the feet. Kept as they are: stepping down up to 2", jumping
+  down 2" to 6" and leaping gaps of 1" to 4" with jump tests, and every fall (failed jumps,
+  Shoves over an edge); falling stays important. Containers don't need ladders: give one
+  only where the place makes it sensible (in the streets, a container lived in may have a
+  ladder up; at a working dock or yard, none), so most become cover and sight blockers.
+  Measured on the tree as it stands (faces made unclimbable, nothing else changed): raised
+  places no longer reached from the ground: Docks 100%, Scrapyard 81%, Foundry 29%, Towers
+  20%, Stacks 10%, Market, Rooftops and Highrise 5% or less (crates and stalls); generated
+  ruins 0%, low yards and works 35% to 100%, streets mostly under 30%. The work: the engine
+  keeps the face climbs apart (as it does drops and gaps) and `plan_move` takes an option
+  to switch them off, which Turf does (other rulesets unchanged); the tables and the
+  generator are reworked to match, with ladders only where the place calls for them and
+  places nobody can reach either given a way up or not made standable; section 5 of the
+  rulebook, the climbing tests and the generator's text for flat tables ("nothing to climb
+  but crates") follow; balance rerun against `main` on the same seeds.
+  Found on the way, to fix whatever happens: on Docks both stair flights are buried under
+  the mirrored containers (`box2_b` on `pier_stairs`, `box2` on `pier_stairs_b`); and the
+  generator's reach check (`TurfTableGen._adjacency`) takes a gap one way only (the engine
+  records each gap once, but it joins both ways), so it undercounts reach across gaps.
+- [ ] **Walls and doors** (owner's call). The walls of a building stop feet (today a hollow
+  piece stops sight from outside but is walked through), and its ways in are doors. A
+  fighter opens or closes a door as part of a move, for 2" of it. A closed door stops feet
+  and sight; an open one is a gap in the wall. Doors open or shut are part of the battle's
+  state (snapshots, saves, replays, online), shown on the table, offered in the order bar
+  and the move preview, used by the computer player, and placed by hand-made tables and the
+  generator. Windows stay as they are (sight, not feet).
 - [ ] **The default camera on a tall table** looks across from the player's edge and the
   towers hide much of the far half; the cut-away, the silhouettes and the level control
   are how it is read.
