@@ -14,6 +14,9 @@
 ##               both edges of the target's base at three heights, stopped by sight
 ##               blockers and by floors; any clear ray is line of sight
 ##   cover       inside a cover piece, or most of the nine rays stopped ("behind")
+##   doors       a wall is crossed only through a doorway; a door is open or shut for this
+##               battle (door_state, set by the rules), and a move goes through a shut one
+##               only if its opts say what opening costs ("door_cost"), opening it
 ## A layout is plain data (see load_terrain); docs/layouts.md describes it.
 class_name TTFlatSpace
 extends TTSpace
@@ -40,6 +43,10 @@ var terrain: TTTerrain = TTTerrain.empty()
 var cover: Array[Rect2] = []
 ## The layout as given to load_terrain.
 var layout: Dictionary = {"size": [48, 48], "pieces": []}
+## Doors this battle has opened or shut: door id -> open (a door not here is as the table
+## set it). The rules keep it (set_door, set_doors); sight and paths read it.
+var door_state: Dictionary = {}
+var _shut_cache: Variant = null
 
 ## Terrain pieces as TTTerrain parsed them ({"id", "kind", "traits", "height", "poly", ...}).
 var pieces: Array:
@@ -61,6 +68,7 @@ func load_terrain(l: Dictionary) -> void:
 	if not layout.has("pieces"):
 		layout["pieces"] = []
 	terrain = TTTerrain.of(layout)
+	_shut_cache = null
 
 ## The outline of a layout piece in table inches.
 static func shape_polygon(p: Dictionary) -> PackedVector2Array:
@@ -103,6 +111,47 @@ func height_at(at: Vector2, z: float = -1.0) -> float:
 func levels_at(at: Vector2) -> Array:
 	return terrain.levels_at(at)
 
+# ── Doors ────────────────────────────────────────────────────────────────────
+
+func door_list() -> Array:
+	var out: Array = []
+	for d in terrain.doors:
+		out.append({"id": str(d.id), "at": d.mid, "z": float(d.lo), "top": float(d.hi), "a": d.a, "b": d.b,
+			"wall": str(terrain.pieces[int(d.wall)].id), "opening": bool(d.opening), "open": door_open(str(d.id))})
+	return out
+
+func door_open(id: String) -> bool:
+	if not terrain.door_index.has(id):
+		return true
+	var d: Dictionary = terrain.doors[int(terrain.door_index[id])]
+	return bool(d.opening) or bool(door_state.get(id, d.open))
+
+func set_door(id: String, open: bool) -> void:
+	door_state[id] = open
+	_shut_cache = null
+
+func set_doors(state: Dictionary) -> void:
+	door_state = state.duplicate()
+	_shut_cache = null
+
+func at_door(id: String, at: Vector2, z: float) -> bool:
+	if not terrain.door_index.has(id):
+		return false
+	var d: Dictionary = terrain.doors[int(terrain.door_index[id])]
+	if absf(z - float(d.lo)) > LEVEL:
+		return false
+	var foot := Geometry2D.get_closest_point_to_segment(at, d.a, d.b)
+	return foot.distance_to(at) <= TTTerrain.DOOR_REACH + 0.05
+
+## {door index: shut now} for every door (for sight).
+func _shut() -> Dictionary:
+	if _shut_cache == null:
+		var out := {}
+		for di in terrain.doors.size():
+			out[di] = not door_open(str(terrain.doors[di].id))
+		_shut_cache = out
+	return _shut_cache
+
 ## Line of sight: any of the nine rays from the firer's eye to the target is clear.
 func has_los(a: TTUnit, b: TTUnit) -> bool:
 	return _rays_clear(a, b, true) > 0
@@ -120,7 +169,7 @@ func _rays_clear(a: TTUnit, b: TTUnit, first: bool = false) -> int:
 	var n := 0
 	for end in [b.pos, b.pos + side, b.pos - side]:
 		for h in BODY:
-			if not terrain.ray_blocked(eye, Vector3(end.x, end.y, b.elev + h), ex_a, ex_b):
+			if not terrain.ray_blocked_doors(eye, Vector3(end.x, end.y, b.elev + h), ex_a, ex_b, _shut()):
 				n += 1
 				if first:
 					return n
@@ -338,6 +387,20 @@ func _switch_off(u: TTUnit, ctx: Dictionary, opts: Dictionary, _target: TTUnit, 
 		if float(e[0]) <= max_gap + 1e-4:
 			break
 		off.append(e[1])
+	# Doors: an open one is walked through; a shut one is opened on the way when the rules
+	# say what that costs, else it is wall.
+	var can_open := float(opts.get("door_cost", -1.0)) >= 0.0
+	for di in t.doors.size():
+		var d: Dictionary = t.doors[di]
+		if d.opening:
+			continue
+		if door_open(str(d.id)):
+			off.append_array(d.shut_links)
+		else:
+			off.append_array(d.open_links)
+			if not can_open:
+				off.append_array(d.shut_links)
+				off.append_array(d.through)
 	for id in off:
 		t.astar.set_point_disabled(id, true)
 	return off
@@ -374,15 +437,24 @@ func _legs(wp: Array, ctx: Dictionary) -> Array:
 		if w.link >= 0:
 			var info: Dictionary = t.links[w.link]
 			var a: Dictionary = run[-1]
-			var nxt: Dictionary = wp[i + 1] if i + 1 < wp.size() else {}
-			if nxt.is_empty():
+			# Through a doorway: past the connector (and its pad) to the place beyond.
+			var j := i + 1
+			while info.kind == "door" and j < wp.size() and wp[j].link >= 0 and t.links[wp[j].link].kind == "door_pad":
+				j += 1
+			var nxt: Dictionary = wp[j] if j < wp.size() else {}
+			if nxt.is_empty() or nxt.link >= 0:
 				break
 			_flush(run, legs, ctx)
 			var leg := {"kind": info.kind, "a": a.p, "ah": a.h, "b": nxt.p, "bh": nxt.h, "d": info.d, "g": info.g,
-				"sa": a.s, "sb": nxt.s, "ladder": bool(info.get("ladder", false))}
+				"sa": a.s, "sb": nxt.s, "ladder": bool(info.get("ladder", false)), "doors": info.get("doors", [])}
+			if info.kind == "door":
+				var dd: Dictionary = t.doors[int(info.door)]
+				leg["door"] = int(info.door)
+				leg["mid"] = dd.mid
+				leg["mz"] = float(dd.lo)
 			legs.append(leg)
 			run = [{"p": leg.b, "h": nxt.h, "s": nxt.s, "link": -1}]
-			i += 2
+			i = j + 1
 			continue
 		run.append(w)
 		i += 1
@@ -620,6 +692,8 @@ func _seg_ok(sid: int, a: Vector2, b: Vector2, ctx: Dictionary) -> bool:
 		for i in s.obst:
 			if (t.pieces[i].gbbox as Rect2).intersects(box, true) and not _clear_of(a, b, t.pieces[i].poly, BASE_RADIUS):
 				return false
+	if not t.walled.is_empty() and not _walls_clear(a, b, lo_h, hi_h, box):
+		return false
 	for d in ctx.discs:
 		var h: float = d.h
 		if h < lo_h - 2.0 * BASE_RADIUS or h > hi_h + 2.0 * BASE_RADIUS:
@@ -634,6 +708,29 @@ func _seg_ok(sid: int, a: Vector2, b: Vector2, ctx: Dictionary) -> bool:
 		if hi_h < pc.base - 0.01 or lo_h > pc.height + 0.01:
 			continue
 		if (pc.bbox as Rect2).intersects(box, true) and TTTerrain.segment_hits(a, b, pc.poly):
+			return false
+	return true
+
+## Does a base sliding from a to b on a level from lo_h to hi_h keep clear of every wall
+## (doorways too: a move goes through a doorway only by its connector)?
+func _walls_clear(a: Vector2, b: Vector2, lo_h: float, hi_h: float, box: Rect2) -> bool:
+	var t := terrain
+	for i in t.walled:
+		var pc: Dictionary = t.pieces[i]
+		if not (pc.gbbox as Rect2).grow(TTTerrain.WALL_GAP).intersects(box, true):
+			continue
+		if pc.height <= lo_h + TTTerrain.STEP or pc.base >= hi_h + TTTerrain.HEADROOM - 1e-4:
+			continue
+		var poly: PackedVector2Array = pc.poly
+		var near := INF
+		for k in poly.size():
+			var cp := Geometry2D.get_closest_points_between_segments(a, b, poly[k], poly[(k + 1) % poly.size()])
+			near = minf(near, (cp[0] as Vector2).distance_to(cp[1]))
+		if near >= TTTerrain.WALL_GAP - 1e-4:
+			continue
+		# One that starts nearer may slide along or away, never nearer, never across.
+		var da := TTTerrain._distance_to_outline(a, poly)
+		if near < 1e-4 or near < da - 1e-4 or TTTerrain._distance_to_outline(a.lerp(b, 0.05), poly) < da - 1e-4:
 			return false
 	return true
 
@@ -664,6 +761,7 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 	var max_jump: float = float(opts.get("max_jump", INF))
 	var free_gap: float = float(opts.get("free_gap", 0.0))
 	var max_gap: float = float(opts.get("max_gap", 0.0))
+	var door_cost: float = float(opts.get("door_cost", -1.0))
 	var use_cap := cap_trait != "" and not ignore.has(cap_trait)
 	var limit := max_inches
 	var p0 := u.pos
@@ -681,6 +779,9 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 	var jump_at: Array = []
 	var steps: Array = []
 	var step_at: Array = []
+	# Doors opened on the way, and where in the walk.
+	var opened: Array = []
+	var opened_at: Array = []
 	var spent := 0.0
 	var at := p0
 	var ah := h0
@@ -737,11 +838,13 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 						contact = true
 						stop = true
 			"up":
-				var cost := (leg.a as Vector2).distance_to(leg.b) + float(leg.d)
+				var shut_doors := _shut_on(leg, opened)
+				var cost := (leg.a as Vector2).distance_to(leg.b) + float(leg.d) + maxf(door_cost, 0.0) * shut_doors.size()
 				if spent + cost > limit + 0.001:
 					stop = true
 				else:
 					spent += cost
+					_open_on(shut_doors, opened, opened_at, pts.size())
 					steps.append({"kind": "climb", "at": leg.a, "z": leg.ah, "to": leg.b, "to_z": leg.bh, "height": leg.d, "cost": cost})
 					step_at.append(pts.size())
 					at = leg.b
@@ -753,16 +856,19 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 				var cost := across + d
 				var jump := {}
 				var by_ladder: bool = leg.get("ladder", false)
+				var shut_doors := _shut_on(leg, opened)
 				if d > max_jump + 1e-4 and not by_ladder:
 					stop = true
 				else:
 					if d > free_drop + 1e-4 and not by_ladder:
 						cost = across
 						jump = {"kind": "drop", "at": leg.a, "at_z": leg.ah, "bottom": leg.b, "bottom_z": leg.bh, "height": d, "length": d}
+					cost += maxf(door_cost, 0.0) * shut_doors.size()
 					if spent + cost > limit + 0.001:
 						stop = true
 					else:
 						spent += cost
+						_open_on(shut_doors, opened, opened_at, pts.size())
 						if not jump.is_empty():
 							jumps.append(jump)
 							jump_at.append(pts.size())
@@ -790,10 +896,13 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 								under = lv
 						jump = {"kind": "gap", "at": leg.a, "at_z": leg.ah, "land": leg.b, "land_z": leg.bh,
 							"bottom": mid, "bottom_z": maxf(under, 0.0), "height": float(leg.ah) - maxf(under, 0.0), "length": g}
+					var shut_doors := _shut_on(leg, opened)
+					cost += maxf(door_cost, 0.0) * shut_doors.size()
 					if spent + cost > limit + 0.001:
 						stop = true
 					else:
 						spent += cost
+						_open_on(shut_doors, opened, opened_at, pts.size())
 						if not jump.is_empty():
 							jumps.append(jump)
 							jump_at.append(pts.size())
@@ -802,6 +911,32 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 						step_at.append(pts.size())
 						at = leg.b
 						ah = leg.bh
+						_sample(pts, hs, cum, trs, smooth, at, ah, spent)
+			"door":
+				# Through a doorway, by its middle; a shut door is opened on the way, for
+				# door_cost more, and only whole.
+				var mid: Vector2 = leg.mid
+				var mz: float = leg.mz
+				var b: Vector2 = leg.b
+				var bh: float = leg.bh
+				var half := _len3(at, ah, mid, mz)
+				var cost := half + _len3(mid, mz, b, bh)
+				var shut_doors := _shut_on({"doors": [int(leg.door)]}, opened)
+				if not shut_doors.is_empty() and door_cost < 0.0:
+					stop = true
+				else:
+					cost += maxf(door_cost, 0.0) * shut_doors.size()
+					if spent + cost > limit + 0.001:
+						stop = true
+					else:
+						_open_on(shut_doors, opened, opened_at, pts.size())
+						steps.append({"kind": "door", "at": mid, "z": mz, "to": b, "to_z": bh, "door": str(t.doors[int(leg.door)].id),
+							"opens": not shut_doors.is_empty(), "height": 0.0, "cost": cost})
+						step_at.append(pts.size())
+						spent += cost
+						_sample(pts, hs, cum, trs, smooth, mid, mz, spent - (cost - half))
+						at = b
+						ah = bh
 						_sample(pts, hs, cum, trs, smooth, at, ah, spent)
 	var end_i := pts.size() - 1
 	var end_p: Vector2 = pts[end_i]
@@ -870,16 +1005,35 @@ func _walk(u: TTUnit, legs: Array, max_inches: float, opts: Dictionary, target: 
 	var kept_jumps: Array = []
 	for k in jumps.size():
 		if jump_at[k] <= end_i:
+			jumps[k]["i"] = jump_at[k]
 			kept_jumps.append(jumps[k])
 	var kept_steps: Array = []
 	for k in steps.size():
 		if step_at[k] <= end_i:
 			kept_steps.append(steps[k])
+	var kept_doors: Array = []
+	for k in opened.size():
+		if opened_at[k] <= end_i:
+			var dd: Dictionary = t.doors[int(opened[k])]
+			kept_doors.append({"id": str(dd.id), "at": dd.mid, "z": float(dd.lo), "i": opened_at[k]})
 	var out := {"end": end_p, "end_z": end_h, "inches": end_c, "path": path, "heights": heights,
-		"crossed": crossed, "jumps": kept_jumps, "steps": kept_steps}
+		"crossed": crossed, "jumps": kept_jumps, "steps": kept_steps, "doors": kept_doors}
 	if target != null:
 		out["ok"] = contact
 	return out
+
+## The doors a leg passes that are shut now and not yet opened on this walk.
+func _shut_on(leg: Dictionary, opened: Array) -> Array:
+	var out: Array = []
+	for di in leg.get("doors", []):
+		if not opened.has(di) and not door_open(str(terrain.doors[int(di)].id)):
+			out.append(int(di))
+	return out
+
+func _open_on(shut_doors: Array, opened: Array, opened_at: Array, at: int) -> void:
+	for di in shut_doors:
+		opened.append(di)
+		opened_at.append(at)
 
 func _sample(pts: Array, hs: Array, cum: Array, trs: Array, smooth: Array, p: Vector2, h: float, c: float) -> void:
 	pts.append(p)
@@ -995,8 +1149,24 @@ func _shove(u: TTUnit, dest: Vector2, max_inches: float) -> Dictionary:
 	var n := ceili(d / STEP)
 	var air := false
 	var last := p0
+	var prev := p0
+	var through := false
+	var squeezed := false
 	for k in range(1, n + 1):
 		var q := _on_table(p0 + dir * (d * k / n))
+		if not terrain.walled.is_empty():
+			# A wall or a shut door stops it; an open doorway it goes through (nobody stops in
+			# one, so a shove that would end there ends short of it).
+			var cross := terrain.wall_cross(prev, q, ah)
+			prev = q
+			if cross.has(-1) or not _shut_on({"doors": cross}, []).is_empty():
+				break
+			if not cross.is_empty():
+				through = true
+			squeezed = not cross.is_empty() or terrain.by_wall(q, ah)
+			if squeezed:
+				last = q
+				continue
 		last = q
 		var lv := terrain.levels_at(q) if not terrain.is_open() else [0.0]
 		var same := -1.0
@@ -1025,6 +1195,19 @@ func _shove(u: TTUnit, dest: Vector2, max_inches: float) -> Dictionary:
 			break
 		path.append(at)
 		heights.append(ah)
+	if squeezed and through and not air and jumps.is_empty():
+		# Out through an open doorway onto nothing at this level: over the edge.
+		var far := _on_table(last + dir * TTTerrain.WALL_GAP)
+		var level_there := false
+		var under_far := -1.0
+		for h in terrain.levels_at(far):
+			if absf(h - ah) <= LEVEL:
+				level_there = true
+			elif h < ah - LEVEL:
+				under_far = h
+		if not level_there and ah > LEVEL:
+			jumps.append({"kind": "drop", "at": at, "at_z": ah, "bottom": far, "bottom_z": maxf(under_far, 0.0),
+				"height": ah - maxf(under_far, 0.0), "length": ah - maxf(under_far, 0.0)})
 	if air:
 		var under := -1.0
 		for h in terrain.levels_at(last):
@@ -1099,6 +1282,7 @@ func reach(u: TTUnit, limit: float, opts: Dictionary = {}) -> Dictionary:
 	var off := _switch_off(u, ctx, opts, null, start)
 	var free_drop: float = float(opts.get("free_drop", INF))
 	var free_gap: float = float(opts.get("free_gap", 0.0))
+	var door_cost: float = maxf(float(opts.get("door_cost", 0.0)), 0.0)
 	var dist := {start: u.pos.distance_to(t.node_xy[start])}
 	var heap := _Heap.new()
 	heap.push(dist[start], start)
@@ -1127,6 +1311,14 @@ func reach(u: TTUnit, limit: float, opts: Dictionary = {}) -> Dictionary:
 					cost = 0.0
 			elif t.links.has(m) and t.links[m].kind == "gap" and float(t.links[m].g) > free_gap:
 				cost = CELL * 0.5
+			if t.links.has(m):
+				# Opening a shut door on the way (its pad), or one a climb, drop or jump passes.
+				if t.links[m].kind == "door_pad":
+					cost = door_cost
+				elif t.links[m].has("doors"):
+					for di in t.links[m].doors:
+						if not door_open(str(t.doors[int(di)].id)):
+							cost += door_cost
 			var nd := d + cost
 			if nd > limit + CELL or nd >= float(dist.get(m, INF)):
 				continue

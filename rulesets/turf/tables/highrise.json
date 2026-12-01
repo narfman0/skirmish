@@ -51,6 +51,153 @@
    ]
   },
   {
+   "id": "tower_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    13,
+    16
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower",
+   "base": 0.0
+  },
+  {
+   "id": "tower_stairs_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    14.5,
+    10
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower",
+   "base": 3.0
+  },
+  {
+   "id": "tower_door9",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    16,
+    12.5
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door9s",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    12.5,
+    16
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door12",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    16,
+    15
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower",
+   "base": 12.0
+  },
+  {
+   "id": "tower_door12s",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    15,
+    16
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower",
+   "base": 12.0
+  },
+  {
+   "id": "tower_terrace_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    10,
+    14
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower",
+   "base": 9.0
+  },
+  {
    "id": "terrace",
    "kind": "building",
    "look": "building",
@@ -91,6 +238,27 @@
     1,
     1
    ]
+  },
+  {
+   "id": "terrace_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    8,
+    16
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "terrace",
+   "base": 0.0
   },
   {
    "id": "tower_stairs",
@@ -266,6 +434,153 @@
    "rotation": 90
   },
   {
+   "id": "tower_door_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    20.0,
+    13
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower_r1",
+   "base": 0.0
+  },
+  {
+   "id": "tower_stairs_door_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    26.0,
+    14.5
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower_r1",
+   "base": 3.0
+  },
+  {
+   "id": "tower_door9_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    23.5,
+    16
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_r1",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door9s_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    20.0,
+    12.5
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower_r1",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door12_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    21.0,
+    16
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_r1",
+   "base": 12.0
+  },
+  {
+   "id": "tower_door12s_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    20.0,
+    15
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower_r1",
+   "base": 12.0
+  },
+  {
+   "id": "tower_terrace_door_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    22.0,
+    10
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_r1",
+   "base": 9.0
+  },
+  {
    "id": "terrace_r1",
    "kind": "building",
    "look": "building",
@@ -308,6 +623,27 @@
     1
    ],
    "rotation": 90
+  },
+  {
+   "id": "terrace_door_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    20.0,
+    8
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "terrace_r1",
+   "base": 0.0
   },
   {
    "id": "tower_stairs_r1",
@@ -487,6 +823,153 @@
    "rotation": 180
   },
   {
+   "id": "tower_door_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    23.0,
+    20.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_r2",
+   "base": 0.0
+  },
+  {
+   "id": "tower_stairs_door_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    21.5,
+    26.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_r2",
+   "base": 3.0
+  },
+  {
+   "id": "tower_door9_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    20.0,
+    23.5
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_r2",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door9s_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    23.5,
+    20.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_r2",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door12_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    20.0,
+    21.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_r2",
+   "base": 12.0
+  },
+  {
+   "id": "tower_door12s_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    21.0,
+    20.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_r2",
+   "base": 12.0
+  },
+  {
+   "id": "tower_terrace_door_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    26.0,
+    22.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_r2",
+   "base": 9.0
+  },
+  {
    "id": "terrace_r2",
    "kind": "building",
    "look": "building",
@@ -529,6 +1012,27 @@
     1
    ],
    "rotation": 180
+  },
+  {
+   "id": "terrace_door_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    28.0,
+    20.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "terrace_r2",
+   "base": 0.0
   },
   {
    "id": "tower_stairs_r2",
@@ -708,6 +1212,153 @@
    "rotation": 270
   },
   {
+   "id": "tower_door_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    16.0,
+    23.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_r3",
+   "base": 0.0
+  },
+  {
+   "id": "tower_stairs_door_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    10.0,
+    21.5
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_r3",
+   "base": 3.0
+  },
+  {
+   "id": "tower_door9_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    12.5,
+    20.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower_r3",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door9s_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    16.0,
+    23.5
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_r3",
+   "base": 9.0
+  },
+  {
+   "id": "tower_door12_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    15.0,
+    20.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower_r3",
+   "base": 12.0
+  },
+  {
+   "id": "tower_door12s_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 14.75,
+   "shape": "rect",
+   "at": [
+    16.0,
+    21.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_r3",
+   "base": 12.0
+  },
+  {
+   "id": "tower_terrace_door_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 11.75,
+   "shape": "rect",
+   "at": [
+    14.0,
+    26.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower_r3",
+   "base": 9.0
+  },
+  {
    "id": "terrace_r3",
    "kind": "building",
    "look": "building",
@@ -750,6 +1401,27 @@
     1
    ],
    "rotation": 270
+  },
+  {
+   "id": "terrace_door_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    16.0,
+    28.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "terrace_r3",
+   "base": 0.0
   },
   {
    "id": "tower_stairs_r3",

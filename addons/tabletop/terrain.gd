@@ -22,6 +22,17 @@
 ##                 its height (a ladder 6" tall against a taller wall reaches 6" and no higher)
 ##   blocks_sight  stops lines of sight from its base to its height (units standing in a
 ##                 hollow or walk-in piece see out of it)
+##   door          (on a thin rect against a walled piece's outline) a doorway in that wall,
+##   opening       at one storey: "wall" (the walled piece's id, else the nearest), "base"
+##                 (the storey's level), "size"[0] or "width" (how wide), "open" (a door's
+##                 state at the start; an opening is always open)
+## Walls: a hollow piece's outline is a wall on every storey below its roof (unless "walls":
+## false): no base stands within WALL_GAP of it, and nothing crosses it but through a door or
+## an opening. A walled piece that blocks sight has windows (unless "windows": false): a
+## unit standing inside sees out through its walls and is seen, but nobody sees through it
+## from outside to outside except through its doorways. Whether a door is open is the
+## battle's business, not the terrain's: queries take it (ray_blocked_doors, and the space
+## switches door connectors on and off as it switches drops and gaps).
 ## Floors, roofs, decks and ramps always stop lines of sight through them.
 class_name TTTerrain
 extends RefCounted
@@ -42,6 +53,13 @@ const GAP_SCAN := 8.0
 const CLIMB_MIN := 1.0
 ## How many cells a climb or drop may reach across (the band beside a wall).
 const VERT_SCAN := 3
+## No base's centre comes nearer a wall than this (half a base, and the wall's own half
+## thickness), so two bases either side of a wall never touch.
+const WALL_GAP := 0.6
+## A doorway joins the places in front of it on each side: centres within this of it.
+const DOOR_REACH := 1.35
+## What a search reckons opening a shut door costs (the ruleset's number is what it costs).
+const DOOR_GUESS := 2.0
 
 static var _cache := {}
 
@@ -84,6 +102,16 @@ var astar := AStar3D.new()
 var sight: Array = []
 ## Pieces that block walking on the ground, for straight-line checks.
 var ground_block: Array = []
+## Pieces with walls (hollow ones unless "walls": false).
+var walled: Array = []
+## Doors and openings: {"id", "piece" (its own piece), "wall" (the walled piece), "a", "b"
+## (the doorway along the outline), "mid", "lo" (its storey's level), "hi" (the doorway's
+## top), "opening": bool, "open": bool (at the start), "open_links" (connectors walked
+## through when it is open), "shut_links" (connectors that open it on the way, and their
+## pads), "through" (climbs, drops and jumps that pass its doorway)}.
+var doors: Array = []
+## Door or opening id -> index in doors.
+var door_index := {}
 
 ## The terrain for a layout, built once and shared.
 static func of(layout: Dictionary) -> TTTerrain:
@@ -108,6 +136,7 @@ func _load(layout: Dictionary) -> void:
 		size = Vector2(float(layout.size[0]), float(layout.size[1]))
 	for p in layout.get("pieces", []):
 		pieces.append(_piece(p, pieces.size()))
+	_build_doors()
 	surfaces.append({"id": 0, "piece": -1, "kind": "ground", "h": 0.0, "climb": false,
 		"poly": PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
 		"bbox": Rect2(Vector2.ZERO, size), "obst": []})
@@ -166,6 +195,9 @@ func _piece(p: Dictionary, i: int) -> Dictionary:
 		"floors": floors, "slope": slope, "shape": str(p.get("shape", "rect")),
 		"poly": poly, "grown": grown, "bbox": _box(poly), "gbbox": _box(grown), "occ": occ,
 		"surfs": [], "climb": bool(p.get("climb", climb_default)), "hollow": hollow, "src": p,
+		"walled": hollow and bool(p.get("walls", true)),
+		"windows": hollow and traits.has("blocks_sight") and bool(p.get("windows", true)),
+		"doors": [], "door": -1,
 	}
 	if p.has("at"):
 		out["at"] = Vector2(float(p.at[0]), float(p.at[1]))
@@ -282,6 +314,8 @@ func stand_list(p: Vector2) -> Array:
 ## Is there room for a base at p standing at height h on surface sid: no wall within a
 ## base radius, no ceiling within headroom?
 func _room_at(p: Vector2, h: float, sid: int, near: PackedInt32Array) -> bool:
+	if not walled.is_empty() and not _wall_room(p, h, near):
+		return false
 	for i in near:
 		var pc: Dictionary = pieces[i]
 		if not pc.gbbox.has_point(p):
@@ -517,6 +551,9 @@ func _build_graph() -> void:
 						var key := mini(a, land) * 1000003 + maxi(a, land)
 						if g > GAP_SCAN or seen.has(key):
 							break
+						var through := wall_cross(node_xy[a], node_xy[land], maxf(h, node_h[land])) if not walled.is_empty() else []
+						if through.has(-1):
+							break
 						seen[key] = true
 						var mid := (node_xy[a] + node_xy[land]) * 0.5
 						var cg: int = next[0]
@@ -525,8 +562,10 @@ func _build_graph() -> void:
 						astar.connect_points(a, cg, true)
 						astar.connect_points(cg, land, true)
 						links[cg] = {"kind": "gap", "d": 0.0, "g": g, "from": a, "to": land}
+						_through_doors(cg, through)
 						gaps.append([g, cg])
 						break
+	_build_door_links(next)
 	downs.sort_custom(func(p, q): return p[0] > q[0])
 	gaps.sort_custom(func(p, q): return p[0] > q[0])
 
@@ -534,6 +573,9 @@ func _build_graph() -> void:
 ## connector at the top of the step, so the search counts across plus up or down. By a
 ## ladder, the way down is climbed too (ladder: true), not jumped.
 func _vertical(next: Array, hi: int, lo: int, climbable: bool, ladder: bool = false) -> void:
+	var through := wall_cross(node_xy[hi], node_xy[lo], node_h[hi]) if not walled.is_empty() else []
+	if through.has(-1):
+		return
 	var d := node_h[hi] - node_h[lo]
 	var at := Vector3(node_xy[lo].x, node_xy[lo].y, node_h[hi])
 	var cd: int = next[0]
@@ -542,6 +584,7 @@ func _vertical(next: Array, hi: int, lo: int, climbable: bool, ladder: bool = fa
 	astar.connect_points(hi, cd, false)
 	astar.connect_points(cd, lo, false)
 	links[cd] = {"kind": "down", "d": d, "g": 0.0, "from": hi, "to": lo, "ladder": ladder}
+	_through_doors(cd, through)
 	if not ladder:
 		downs.append([d, cd])
 	if climbable:
@@ -551,6 +594,7 @@ func _vertical(next: Array, hi: int, lo: int, climbable: bool, ladder: bool = fa
 		astar.connect_points(lo, cu, false)
 		astar.connect_points(cu, hi, false)
 		links[cu] = {"kind": "up", "d": d, "g": 0.0, "from": lo, "to": hi, "ladder": ladder}
+		_through_doors(cu, through)
 
 func _has_near(ci: int, h: float) -> bool:
 	return _near(ci, h) >= 0
@@ -621,6 +665,276 @@ func node_at(p: Vector2, z: float) -> int:
 			return best
 	return -1
 
+# ── Walls and doors ──────────────────────────────────────────────────────────
+
+## Finds each door's and opening's wall and doorway: the stretch of the walled piece's
+## outline nearest its "at", as wide as it is, at the storey nearest its "base".
+func _build_doors() -> void:
+	for i in pieces.size():
+		if pieces[i].walled:
+			walled.append(i)
+	for i in pieces.size():
+		var pc: Dictionary = pieces[i]
+		var opening: bool = pc.traits.has("opening")
+		if not opening and not pc.traits.has("door"):
+			continue
+		var at: Vector2 = pc.get("at", Vector2.ZERO)
+		var w := _wall_for(pc, at)
+		if w < 0:
+			continue
+		var wp: Dictionary = pieces[w]
+		var poly: PackedVector2Array = wp.poly
+		var best := 0
+		var bd := INF
+		for k in poly.size():
+			var c := Geometry2D.get_closest_point_to_segment(at, poly[k], poly[(k + 1) % poly.size()])
+			if at.distance_to(c) < bd:
+				bd = at.distance_to(c)
+				best = k
+		var e0: Vector2 = poly[best]
+		var e1: Vector2 = poly[(best + 1) % poly.size()]
+		var edge := e0.distance_to(e1)
+		if edge < 0.01:
+			continue
+		var dir := (e1 - e0) / edge
+		var width := clampf(float(pc.src.get("width", pc.get("size", Vector2(2.0, 0.25)).x)), 1.0, edge)
+		var t := clampf((at - e0).dot(dir), width * 0.5, edge - width * 0.5)
+		var levels: Array = [float(wp.base)]
+		levels.append_array(wp.floors)
+		var lo: float = levels[0]
+		for l in levels:
+			if absf(float(l) - pc.base) < absf(lo - pc.base):
+				lo = float(l)
+		var hi: float = wp.height
+		for f in wp.floors:
+			if float(f) > lo + 0.01:
+				hi = minf(hi, float(f) - FLOOR)
+				break
+		if wp.traits.has("elevated"):
+			hi = minf(hi, float(wp.height) - FLOOR)
+		var d := {"id": pc.id, "piece": i, "wall": w, "a": e0 + dir * (t - width * 0.5), "b": e0 + dir * (t + width * 0.5),
+			"mid": e0 + dir * t, "lo": lo, "hi": hi, "opening": opening, "open": opening or bool(pc.src.get("open", false)),
+			"open_links": [], "shut_links": [], "through": []}
+		pc["door"] = doors.size()
+		(wp.doors as Array).append(doors.size())
+		door_index[d.id] = doors.size()
+		doors.append(d)
+
+## The walled piece a door is in: the one its "wall" names, else the one whose outline is
+## nearest (within an inch), or -1.
+func _wall_for(pc: Dictionary, at: Vector2) -> int:
+	var name := str(pc.src.get("wall", ""))
+	var best := -1
+	var bd := 1.0
+	for i in walled:
+		if name != "":
+			if str(pieces[i].id) == name:
+				return i
+			continue
+		var d := _distance_to_outline(at, pieces[i].poly)
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+## Is a base at p, standing at height h, clear of every wall (its centre WALL_GAP or more
+## from the outline of a walled piece whose walls rise over its feet there)? A doorway is
+## wall too: nobody stands in one, a move goes through.
+func _wall_room(p: Vector2, h: float, near: PackedInt32Array) -> bool:
+	for i in near:
+		var pc: Dictionary = pieces[i]
+		if not pc.walled or not (pc.gbbox as Rect2).grow(WALL_GAP).has_point(p):
+			continue
+		if pc.height <= h + STEP or pc.base >= h + HEADROOM - 1e-4:
+			continue
+		if _distance_to_outline(p, pc.poly) < WALL_GAP - 1e-4:
+			return false
+	return true
+
+## Is the spot within a wall's reach (no base fits there, a wall rising over level h)?
+func by_wall(p: Vector2, h: float) -> bool:
+	if walled.is_empty() or not on_table(p):
+		return false
+	return not _wall_room(p, h, cell_pieces[cell_index(p)])
+
+## What stops a base crossing from p to q on level h: [] nothing, [-1] a wall, or the
+## doors and openings it goes through ([door index, ...]).
+func wall_cross(p: Vector2, q: Vector2, h: float) -> Array:
+	var out: Array = []
+	var box := Rect2(p, Vector2.ZERO).expand(q)
+	for i in walled:
+		var pc: Dictionary = pieces[i]
+		if not (pc.bbox as Rect2).intersects(box, true):
+			continue
+		if pc.height <= h + STEP or pc.base >= h + HEADROOM - 1e-4:
+			continue
+		var poly: PackedVector2Array = pc.poly
+		for k in poly.size():
+			var x: Variant = Geometry2D.segment_intersects_segment(p, q, poly[k], poly[(k + 1) % poly.size()])
+			if x == null:
+				continue
+			var hole := _hole_at(i, x, h)
+			if hole < 0:
+				return [-1]
+			if not out.has(hole):
+				out.append(hole)
+	return out
+
+## The doorway of piece i at point x (on its outline) that a base on level h goes through,
+## or -1.
+func _hole_at(i: int, x: Vector2, h: float) -> int:
+	for di in pieces[i].doors:
+		var d: Dictionary = doors[di]
+		if absf(h - float(d.lo)) <= STEP and Geometry2D.get_closest_point_to_segment(x, d.a, d.b).distance_to(x) < 1e-3:
+			return di
+	return -1
+
+## Marks a climb, drop or jump that passes doorways: a shut door stops it.
+func _through_doors(link: int, through: Array) -> void:
+	var ds: Array = []
+	for di in through:
+		if not doors[di].opening:
+			ds.append(di)
+			(doors[di].through as Array).append(link)
+	if not ds.is_empty():
+		links[link]["doors"] = ds
+
+## A doorway joins the places in front of it on each side (centres WALL_GAP to DOOR_REACH
+## from it, on its storey, with nothing between) through connectors at its middle, one each
+## way: one walked through while the door is open, and for a door a second whose way out
+## costs about DOOR_GUESS more (taken while it is shut, opening it). A query switches on the
+## ones the door's state allows.
+func _build_door_links(next: Array) -> void:
+	for di in doors.size():
+		var d: Dictionary = doors[di]
+		var a: Vector2 = d.a
+		var along: Vector2 = d.b - d.a
+		var len := along.length()
+		var dir := along / len
+		var normal := Vector2(-dir.y, dir.x)
+		var in_sign := 1.0 if Geometry2D.is_point_in_polygon(d.mid + normal * 0.05, pieces[d.wall].poly) else -1.0
+		var ins: Array = []
+		var outs: Array = []
+		var feet: Array = []
+		var r := Rect2(a, Vector2.ZERO).expand(d.b).grow(DOOR_REACH + CELL * 2.0)
+		var x0 := clampi(floori(r.position.x / CELL), 0, cols - 1)
+		var x1 := clampi(floori(r.end.x / CELL), 0, cols - 1)
+		var y0 := clampi(floori(r.position.y / CELL), 0, rows - 1)
+		var y1 := clampi(floori(r.end.y / CELL), 0, rows - 1)
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				for n in cell_nodes[y * cols + x]:
+					var rel := node_xy[n] - a
+					var t := rel.dot(dir)
+					var off := rel.dot(normal)
+					# The foot of a ladder outside that reaches the doorway's storey.
+					if node_h[n] < float(d.lo) - STEP and signf(off) != in_sign and absf(off) >= WALL_GAP - 0.05 \
+							and absf(off) <= DOOR_REACH + CELL and t > -CELL and t < len + CELL \
+							and _ladder_reaches(y * cols + x, node_h[n], float(d.lo)):
+						feet.append(n)
+						continue
+					if absf(node_h[n] - float(d.lo)) > STEP:
+						continue
+					if t < -0.05 or t > len + 0.05 or absf(off) < WALL_GAP - 0.05 or absf(off) > DOOR_REACH:
+						continue
+					# Nothing in the way to the doorway.
+					var foot: Vector2 = a + dir * clampf(t, 0.0, len) + normal * signf(off) * 0.02
+					if not wall_cross(node_xy[n], foot, node_h[n]).is_empty():
+						continue
+					if signf(off) == in_sign:
+						ins.append(n)
+					else:
+						outs.append(n)
+		if ins.is_empty():
+			continue
+		# Up a ladder and in through the doorway (climbed down the same way): from each foot to
+		# the nearest place inside.
+		for f in feet:
+			var best: int = ins[0]
+			for n in ins:
+				if node_xy[n].distance_to(node_xy[f]) < node_xy[best].distance_to(node_xy[f]):
+					best = n
+			_vertical(next, best, f, true, true)
+		if outs.is_empty():
+			continue
+		var at := Vector3(d.mid.x, d.mid.y, float(d.lo))
+		for way in [[ins, outs], [outs, ins]]:
+			var c: int = next[0]
+			next[0] += 1
+			astar.add_point(c, at)
+			for n in way[0]:
+				astar.connect_points(n, c, false)
+			for n in way[1]:
+				astar.connect_points(c, n, false)
+			links[c] = {"kind": "door", "door": di, "shut": false, "d": 0.0, "g": 0.0, "from": -1, "to": -1,
+				"ins": way[0], "outs": way[1]}
+			(d.open_links as Array).append(c)
+			if d.opening:
+				continue
+			var cs: int = next[0]
+			var pad: int = next[0] + 1
+			next[0] += 2
+			astar.add_point(cs, at)
+			astar.add_point(pad, at + Vector3(0, 0, 0.01))
+			astar.set_point_weight_scale(pad, DOOR_GUESS / 0.01)
+			for n in way[0]:
+				astar.connect_points(n, cs, false)
+			astar.connect_points(cs, pad, false)
+			for n in way[1]:
+				astar.connect_points(pad, n, false)
+			links[cs] = {"kind": "door", "door": di, "shut": true, "d": 0.0, "g": 0.0, "from": -1, "to": -1,
+				"ins": way[0], "outs": way[1]}
+			links[pad] = {"kind": "door_pad", "door": di, "d": 0.0, "g": 0.0, "from": -1, "to": -1}
+			(d.shut_links as Array).append_array([cs, pad])
+
+## The doors shut at the start: {door index: true}.
+func start_shut() -> Dictionary:
+	var out := {}
+	for di in doors.size():
+		if not doors[di].open:
+			out[di] = true
+	return out
+
+## Does a wall stop the segment a-b (heights from.z to to.z)? A unit inside a building with
+## windows sees out through its walls (and is seen); otherwise a line crosses the outline
+## only through a doorway that is open (an opening, or a door not in shut), within its
+## height, or over the top.
+func _wall_stops(v: Dictionary, a: Vector2, b: Vector2, from: Vector3, to: Vector3, ex_a: Vector3, ex_b: Vector3, shut: Dictionary) -> bool:
+	if v.windows and (_inside_volume(v, ex_a) or _inside_volume(v, ex_b)):
+		return false
+	var poly: PackedVector2Array = v.poly
+	var d := b - a
+	var len2 := d.length_squared()
+	if len2 < 1e-12:
+		return false
+	for k in poly.size():
+		var x: Variant = Geometry2D.segment_intersects_segment(a, b, poly[k], poly[(k + 1) % poly.size()])
+		if x == null:
+			continue
+		var z := lerpf(from.z, to.z, clampf(((x as Vector2) - a).dot(d) / len2, 0.0, 1.0))
+		if z < float(v.lo) - 1e-4 or z > float(v.hi) - 1e-4:
+			continue
+		if not _open_hole(int(v.piece), x, z, shut):
+			return true
+	return false
+
+func _open_hole(i: int, x: Vector2, z: float, shut: Dictionary) -> bool:
+	for di in pieces[i].doors:
+		var d: Dictionary = doors[di]
+		if z < float(d.lo) - 1e-4 or z > float(d.hi) + 1e-4:
+			continue
+		if Geometry2D.get_closest_point_to_segment(x, d.a, d.b).distance_to(x) > 1e-3:
+			continue
+		if d.opening or not bool(shut.get(di, not d.open)):
+			return true
+	return false
+
+static func _distance_to_outline(at: Vector2, poly: PackedVector2Array) -> float:
+	var best := INF
+	for i in poly.size():
+		best = minf(best, at.distance_to(Geometry2D.get_closest_point_to_segment(at, poly[i], poly[(i + 1) % poly.size()])))
+	return best
+
 # ── Lines of sight ───────────────────────────────────────────────────────────
 
 func _build_sight() -> void:
@@ -630,9 +944,14 @@ func _build_sight() -> void:
 			sight.append({"poly": pc.poly, "bbox": pc.bbox, "lo": 0.0, "hi": pc.height, "exempt": false,
 				"piece": i, "slope": surfaces[pc.surfs[0]]})
 			continue
-		if pc.traits.has("blocks_sight"):
+		if pc.traits.has("blocks_sight") and pc.walled:
+			# Walls, with their doorways and windows (see _wall_stops).
+			sight.append({"poly": pc.poly, "bbox": pc.bbox, "lo": pc.base, "hi": pc.height, "exempt": false,
+				"piece": i, "slope": {}, "wall": true, "windows": pc.windows})
+		elif pc.traits.has("blocks_sight"):
 			sight.append({"poly": pc.poly, "bbox": pc.bbox, "lo": pc.base, "hi": pc.height, "exempt": true,
 				"piece": i, "slope": {}})
+		if pc.traits.has("blocks_sight"):
 			if not pc.hollow:
 				continue
 		elif pc.traits.has("elevated") and not pc.hollow:
@@ -647,13 +966,22 @@ func _build_sight() -> void:
 
 ## Is the 3D segment from -> to (x, y in table inches, z = height) stopped by terrain? A
 ## unit standing inside a sight blocker (not on it) sees out of it: ex_a and ex_b are the
-## two ends' standing spots.
+## two ends' standing spots. Doors as the table sets them at the start.
 func ray_blocked(from: Vector3, to: Vector3, ex_a: Vector3, ex_b: Vector3) -> bool:
+	return ray_blocked_doors(from, to, ex_a, ex_b, {})
+
+## As ray_blocked, with the doors as they are now: shut, {door index: true if shut} (a door
+## missing from it is as the table set it).
+func ray_blocked_doors(from: Vector3, to: Vector3, ex_a: Vector3, ex_b: Vector3, shut: Dictionary) -> bool:
 	var a := Vector2(from.x, from.y)
 	var b := Vector2(to.x, to.y)
 	var box := Rect2(a, Vector2.ZERO).expand(b)
 	for v in sight:
 		if not (v.bbox as Rect2).intersects(box, true):
+			continue
+		if v.get("wall", false):
+			if _wall_stops(v, a, b, from, to, ex_a, ex_b, shut):
+				return true
 			continue
 		if v.exempt and (_inside_volume(v, ex_a) or _inside_volume(v, ex_b)):
 			continue

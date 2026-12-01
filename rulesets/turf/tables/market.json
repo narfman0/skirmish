@@ -47,6 +47,27 @@
    ]
   },
   {
+   "id": "house1_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.25,
+   "shape": "rect",
+   "at": [
+    8,
+    15.5
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "house1",
+   "base": 0.0
+  },
+  {
    "id": "house2",
    "kind": "tower",
    "look": "building",
@@ -106,6 +127,48 @@
     1,
     1
    ]
+  },
+  {
+   "id": "house2_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.25,
+   "shape": "rect",
+   "at": [
+    28,
+    11
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "house2",
+   "base": 0.0
+  },
+  {
+   "id": "house2_stairs_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 4.75,
+   "shape": "rect",
+   "at": [
+    23.25,
+    13
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "house2",
+   "base": 2.5
   },
   {
    "id": "ruin1",
@@ -260,6 +323,27 @@
    "rotation": 180
   },
   {
+   "id": "house1_door_b",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.25,
+   "shape": "rect",
+   "at": [
+    28.0,
+    20.5
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "house1_b",
+   "base": 0.0
+  },
+  {
    "id": "house2_b",
    "kind": "tower",
    "look": "building",
@@ -321,6 +405,48 @@
     1
    ],
    "rotation": 180
+  },
+  {
+   "id": "house2_door_b",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.25,
+   "shape": "rect",
+   "at": [
+    8.0,
+    25.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "house2_b",
+   "base": 0.0
+  },
+  {
+   "id": "house2_stairs_door_b",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 4.75,
+   "shape": "rect",
+   "at": [
+    12.75,
+    23.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "house2_b",
+   "base": 2.5
   },
   {
    "id": "ruin1_b",

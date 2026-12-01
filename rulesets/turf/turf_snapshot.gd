@@ -51,6 +51,7 @@ static func restore(data: Dictionary, into: TTFlatSpace = null) -> TTBattle:
 	b.active_side = int(data.get("active_side", 0))
 	b.over = bool(data.get("over", false))
 	b.state = state
+	TurfRules.sync_doors(b)
 	b.events = TTPlain.unplain(data.get("events", []))
 	if data.has("commands"):
 		b.set_meta("commands", (data.commands as Array).duplicate(true))

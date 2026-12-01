@@ -14,6 +14,8 @@
 ##      own way up (a ladder inside joins every floor; stairs, outside ladders, climbable
 ##      faces), kept out of the deployment zones and off the objectives;
 ##   2. bridges between buildings that face each other, at a floor both have;
+##   (a building's ways in are doors: two on the ground floor, one where its stairs, its deck
+##   or a bridge meets it; a ruin has openings instead, always open)
 ##   3. screens: while a line of sight joins two gangs' zones, a wall, container or block
 ##      across it;
 ##   4. cover to the crowd's measure, and a few hazards.
@@ -293,6 +295,7 @@ static func check(layout: Dictionary, ch: Dictionary) -> Array:
 	_check_zones(t, layout, zl, s, probs)
 	var reach := _check_levels(t, zl, probs)
 	_check_paths(t, zl, probs)
+	_check_doors(t, probs)
 	_check_objectives(t, c, s, reach, probs)
 	var gap := sight_gap(layout, zl)
 	if not gap.is_empty():
@@ -321,6 +324,9 @@ static func _check_pieces(layout: Dictionary, s: float, c: Dictionary, probs: Ar
 			var b: Dictionary = layout.pieces[j]
 			if (a.traits as Array).has("ladder") or (b.traits as Array).has("ladder"):
 				continue
+			# A door or an opening is in its building's wall.
+			if _doorway(a) or _doorway(b):
+				continue
 			# One standing on the other (a container on a container) is not an overlap.
 			if float(a.get("base", 0.0)) >= float(b.height) - 1e-3 or float(b.get("base", 0.0)) >= float(a.height) - 1e-3:
 				continue
@@ -337,6 +343,9 @@ static func _check_pieces(layout: Dictionary, s: float, c: Dictionary, probs: Ar
 			if not _has_image(layout.pieces, p, im):
 				probs.append("symmetry: %s has no image at (%.2f, %.2f)" % [str(p.id), im[0], im[1]])
 				break
+
+static func _doorway(p: Dictionary) -> bool:
+	return (p.traits as Array).has("door") or (p.traits as Array).has("opening")
 
 static func _has_image(pieces: Array, p: Dictionary, im: Array) -> bool:
 	for q in pieces:
@@ -509,6 +518,16 @@ static func _adjacency(t: TTTerrain, reverse: bool, drops: bool = false) -> Dict
 	for n in n_nodes:
 		for m in t.astar.get_point_connections(n):
 			var to := -1
+			if t.links.has(m) and str(t.links[m].kind) == "door":
+				# Through a doorway (a shut door can be opened: it counts).
+				if not bool(t.links[m].shut):
+					for o in t.links[m].outs:
+						var da := int(o) if reverse else n
+						var db := n if reverse else int(o)
+						if not adj.has(da):
+							adj[da] = []
+						adj[da].append(db)
+				continue
 			if m < n_nodes:
 				to = m
 			elif t.links.has(m):
@@ -559,6 +578,12 @@ static func _check_paths(t: TTTerrain, zl: Array, probs: Array) -> void:
 				break
 		if not joined:
 			probs.append("paths: zone %d has no way on the ground to zone 0" % z.side)
+
+## Every door and opening joins the places on its two sides (nothing stands in front of it).
+static func _check_doors(t: TTTerrain, probs: Array) -> void:
+	for d in t.doors:
+		if (d.open_links as Array).is_empty() and (d.through as Array).is_empty():
+			probs.append("doors: %s leads nowhere (%.1f, %.1f, %.1f\" up)" % [str(d.id), d.mid.x, d.mid.y, float(d.lo)])
 
 static func _check_objectives(t: TTTerrain, c: Dictionary, s: float, reach: Dictionary, probs: Array) -> void:
 	for o in objective_spots(c.zones, s):
@@ -809,6 +834,8 @@ class _Gen:
 	var keep_big: Array = []
 	var keep_spots: Array = []
 	var keep_crates: Array = []
+	## In front of every door and opening, kept clear (so the way in stays open).
+	var keep_doors: Array = []
 	## Placing screens (they may stand on a crate's square).
 	var screening := false
 	var why := ""
@@ -1025,13 +1052,20 @@ class _Gen:
 					for k in keep_big:
 						if (k as Rect2).intersects(fr):
 							return false
+				if not TurfTableGen._doorway(p) and not (p.traits as Array).has("ladder") and float(sp.lo) < 1.0:
+					for k in keep_doors:
+						if (k as Rect2).intersects(fr):
+							return false
 				spans.append(sp)
 		return true
 
-	## Does a piece stop a base walking on the ground (a wall, a block, a container, stairs)?
-	## Buildings are walked into, decks on legs walked under; sight screens walked through.
+	## Does a piece stop a base walking on the ground (a wall, a block, a container, stairs, a
+	## building's walls)? Decks on legs are walked under; sight screens walked through; a
+	## building is gone into only by its doors.
 	static func _blocks_walk(p: Dictionary) -> bool:
 		var tr: Array = p.traits
+		if p.has("floors") and bool(p.get("walls", true)):
+			return true
 		if tr.has("ladder") or p.has("floors") or float(p.get("base", 0.0)) >= 1.5:
 			return false
 		return tr.has("impassable") or tr.has("elevated") or p.has("slope")
@@ -1107,6 +1141,8 @@ class _Gen:
 				taken.append(sp)
 				if _blocks_walk(q):
 					_mark(blocked, q)
+				if TurfTableGen._doorway(q) and float(q.get("base", 0.0)) < 0.5:
+					keep_doors.append((sp.rect as Rect2).grow(1.5))
 
 	## Tries spots for a module until one is free. area: where its centre may go. Returns the
 	## pieces placed ([] if none fitted).
@@ -1139,11 +1175,24 @@ class _Gen:
 		var reach := top if roof else TurfTableGen.STOREY * (n - 1)
 		# Inset so it is a ladder inside only (a base's reach round it stays within the walls).
 		out.append(_rect("ladder", "ladder", ["ladder"], reach, -w * 0.5 + 1.5, -d * 0.5 + 1.5, 1, 1))
+		# Two ways in on the ground floor: the back wall and the left; doors, or a ruin's gaps.
+		out.append(_doorway_piece(look, 0, -d * 0.5, 0.0, 0.0, 2.0))
+		out.append(_doorway_piece(look, -w * 0.5, 0, 90.0, 0.0, 2.0))
 		if stairs and n >= 2:
-			# Outside stairs up the front to the first floor, against the wall.
+			# Outside stairs up the front to the first floor, against the wall, and a door at
+			# their top.
 			var sl := minf(4.0, w - 1.0)
 			out.append(_rect("stairs", "stairs", [], TurfTableGen.STOREY, w * 0.5 - sl * 0.5, d * 0.5 + 0.75, sl, 1.5, {"slope": [0, TurfTableGen.STOREY]}))
+			out.append(_doorway_piece(look, w * 0.5 - 1.0, d * 0.5, 0.0, TurfTableGen.STOREY, 2.0))
 		return out
+
+	## A door (an opening in a ruin) in a wall at (x, y), on the storey at z, w wide; rot 0
+	## in a wall along x, 90 along y.
+	static func _doorway_piece(look: String, x: float, y: float, rot: float, z: float, w: float) -> Dictionary:
+		var ruin := look == "ruin"
+		var tr: Array = ["opening"] if ruin else ["door"]
+		return _rect("opening" if ruin else "door", "opening" if ruin else "door", tr, z + TurfTableGen.STOREY - 0.25, x, y, w, 0.25,
+			{"rotation": rot, "base": z})
 
 	## A solid block to climb onto (a shed, a container): faces climbable.
 	func _block(w: float, d: float, h: float, look: String) -> Array:
@@ -1168,6 +1217,7 @@ class _Gen:
 		var dl := _q(3.0, 5.0)
 		out.append(_rect("gantry", "gantry", ["elevated"], 6.0, w * 0.5 + dl * 0.5, 0, dl, 1.5, {"base": 5.75}))
 		out.append(_rect("ladder", "ladder", ["ladder"], 6.0, w * 0.5 + dl - 0.5, 1.05, 1, 0.6))
+		out.append(_doorway_piece(look, w * 0.5, 0, 90.0, 6.0, 1.5))
 		return out
 
 	func _wall(len: float, tall: bool, look: String) -> Array:
@@ -1297,7 +1347,21 @@ class _Gen:
 				if not _bridge_free(br, [ha, hb]):
 					continue
 				var bp := _rect("bridge", "bridge", ["elevated"], lvl, br.get_center().x, br.get_center().y, br.size.x, br.size.y, {"base": lvl - 0.25})
-				_add([bp], "bridge")
+				# A door at each end where it meets a storey (none onto a roof).
+				var ends: Array = [bp]
+				for e in [[h.piece, ha], [o.piece, hb]]:
+					var bpc: Dictionary = e[0]
+					if lvl >= float(bpc.height) - 0.01:
+						continue
+					var bx: Rect2 = e[1]
+					var look := str(bpc.look)
+					if br.size.y < br.size.x:
+						var wx := bx.end.x if absf(bx.end.x - br.position.x) < absf(bx.position.x - br.end.x) else bx.position.x
+						ends.append(_doorway_piece(look, wx, br.get_center().y, 90.0, lvl, 1.5))
+					else:
+						var wy := bx.end.y if absf(bx.end.y - br.position.y) < absf(bx.position.y - br.end.y) else bx.position.y
+						ends.append(_doorway_piece(look, br.get_center().x, wy, 0.0, lvl, 1.5))
+				_add(ends, "bridge")
 
 	func _bridge_free(br: Rect2, ends: Array) -> bool:
 		var ims := _foot_images(br)

@@ -357,6 +357,48 @@
    ]
   },
   {
+   "id": "hall_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    18,
+    20
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "hall",
+   "base": 0.0
+  },
+  {
+   "id": "hall_door_b",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    18,
+    16
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "hall",
+   "base": 0.0
+  },
+  {
    "id": "hall_ladder",
    "kind": "ladder",
    "look": "ladder",

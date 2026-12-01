@@ -7,7 +7,8 @@
 ## and after a Call until every fighter called has gone.
 ##
 ## params, by action (units as TurfFighter, points as Vector2; a point's level "<key>_z"):
-##   move, run, crawl, fade        "dest", "dest_z"; "no_jumps"
+##   move, run, crawl, fade        "dest", "dest_z"; "no_jumps"; move and run "close": [door
+##                                 ids] (shut as part of the move, 2" each)
 ##   shoot, aim                    "weapon" (id), "target"
 ##   open_fire                     "targets": {weapon id: target}, or "target" for all
 ##   charge, close_in              "target"; charge "weapons" as fight
@@ -38,6 +39,8 @@ const MAX_DROP := 6.0
 const LONG_FALL := 6.0
 const FREE_GAP := 1.0
 const MAX_GAP := 4.0
+## Opening or shutting a door costs this much of a move.
+const DOOR := 2.0
 const HIGH_GROUND := 3.0
 const CALL_RANGE := 6.0
 const CALL_RANGE_LEADER := 9.0
@@ -144,6 +147,9 @@ func scenario(b: TTBattle) -> Dictionary:
 func setup(b: TTBattle) -> void:
 	if not b.state.has("quit"):
 		b.state["quit"] = []
+	if not b.state.has("doors"):
+		init_doors(b)
+	sync_doors(b)
 	b.state["current"] = 0
 	b.state["called"] = []
 
@@ -355,6 +361,7 @@ func load_state(b: TTBattle, d: Variant) -> void:
 	for i in b.units.size():
 		b.units[i].load_dict(dd.units[i])
 	b.state = (dd.state as Dictionary).duplicate(true)
+	sync_doors(b)
 
 # ── Activations ──────────────────────────────────────────────────────────────
 
@@ -470,8 +477,12 @@ func _check_action(b: TTBattle, u: TurfFighter, action: String, params: Dictiona
 				return "can't Run while carrying"
 			return _check_move(b, u, params, allowance(u, action))
 		"crawl":
+			if not (params.get("close", []) as Array).is_empty():
+				return "a Down fighter can't shut a door"
 			return _check_move(b, u, params, CRAWL)
 		"fade":
+			if not (params.get("close", []) as Array).is_empty():
+				return "only a Move or a Run shuts a door"
 			if not u.has_skill("fade"):
 				return "only a fighter with Fade"
 			if u.shots == 0:
@@ -601,10 +612,44 @@ func _check_move(b: TTBattle, u: TurfFighter, params: Dictionary, inches: float)
 	var dest: Variant = params.get("dest")
 	if not (dest is Vector2):
 		return "where to? (dest)"
-	var plan := b.space.plan_move(u, dest, inches, move_opts(u, params, "dest"))
+	var shut: Array = params.get("close", [])
+	var plan := b.space.plan_move(u, dest, inches - DOOR * shut.size(), move_opts(u, params, "dest"))
+	if not shut.is_empty():
+		return close_check(b, u, plan, shut, inches)
 	if plan.end.distance_to(u.pos) < 0.01 and absf(float(plan.end_z) - u.elev) < 0.01:
 		return "can't move toward there"
 	return ""
+
+## Why these doors can't be shut in this move, or "": each must be a door (not an
+## opening), open now or opened on the way, and one the fighter goes through or stands at
+## when the move starts or ends; each costs DOOR of the move.
+func close_check(b: TTBattle, u: TurfFighter, plan: Dictionary, shut: Array, inches: float) -> String:
+	if inches - DOOR * shut.size() < -1e-4:
+		return "shutting %d door%s takes %d\" of the move" % [shut.size(), "" if shut.size() == 1 else "s", int(DOOR * shut.size())]
+	var opens: Array = (plan.get("doors", []) as Array).map(func(d): return str(d.id))
+	var known := {}
+	for d in b.space.door_list():
+		known[str(d.id)] = d
+	for id in shut:
+		var k := str(id)
+		if not known.has(k):
+			return "no door called '%s'" % k
+		if bool(known[k].opening):
+			return "an opening can't be shut"
+		if not b.space.door_open(k) and not opens.has(k):
+			return "that door is already shut"
+		if shut.count(id) > 1:
+			return "a door is shut once"
+		if not (passes_door(plan, k) or b.space.at_door(k, u.pos, u.elev) or b.space.at_door(k, plan.end, plan.end_z)):
+			return "%s is not at that door" % u.name
+	return ""
+
+## Does the move go through this doorway?
+static func passes_door(plan: Dictionary, id: String) -> bool:
+	for st in plan.get("steps", []):
+		if str(st.get("kind", "")) == "door" and str(st.get("door", "")) == id:
+			return true
+	return false
 
 func _clear_of_enemies(b: TTBattle, u: TurfFighter, at: Vector2, z: float) -> bool:
 	for o in enemies_of(b, u):
@@ -663,6 +708,9 @@ func allowance(u: TurfFighter, action: String) -> float:
 func move_opts(u: TurfFighter, params: Dictionary = {}, key: String = "") -> Dictionary:
 	var o := {"free_drop": SURE_DROP if u.has_skill("sure_feet") else FREE_DROP, "max_jump": MAX_DROP,
 		"free_gap": FREE_GAP, "max_gap": MAX_GAP, "jumps": not bool(params.get("no_jumps", false)) and not u.is_down()}
+	# A fighter who is Up opens a shut door on the way, for DOOR of the move.
+	if not u.is_down():
+		o["door_cost"] = DOOR
 	if key != "" and params.has(key + "_z"):
 		o["dest_z"] = float(params[key + "_z"])
 	return o
@@ -676,8 +724,13 @@ func _do(b: TTBattle, u: TurfFighter, action: String, params: Dictionary) -> Dic
 	match action:
 		"move", "run", "crawl", "fade":
 			var inches := allowance(u, action) if action != "fade" else FADE
-			var plan := b.space.plan_move(u, params.dest, inches, move_opts(u, params, "dest"))
-			return follow(b, u, plan, action)
+			var shut: Array = params.get("close", []) if action in ["move", "run"] else []
+			var plan := b.space.plan_move(u, params.dest, inches - DOOR * shut.size(), move_opts(u, params, "dest"))
+			var res := follow(b, u, plan, action)
+			if not bool(res.fell) and u.is_up():
+				for id in shut:
+					set_door(b, u, str(id), false)
+			return res
 		"shoot", "aim":
 			u.shots += 1
 			var ev := shoot(b, u, str(params.weapon), params.target, {"aim": action == "aim"})
@@ -783,12 +836,42 @@ func _do(b: TTBattle, u: TurfFighter, action: String, params: Dictionary) -> Dic
 static func fall_damage(h: float) -> int:
 	return 1 + (1 if h > LONG_FALL + 1e-4 else 0) + (1 if h > LONG_FALL * 2.0 + 1e-4 else 0)
 
+# ── Doors ────────────────────────────────────────────────────────────────────
+
+## Every door's state at the start, as the table sets it: b.state.doors {id: open}.
+static func init_doors(b: TTBattle) -> void:
+	var st := {}
+	for d in b.space.door_list():
+		if not bool(d.opening):
+			st[str(d.id)] = bool(d.open)
+	b.state["doors"] = st
+
+## The space measures with the doors as the battle has them.
+static func sync_doors(b: TTBattle) -> void:
+	b.space.set_doors(b.state.get("doors", {}))
+
+## Opens or shuts a door (u: who did it, or null) and says so.
+static func set_door(b: TTBattle, u: TurfFighter, id: String, open: bool) -> void:
+	if not b.state.has("doors"):
+		init_doors(b)
+	b.state.doors[id] = open
+	b.space.set_door(id, open)
+	var ev := {"door": id, "open": open}
+	if u != null:
+		ev["unit"] = u.id
+		ev["name"] = u.name
+	b.record("door", ev)
+
 ## Moves a fighter along a planned move: each jump is tested in turn, a failed one falls.
 ## Returns {"inches", "fell", "end"}.
 func follow(b: TTBattle, u: TurfFighter, plan: Dictionary, kind: String) -> Dictionary:
 	var from := u.pos
 	var from_z := u.elev
+	var doors: Array = plan.get("doors", [])
 	for j in plan.get("jumps", []):
+		# Doors on the way before this jump are opened as the fighter gets to them.
+		while not doors.is_empty() and int(doors[0].get("i", 0)) <= int(j.get("i", 0)):
+			set_door(b, u, str(doors.pop_front().id), true)
 		var t := jump_test(b, u, j)
 		b.record("jump", {"unit": u.id, "name": u.name, "kind": j.kind, "length": j.length, "roll": t.roll, "need": t.need, "made": t.pass})
 		if not t.pass:
@@ -797,6 +880,8 @@ func follow(b: TTBattle, u: TurfFighter, plan: Dictionary, kind: String) -> Dict
 			b.space.place(u, j.at, j.at_z)
 			fall(b, u, j.at, j.bottom, float(j.at_z))
 			return {"inches": plan.inches, "fell": true, "end": true}
+	for d in doors:
+		set_door(b, u, str(d.id), true)
 	b.space.place(u, plan.end, plan.end_z)
 	b.record("move", {"unit": u.id, "name": u.name, "kind": kind, "from": from, "from_z": from_z, "to": u.pos,
 		"to_z": u.elev, "path": plan.path, "heights": plan.heights, "inches": plan.inches})
