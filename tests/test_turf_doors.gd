@@ -199,6 +199,45 @@ func test_every_place_on_the_hand_made_tables_is_reached_from_the_ground() -> vo
 				continue
 			ok(reached.has(sid), "%s: %s at %.1f\" is reached from the ground" % [n, what, float(sf.h)])
 
+## A ladder inside a building that stands against its wall reaches over that wall to the
+## roof from the street (a roof has no walls to cut the climb); set 1" in from the walls it
+## does not, and the roof is reached from outside only through a door.
+func test_a_ladder_against_a_wall_reaches_the_roof_from_outside() -> void:
+	var against := _hut()
+	against[1].at = [15.5, 16.5]
+	var b := battle(against)
+	var bad := TurfTableGen.ladders_through_walls((b.space as TTFlatSpace).terrain)
+	ok(not bad.is_empty(), "the check finds the ladder against the wall: %s" % str(bad.slice(0, 1)))
+	var u := fighter(b, 0, Vector2(13.5, 16.5))
+	fighter(b, 1, Vector2(30, 4))
+	go(b)
+	var plan := b.space.plan_move(u, Vector2(16.0, 16.5), 10.0, _opts(b, u, 6.0))
+	near(float(plan.end_z), 6.0, "from the street to the roof past the wall, 10\" of move")
+	eq((plan.get("doors", []) as Array).size(), 0, "through no door")
+	var c := battle(_hut())
+	eq(TurfTableGen.ladders_through_walls((c.space as TTFlatSpace).terrain), [], "the ladder 1\" in reaches nothing outside")
+	var v := fighter(c, 0, Vector2(13.5, 16.5))
+	fighter(c, 1, Vector2(30, 4))
+	go(c)
+	var plan2 := c.space.plan_move(v, Vector2(16.5, 17.0), 10.0, _opts(c, v, 6.0))
+	ok(float(plan2.end_z) < 0.5, "the roof is not reached from the street in 10\" (ends %.1f\" up)" % float(plan2.end_z))
+
+## No ladder on any table, made by hand or by the generator, reaches a surface through a
+## building's wall.
+func test_no_ladder_reaches_through_a_wall() -> void:
+	for n in TurfMatch.table_names():
+		var t := TTTerrain.of(TurfMatch.load_table(n))
+		var bad := TurfTableGen.ladders_through_walls(t)
+		eq(bad.size(), 0, "%s: no ladder reaches through a wall %s" % [n, str(bad.slice(0, 2))])
+	for code in ["streets-tall-normal-36-3", "streets-tall-dense-36-11", "streets-low-dense-36-5",
+			"ruins-tall-normal-36-2", "ruins-low-dense-36-8", "works-tall-normal-36-4",
+			"works-tall-dense-30-9", "yard-tall-sparse-36-7", "yard-low-normal-36-15"]:
+		var made := TurfTableGen.make(TurfTableGen.parse(code))
+		var t := TTTerrain.new()
+		t._load(made.layout)
+		var bad := TurfTableGen.ladders_through_walls(t)
+		eq(bad.size(), 0, "%s: no ladder reaches through a wall %s" % [code, str(bad.slice(0, 2))])
+
 func test_generated_buildings_have_doors_and_ruins_openings() -> void:
 	var seen := {"door": 0, "opening": 0, "high": 0}
 	for code in ["streets-tall-normal-36-3", "streets-low-dense-36-5", "ruins-tall-normal-36-2", "works-tall-normal-36-4", "yard-tall-sparse-36-7"]:

@@ -94,16 +94,16 @@ TABLES = [
       ladder("deck_ladder", 18, 13.25, 3),
   ], [deck("deck", 18, 18, 2, 9)]),
   table("towers", "Twin towers", [
-      tower("tower", 9, 12, 5, 5, [3], 6), ladder("tower_ladder", 7, 10, 6, 1, 1),
+      tower("tower", 9, 12, 5, 5, [3], 6), ladder("tower_ladder", 8.5, 11.5, 6, 1, 1),
       door("tower_door", "tower", 9, 14.5, 0), door("tower_deck_door", "tower", 11.5, 12, 90, 3.0, 5.75, 1.5),
       deck("gantry", 15, 12, 7, 1.5), ladder("gantry_ladder", 15, 10.9, 3, 1, 0.7),
       container("box", 27, 9), crates("crates", 22, 16, 1.2), wall("wall", 4, 22, 4, 0.5),
       rubble("rubble", 12, 20, 1.4), wall("wall2", 29, 15, 0.5, 4),
   ], [rect("bridge", "bridge", "bridge", ["elevated"], 3, 18, 18, 1.5, 11.5, base=2.75)]),
   table("market", "Market streets", [
-      tower("house1", 7, 13, 6, 5, [2.5], 5, "building"), ladder("house1_ladder", 4.5, 11, 5, 1, 1),
+      tower("house1", 7, 13, 6, 5, [2.5], 5, "building"), ladder("house1_ladder", 6, 12.5, 5, 1, 1),
       door("house1_door", "house1", 8, 15.5, 0, 0.0, 2.25),
-      tower("house2", 25, 11, 6, 4, [2.5], 5, "building"), stairs("house2_stairs", 25, 14, 6, 1.5, 2.5, 180), ladder("house2_ladder", 22.6, 9.6, 5, 1, 1),
+      tower("house2", 25, 11, 6, 4, [2.5], 5, "building"), stairs("house2_stairs", 25, 14, 6, 1.5, 2.5, 180), ladder("house2_ladder", 24, 11, 5, 1, 1),
       door("house2_door", "house2", 28, 11, 90, 0.0, 2.25), door("house2_stairs_door", "house2", 23.25, 13, 0, 2.5, 4.75),
       high_wall("ruin1", 15, 15, 4, 0.6), high_wall("ruin2", 13, 17.5, 0.6, 4),
       crates("stall1", 19, 12, 1.1, 3, 1.2), crates("stall2", 31, 18, 1.1, 1.2, 3),
@@ -132,12 +132,12 @@ TABLES = [
   # Four towers of five storeys round a small square, a terrace of three storeys against
   # each, bridges across the alleys at the third and fourth floors.
   table4("highrise", "Highrise", [
-      storeys("tower", 13, 13, 6, 6, 5), ladder("tower_shaft", 10.75, 10.75, 15, 1, 1),
+      storeys("tower", 13, 13, 6, 6, 5), ladder("tower_shaft", 12, 12, 15, 1, 1),
       door("tower_door", "tower", 13, 16, 0), door("tower_stairs_door", "tower", 14.5, 10, 0, 3.0, 5.75),
       door("tower_door9", "tower", 16, 12.5, 90, 9.0, 11.75, 1.5), door("tower_door9s", "tower", 12.5, 16, 0, 9.0, 11.75, 1.5),
       door("tower_door12", "tower", 16, 15, 90, 12.0, 14.75, 1.5), door("tower_door12s", "tower", 15, 16, 0, 12.0, 14.75, 1.5),
       door("tower_terrace_door", "tower", 10, 14, 90, 9.0, 11.75),
-      storeys("terrace", 8, 14, 4, 4, 3, "building"), ladder("terrace_shaft", 6.75, 15.25, 9, 1, 1),
+      storeys("terrace", 8, 14, 4, 4, 3, "building"), ladder("terrace_shaft", 8, 14, 9, 1, 1),
       door("terrace_door", "terrace", 8, 16, 0),
       stairs("tower_stairs", 13.5, 9.25, 4, 1.5, 3.0, 0),
       rect("bridge9", "bridge", "bridge", ["elevated"], 9, 18, 12.5, 4, 1.5, base=8.75),
@@ -148,7 +148,7 @@ TABLES = [
   # Scaffold towers of four storeys joined by gantries at 6", container stacks lived in, with
 # ladders up them.
   table4("stacks", "The stacks", [
-      storeys("scaffold", 12, 12, 4, 4, 4), ladder("scaffold_shaft", 10.75, 10.75, 12, 1, 1),
+      storeys("scaffold", 12, 12, 4, 4, 4), ladder("scaffold_shaft", 12, 12, 12, 1, 1),
       door("scaffold_door", "scaffold", 10, 12, 90), door("scaffold_stairs_door", "scaffold", 13, 14, 0, 3.0, 5.75),
       door("scaffold_door6", "scaffold", 14, 12, 90, 6.0, 8.75, 1.5), door("scaffold_door6s", "scaffold", 12, 14, 0, 6.0, 8.75, 1.5),
       rect("gantry", "gantry", "gantry", ["elevated"], 6, 18, 12, 8, 1.5, base=5.75),

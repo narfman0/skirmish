@@ -81,7 +81,10 @@ it; the bases in front of it on its storey (centres 0.6" to 1.35" from it, on ea
 joined through it, and a ladder outside that reaches its storey climbs to it. A door 2" wide
 lets one base through easily; 1.5" is the least for a bridge or a gantry that is no wider.
 Where outside stairs, a ladder, a bridge or a deck meets a storey, give that storey a door or
-an opening there.
+an opening there. Stand a ladder inside a building 1" or more in from its walls (its
+footprint): nearer, it reaches past the wall where the wall does not cut the climb, at the
+roof, and the roof is climbed from the street (Turf's `TurfTableGen.ladders_through_walls`
+finds such a ladder; its tests run it on every table).
 
 A surface needs 1.5" of free height over it to stand on; a rise or drop of 0.6" or less is
 walked like level ground.

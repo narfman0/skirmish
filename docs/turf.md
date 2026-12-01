@@ -271,6 +271,9 @@ Grab crate can fall, its ground floor taking the crate):
   place, those too (drops up to 6" allowed);
 - every zone joined to the others on the ground;
 - every door and opening leads somewhere: places on both sides of it (or a ladder up to it);
+- no ladder reaches through a building's wall (`TurfTableGen.ladders_through_walls`: a
+  ladder inside that stands too near a wall reaches over it at the roof, which has no
+  walls; the generator's inside ladders stand 1" in from the walls, the hand-made ones 1.5");
 - (objectives, below) a spot within a wall's reach is passed over, as `TurfScenario.stand_spot`
   passes it over: there only a roof has room, and a crate does not land on a roof by a wall;
 - every spot a scenario puts an objective at (the centre marker, every place a Grab crate

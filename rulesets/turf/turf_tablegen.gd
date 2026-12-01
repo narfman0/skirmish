@@ -312,6 +312,7 @@ static func check(layout: Dictionary, ch: Dictionary) -> Array:
 			probs.append("height: nowhere %.0f\" up or more is reached from the ground" % HIGH_GROUND)
 	_check_paths(t, zl, probs)
 	_check_doors(t, probs)
+	_check_ladders(t, probs)
 	_check_objectives(t, c, s, reach, probs)
 	var gap := sight_gap(layout, zl)
 	if not gap.is_empty():
@@ -651,6 +652,55 @@ static func _check_doors(t: TTTerrain, probs: Array) -> void:
 	for d in t.doors:
 		if (d.open_links as Array).is_empty() and (d.through as Array).is_empty():
 			probs.append("doors: %s leads nowhere (%.1f, %.1f, %.1f\" up)" % [str(d.id), d.mid.x, d.mid.y, float(d.lo)])
+
+static func _check_ladders(t: TTTerrain, probs: Array) -> void:
+	var bad := ladders_through_walls(t)
+	if not bad.is_empty():
+		probs.append("ladders: %s reaches through %s's wall (%.1f, %.1f, %.1f\" up)" % [bad[0].ladder, bad[0].wall, bad[0].at.x, bad[0].at.y, bad[0].at.z])
+
+## Every ladder climb (up or down) that reaches through a building's wall: one end on the
+## other side of the outline from the ladder that carries it, and not through a doorway. A
+## ladder that stands too near a wall reaches past it where the wall does not cut the climb,
+## at the roof (a roof has no walls). The top of a climb onto that building's own roof is
+## not counted: a ladder outside may go up to a roof. For tables made by hand and by the
+## generator alike. [{"ladder": id, "wall": id, "at": Vector3 (the end past the wall)}]
+static func ladders_through_walls(t: TTTerrain) -> Array:
+	var out: Array = []
+	if t.walled.is_empty():
+		return out
+	var lads: Array = []
+	for i in t.pieces.size():
+		if (t.pieces[i].traits as Array).has("ladder"):
+			lads.append(i)
+	for id in t.links:
+		var l: Dictionary = t.links[id]
+		var kind := str(l.kind)
+		if not (kind == "up" or kind == "down") or not bool(l.get("ladder", false)):
+			continue
+		if not (l.get("doors", []) as Array).is_empty():
+			continue
+		var lo: int = int(l.from) if kind == "up" else int(l.to)
+		var hi: int = int(l.to) if kind == "up" else int(l.from)
+		for li in lads:
+			var lp: Dictionary = t.pieces[li]
+			if t.node_h[lo] < float(lp.base) - TTTerrain.STEP or t.node_h[hi] > float(lp.height) + TTTerrain.STEP:
+				continue
+			if not (Geometry2D.is_point_in_polygon(t.node_xy[lo], lp.grown) or Geometry2D.is_point_in_polygon(t.node_xy[hi], lp.grown)):
+				continue
+			var lc: Vector2 = TTTerrain._box(lp.poly).get_center()
+			for wi in t.walled:
+				var wp: Dictionary = t.pieces[wi]
+				var side := Geometry2D.is_point_in_polygon(lc, wp.poly)
+				for n in [lo, hi]:
+					var inside := Geometry2D.is_point_in_polygon(t.node_xy[n], wp.poly)
+					if n == hi and inside and t.node_h[n] >= float(wp.height) - 0.05:
+						continue
+					if inside != side:
+						var e := {"ladder": str(lp.id), "wall": str(wp.id),
+							"at": Vector3(t.node_xy[n].x, t.node_xy[n].y, t.node_h[n])}
+						if not out.has(e):
+							out.append(e)
+	return out
 
 static func _check_objectives(t: TTTerrain, c: Dictionary, s: float, reach: Dictionary, probs: Array) -> void:
 	for o in objective_spots(c.zones, s):
