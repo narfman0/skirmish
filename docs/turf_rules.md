@@ -192,7 +192,9 @@ can stand at the same spot on two levels.
   (a kerb, a tread) is walked like level ground; anything higher is a wall to the feet. The
   sides of a wall, a container, a stack of crates, a block, a shed or a deck on legs are not
   climbed: a raised place with no stairs, ramp or ladder to it is cover, and a fighter gets
-  onto it only by jumping down or across from somewhere higher or level with it.
+  onto it only by jumping down or across from somewhere higher or level with it. Where a way
+  up (or a bridge) meets a building's storey from outside, it goes in through a door or an
+  opening there (Doors and walls, below).
 - **Ramps and stairs** are walked, up and down: the distance along them counts.
 - **Ladders.** Climbing a ladder counts its height against the move (a 3" climb costs 3"). A
   climb is made whole in one move or not at all: a fighter who can't pay for all of it stops
@@ -216,13 +218,46 @@ can stand at the same spot on two levels.
 **Hazards.** A fighter who ends a move in a hazard (fire, a pit of something nasty: the table
 marks them) takes a hit with Punch 3, Pierce 0, Damage 1.
 
+**Doors and walls.** A building's walls stand on every storey under its roof. Nobody walks,
+climbs, jumps or is pushed through a wall, from outside in or from inside out, and nobody
+stands against one so close that their base would be in it. The ways through a wall are its
+**doors** and its **openings** (a gap with no door: a broken wall, an archway). A roof has
+no walls: its edge is an edge like any other.
+
+- **A door is open or shut.** Shut, it is wall: it stops feet and sight. Open, it is a gap in
+  the wall. An opening is always open. A door stays as it is until someone opens or shuts
+  it; at the start of the battle the table says which doors stand open, and a door it says
+  nothing of is shut.
+- **Nobody stands in a doorway.** A move goes through a doorway from one side to the other,
+  or stops short of it. So a door is never shut on anyone.
+- **Opening a door** is part of a move: a fighter who is Up and whose move goes through a
+  shut door opens it on the way, for 2" of the move, paid when they get there. With less
+  than 2" left they stop at the door. Any move by a fighter who is Up may open doors: a Move,
+  a Run, a Charge, Close in, Break away, Fade, fleeing; so may a climb up a ladder to a door.
+  A fighter who is Down does not open doors: a Crawl goes through open doorways only.
+- **Shutting a door** is part of a Move or a Run: the fighter may shut a door they go
+  through, or one they stand at (their base within 1" of its doorway) when the move begins
+  or ends, for 2" of the move each. A Move may shut the door a fighter stands at and go
+  nowhere. A fighter who falls or goes Down during the move shuts nothing.
+- **Sight.** A wall stops sight. Buildings have windows: a fighter inside sees out through
+  the walls of their own building on every side, and can be seen and shot through them, but
+  nobody sees through a building from one side to the other except through its doorways. A
+  building the table marks as having no windows is seen into and out of only through its
+  doorways.
+- **A Shove** stops at a wall or a shut door. Through an open doorway it goes on as through
+  any gap; a fighter it would leave in the doorway stops short of it, unless there is nothing
+  beyond to stand on at their level (a door high up that opens onto nothing): then they go
+  out and fall.
+
 *Designer's note.* Height is reached only where the table gives a way up, so the foot of a
 ladder or a stair is a place worth holding, and a container or a stack of crates is a wall to
 hide behind, not a step. The way down is quicker if you dare: jumping is a gamble with plain
 odds you can read off the table. Height buys shots (section 6) and safety; the price is the
 climb, the risk of the drop, and the fact that a Shove near an edge can end your fighter's
 day. On tall tables a building may be five storeys high: climbing it takes a fighter most of
-two activations, and a fall from its roof is likely to take them Out.
+two activations, and a fall from its roof is likely to take them Out. A door is cheap to
+open and as cheap to shut behind you: a fighter who goes in and shuts the door has bought a
+wall between them and the guns outside, for 4" of the move.
 
 ## 6. Shooting
 

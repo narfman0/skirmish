@@ -46,7 +46,8 @@ func test_a_ladder_reaches_only_its_own_height() -> void:
 	near(plan.end_z, 6.0, "a 6\" ladder gets to the second floor")
 	var higher := b.space.plan_move(u, Vector2(16, 16), INF, rules(b).move_opts(u, {"dest_z": 9.0}, "dest"))
 	ok(float(higher.end_z) < 6.5, "and no higher")
-	var outside := battle([_tower()[0], {"id": "short", "traits": ["ladder"], "height": 3.0, "shape": "rect", "at": [14.5, 18], "size": [1, 1]}])
+	var outside := battle([_tower()[0], {"id": "short", "traits": ["ladder"], "height": 3.0, "shape": "rect", "at": [14.5, 18], "size": [1, 1]},
+		{"id": "first_door", "traits": ["opening"], "wall": "tower", "base": 3.0, "shape": "rect", "at": [15, 18], "size": [2, 0.25], "rotation": 90}])
 	var v := fighter(outside, 0, Vector2(13.5, 18))
 	fighter(outside, 1, Vector2(18, 4))
 	go(outside)

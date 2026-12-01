@@ -80,6 +80,34 @@ func height_at(_at: Vector2, _z: float = -1.0) -> float:
 func levels_at(_at: Vector2) -> Array:
 	return [0.0]
 
+## Doors and openings in the table's walls: [{"id", "at": Vector2 (the doorway's middle),
+## "z" (its storey), "top", "a", "b" (the doorway's ends), "wall" (the walled piece's id),
+## "opening": bool (always open), "open": bool now}]. A move goes through a shut door only
+## when plan_move's opts give "door_cost" (it opens it on the way: the plan's "doors").
+func door_list() -> Array:
+	return []
+
+func door_open(_id: String) -> bool:
+	return true
+
+## The rules open and shut doors; sight and paths follow.
+func set_door(_id: String, _open: bool) -> void:
+	pass
+
+## Every door's state at once ({id: open}), as a battle restored from a save has them.
+func set_doors(_state: Dictionary) -> void:
+	pass
+
+## Is the spot within a wall's reach on level z (no base stands there: a building's wall
+## rises over it)?
+func by_wall(_at: Vector2, _z: float = 0.0) -> bool:
+	return false
+
+## Is a base standing at `at` (level z) at this door: on its storey, its edge within
+## `within` inches of the doorway, on either side?
+func at_door(_id: String, _at: Vector2, _z: float, _within: float = 1.0) -> bool:
+	return false
+
 ## Is the target in cover from this attacker, and why: "inside" (in a cover piece),
 ## "behind" (mostly hidden by something that blocks sight), or "" for none.
 func cover_kind(target: TTUnit, from: TTUnit) -> String:
@@ -99,8 +127,10 @@ func cover_kind(target: TTUnit, from: TTUnit) -> String:
 ## Returns {"end": Vector2, "end_z": float, "inches": float, "path": [Vector2],
 ## "heights": [float], "crossed": [traits], "jumps": [{"kind": "drop" | "gap", "at",
 ## "at_z", "bottom", "bottom_z", "height" (the fall if missed), "length" (inches jumped)}],
-## "steps": [{"kind": "climb" | "drop" | "jump" | "gap", "at", "z", "height", "cost"}]}:
-## jumps are in path order, assumed made.
+## "steps": [{"kind": "climb" | "drop" | "jump" | "gap" | "door", "at", "z", "height", "cost"}],
+## "doors": [{"id", "at", "z", "i"}] (shut doors it opens on the way)}: jumps and doors are in
+## path order ("i": where in the path), jumps assumed made. "door_cost" in opts: what opening
+## a shut door costs (without it a shut door is wall).
 func plan_move(u: TTUnit, dest: Vector2, max_inches: float, _opts: Dictionary = {}) -> Dictionary:
 	var was := u.pos
 	var moved: float = self.move_toward(u, dest, max_inches)

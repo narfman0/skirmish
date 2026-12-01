@@ -37,10 +37,16 @@ def stairs(id, x, y, w, d, h, rot): return rect(id, "stairs", "stairs", [], h, x
 def tower(id, x, y, w, d, floors, h, look="storey_tower"): return rect(id, "tower", look, SOLID, h, x, y, w, d, floors=floors)
 def block(id, x, y, w, d, h, look="building"): return rect(id, "block", look, SOLID, h, x, y, w, d)
 def pipes(id, x, y, w, d, h=1.0): return rect(id, "pipes", "pipes", ["impassable", "blocks_sight"], h, x, y, w, d)
+def door(id, wall, x, y, rot, z=0.0, top=2.75, w=2.0):
+    """A door in a building's wall: at (x, y) on its outline, on the storey at z (top: the
+    doorway's top); rot 0 in a wall along x, 90 along y. Shut at the start."""
+    return rect(id, "door", "door", ["door"], top, x, y, w, 0.25, rotation=rot, wall=wall, base=z)
 
 def mirror(p):
     q = json.loads(json.dumps(p))
     q["id"] = p["id"] + "_b"
+    if "wall" in p:
+        q["wall"] = p["wall"] + "_b"
     q["at"] = [W - p["at"][0], H - p["at"][1]]
     if q["shape"] == "rect":
         q["rotation"] = (p.get("rotation", 0) + 180) % 360
@@ -52,6 +58,8 @@ def rot90(p, k):
     if k == 0:
         return q
     q["id"] = "%s_r%d" % (p["id"], k)
+    if "wall" in p:
+        q["wall"] = "%s_r%d" % (p["wall"], k)
     x, y = p["at"]
     for _ in range(k):
         x, y = W - y, x
@@ -87,13 +95,16 @@ TABLES = [
   ], [deck("deck", 18, 18, 2, 9)]),
   table("towers", "Twin towers", [
       tower("tower", 9, 12, 5, 5, [3], 6), ladder("tower_ladder", 7, 10, 6, 1, 1),
+      door("tower_door", "tower", 9, 14.5, 0), door("tower_deck_door", "tower", 11.5, 12, 90, 3.0, 5.75, 1.5),
       deck("gantry", 15, 12, 7, 1.5), ladder("gantry_ladder", 15, 10.9, 3, 1, 0.7),
       container("box", 27, 9), crates("crates", 22, 16, 1.2), wall("wall", 4, 22, 4, 0.5),
       rubble("rubble", 12, 20, 1.4), wall("wall2", 29, 15, 0.5, 4),
   ], [rect("bridge", "bridge", "bridge", ["elevated"], 3, 18, 18, 1.5, 11.5, base=2.75)]),
   table("market", "Market streets", [
       tower("house1", 7, 13, 6, 5, [2.5], 5, "building"), ladder("house1_ladder", 4.5, 11, 5, 1, 1),
+      door("house1_door", "house1", 8, 15.5, 0, 0.0, 2.25),
       tower("house2", 25, 11, 6, 4, [2.5], 5, "building"), stairs("house2_stairs", 25, 14, 6, 1.5, 2.5, 180), ladder("house2_ladder", 22.6, 9.6, 5, 1, 1),
+      door("house2_door", "house2", 28, 11, 90, 0.0, 2.25), door("house2_stairs_door", "house2", 23.25, 13, 0, 2.5, 4.75),
       high_wall("ruin1", 15, 15, 4, 0.6), high_wall("ruin2", 13, 17.5, 0.6, 4),
       crates("stall1", 19, 12, 1.1, 3, 1.2), crates("stall2", 31, 18, 1.1, 1.2, 3),
       rubble("rubble1", 9, 21), wall("wall1", 18, 8, 6, 0.5),
@@ -116,12 +127,18 @@ TABLES = [
       deck("catwalk", 22, 14, 10, 1.5, 3.0), stairs("catwalk_stairs", 14.5, 14, 5, 1.5, 3.0, 0),
       hazard("pit1", 16, 21, 1.4), hazard("pit2", 28, 8, 1.2),
       container("furnace", 7, 12, 0, 3.0), crates("crates", 30, 20, 1.2), rubble("slag", 21, 9, 1.4),
-  ], [tower("hall", 18, 18, 4, 4, [3], 6), ladder("hall_ladder", 18, 18, 6, 1, 1)]),
+  ], [tower("hall", 18, 18, 4, 4, [3], 6), door("hall_door", "hall", 18, 20, 0), door("hall_door_b", "hall", 18, 16, 180),
+      ladder("hall_ladder", 18, 18, 6, 1, 1)]),
   # Four towers of five storeys round a small square, a terrace of three storeys against
   # each, bridges across the alleys at the third and fourth floors.
   table4("highrise", "Highrise", [
       storeys("tower", 13, 13, 6, 6, 5), ladder("tower_shaft", 10.75, 10.75, 15, 1, 1),
+      door("tower_door", "tower", 13, 16, 0), door("tower_stairs_door", "tower", 14.5, 10, 0, 3.0, 5.75),
+      door("tower_door9", "tower", 16, 12.5, 90, 9.0, 11.75, 1.5), door("tower_door9s", "tower", 12.5, 16, 0, 9.0, 11.75, 1.5),
+      door("tower_door12", "tower", 16, 15, 90, 12.0, 14.75, 1.5), door("tower_door12s", "tower", 15, 16, 0, 12.0, 14.75, 1.5),
+      door("tower_terrace_door", "tower", 10, 14, 90, 9.0, 11.75),
       storeys("terrace", 8, 14, 4, 4, 3, "building"), ladder("terrace_shaft", 6.75, 15.25, 9, 1, 1),
+      door("terrace_door", "terrace", 8, 16, 0),
       stairs("tower_stairs", 13.5, 9.25, 4, 1.5, 3.0, 0),
       rect("bridge9", "bridge", "bridge", ["elevated"], 9, 18, 12.5, 4, 1.5, base=8.75),
       rect("bridge12", "bridge", "bridge", ["elevated"], 12, 18, 15.0, 4, 1.2, base=11.75),
@@ -132,6 +149,8 @@ TABLES = [
 # ladders up them.
   table4("stacks", "The stacks", [
       storeys("scaffold", 12, 12, 4, 4, 4), ladder("scaffold_shaft", 10.75, 10.75, 12, 1, 1),
+      door("scaffold_door", "scaffold", 10, 12, 90), door("scaffold_stairs_door", "scaffold", 13, 14, 0, 3.0, 5.75),
+      door("scaffold_door6", "scaffold", 14, 12, 90, 6.0, 8.75, 1.5), door("scaffold_door6s", "scaffold", 12, 14, 0, 6.0, 8.75, 1.5),
       rect("gantry", "gantry", "gantry", ["elevated"], 6, 18, 12, 8, 1.5, base=5.75),
       ladder("gantry_ladder", 18, 13.1, 6, 1, 0.5),
       stairs("scaffold_stairs", 12, 14.75, 4, 1.5, 3.0, 0),

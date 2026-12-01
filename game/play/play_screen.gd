@@ -40,6 +40,8 @@ var order: Dictionary = {}
 var weapon := ""
 var dest: Variant = null
 var dest_z := -1.0
+## Doors to shut as part of the move being ordered (ids), toggled in the order bar.
+var shut_doors: Array = []
 var target := 0
 ## Per-weapon targets: {weapon id: unit id}.
 var assign := {}
@@ -154,6 +156,7 @@ func begin(s: GameSession) -> void:
 	_build_views(st)
 	hud.tags.short_names = UnitTags.shorten(st.units, s.sides())
 	table.set_objectives(st.get("objectives", []))
+	table.set_doors(st.get("doors", {}))
 	_update_hud()
 	s.packet.connect(_on_packet)
 	s.question.connect(_on_question)
@@ -394,6 +397,9 @@ func _step_event(ev: Dictionary, sh: Dictionary, moves: Array) -> float:
 			return maxf(w, 0.8)
 		"objectives":
 			return maxf(w, 0.4)
+		"door":
+			table.set_doors({str(cue.get("door", "")): bool(cue.get("open", false))}, not instant)
+			return maxf(w, 0.0 if instant else 0.4)
 	return w
 
 func _step_state(state: Dictionary) -> float:
@@ -403,6 +409,7 @@ func _step_state(state: Dictionary) -> float:
 		if v != null:
 			v.show_state(u, true)
 	table.update_objectives(state.get("objectives", []))
+	table.set_doors(state.get("doors", {}))
 	_update_hud()
 	return 0.05
 
@@ -632,6 +639,17 @@ Arriving: pick one to bring on at your edge."
 		for ex in order.get("extras", []):
 			var xid := str(ex.id)
 			specs.append([str(ex.name), func(): _pick_extra(xid), str(extra.get("id", "")) == xid, bool(ex.get("ok", true)), str(ex.get("text", ""))])
+		# Doors this move may shut as it goes (2" each): one toggle each.
+		if order.has("dest") and dest != null and not move_pre.is_empty():
+			var offered: Array = (move_pre.get("doors", []) as Array).duplicate()
+			var n_door := 0
+			for did in shut_doors:
+				offered.append({"id": did, "word": "Shut the door"})
+			for dd in offered:
+				n_door += 1
+				var door_id := str(dd.id)
+				var label := "Shut door" if offered.size() == 1 else "Shut door %d" % n_door
+				specs.append([label, func(): toggle_shut(door_id), shut_doors.has(door_id), true, str(dd.get("word", "")) + ": part of this move"])
 		if not target_pre.is_empty():
 			if not bool(target_pre.get("ok", true)):
 				h += "\n[color=#%s]%s[/color]" % [UI.hex(Looks.BAD), str(target_pre.get("why", ""))]
@@ -757,6 +775,8 @@ func command() -> Dictionary:
 		cmd["picks"] = picks.duplicate()
 	if not extra.is_empty() and not (extra.chosen as Array).is_empty():
 		cmd["spells"] = [{"spell": extra.id, "targets": (extra.chosen as Array).duplicate()}]
+	if order.has("dest") and not shut_doors.is_empty():
+		cmd["close"] = shut_doors.duplicate()
 	return cmd
 
 static func _point(p: Vector2, z: float) -> Array:
@@ -796,6 +816,7 @@ func _clear_orders() -> void:
 	weapon = ""
 	dest = null
 	dest_z = -1.0
+	shut_doors = []
 	target = 0
 	assign = {}
 	picks = []
@@ -853,6 +874,18 @@ func pick_weapon(id: String) -> void:
 	_update_hud()
 	_redraw()
 
+## Shuts (or no longer shuts) a door as part of the move being ordered, and measures the
+## move again.
+func toggle_shut(id: String) -> void:
+	if shut_doors.has(id):
+		shut_doors.erase(id)
+	else:
+		shut_doors.append(id)
+	if dest != null:
+		_set_dest(dest, dest_z)
+	_update_hud()
+	_redraw()
+
 func _pick_extra(id: String) -> void:
 	if str(extra.get("id", "")) == id:
 		extra = {}
@@ -894,7 +927,10 @@ func _shoot_from() -> Array:
 func _set_dest(p: Vector2, z: float = -1.0) -> void:
 	dest = p
 	dest_z = z
-	move_pre = session.preview({"unit": sel, "action": str(order.id), "dest": _point(p, z)})
+	var pc := {"unit": sel, "action": str(order.id), "dest": _point(p, z)}
+	if not shut_doors.is_empty():
+		pc["close"] = shut_doors.duplicate()
+	move_pre = session.preview(pc)
 	if order.has("target"):
 		_refresh_cands()
 		_drop_bad_assignments()
@@ -910,6 +946,7 @@ func click_ground(p: Vector2, z: float = -1.0) -> void:
 		_set_order(o)
 	if not order.has("dest"):
 		return
+	shut_doors = []
 	_set_dest(p, z)
 	_update_hud()
 	_redraw()
@@ -1790,9 +1827,9 @@ func _update_cut() -> void:
 				h = minf(h, f.z + 1.1)
 		if h < 999.0:
 			c[p.index] = h
-	# A ladder inside a piece that is cut is cut with it.
+	# A ladder inside a piece that is cut is cut with it, and so is a door in its wall.
 	for p in table.map.pieces:
-		if p.has_trait("ladder") and not c.has(p.index):
+		if (p.has_trait("ladder") or p.door_id != "") and not c.has(p.index):
 			for q in table.map.pieces:
 				if c.has(q.index) and q.contains(p.at):
 					c[p.index] = c[q.index]

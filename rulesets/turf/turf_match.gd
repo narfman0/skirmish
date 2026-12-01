@@ -133,6 +133,8 @@ static func prepare(rosters: Array, opts: Dictionary = {}) -> TTBattle:
 	b.state["priority_once"] = once
 	b.state["late_bonus"] = late_bonus
 	b.state["quit"] = []
+	TurfRules.init_doors(b)
+	TurfRules.sync_doors(b)
 	set_policies(b)
 	space.units = b.units
 	TurfDeploy.setup(b)

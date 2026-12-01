@@ -50,6 +50,90 @@
    ]
   },
   {
+   "id": "scaffold_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    10,
+    12
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "scaffold",
+   "base": 0.0
+  },
+  {
+   "id": "scaffold_stairs_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    13,
+    14
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "scaffold",
+   "base": 3.0
+  },
+  {
+   "id": "scaffold_door6",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    14,
+    12
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "scaffold",
+   "base": 6.0
+  },
+  {
+   "id": "scaffold_door6s",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    12,
+    14
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "scaffold",
+   "base": 6.0
+  },
+  {
    "id": "gantry",
    "kind": "gantry",
    "look": "gantry",
@@ -297,6 +381,90 @@
     1
    ],
    "rotation": 90
+  },
+  {
+   "id": "scaffold_door_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    24.0,
+    10
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "scaffold_r1",
+   "base": 0.0
+  },
+  {
+   "id": "scaffold_stairs_door_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    22.0,
+    13
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "scaffold_r1",
+   "base": 3.0
+  },
+  {
+   "id": "scaffold_door6_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    24.0,
+    14
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "scaffold_r1",
+   "base": 6.0
+  },
+  {
+   "id": "scaffold_door6s_r1",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    22.0,
+    12
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "scaffold_r1",
+   "base": 6.0
   },
   {
    "id": "gantry_r1",
@@ -555,6 +723,90 @@
    "rotation": 180
   },
   {
+   "id": "scaffold_door_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    26.0,
+    24.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "scaffold_r2",
+   "base": 0.0
+  },
+  {
+   "id": "scaffold_stairs_door_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    23.0,
+    22.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "scaffold_r2",
+   "base": 3.0
+  },
+  {
+   "id": "scaffold_door6_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    22.0,
+    24.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "scaffold_r2",
+   "base": 6.0
+  },
+  {
+   "id": "scaffold_door6s_r2",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    24.0,
+    22.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "scaffold_r2",
+   "base": 6.0
+  },
+  {
    "id": "gantry_r2",
    "kind": "gantry",
    "look": "gantry",
@@ -809,6 +1061,90 @@
     1
    ],
    "rotation": 270
+  },
+  {
+   "id": "scaffold_door_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    12.0,
+    26.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "scaffold_r3",
+   "base": 0.0
+  },
+  {
+   "id": "scaffold_stairs_door_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    14.0,
+    23.0
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "scaffold_r3",
+   "base": 3.0
+  },
+  {
+   "id": "scaffold_door6_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    12.0,
+    22.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "scaffold_r3",
+   "base": 6.0
+  },
+  {
+   "id": "scaffold_door6s_r3",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 8.75,
+   "shape": "rect",
+   "at": [
+    14.0,
+    24.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "scaffold_r3",
+   "base": 6.0
   },
   {
    "id": "gantry_r3",

@@ -47,6 +47,48 @@
    ]
   },
   {
+   "id": "tower_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    9,
+    14.5
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 0,
+   "wall": "tower",
+   "base": 0.0
+  },
+  {
+   "id": "tower_deck_door",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    11.5,
+    12
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 90,
+   "wall": "tower",
+   "base": 3.0
+  },
+  {
    "id": "gantry",
    "kind": "gantry",
    "look": "gantry",
@@ -218,6 +260,48 @@
     1
    ],
    "rotation": 180
+  },
+  {
+   "id": "tower_door_b",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 2.75,
+   "shape": "rect",
+   "at": [
+    27.0,
+    21.5
+   ],
+   "size": [
+    2.0,
+    0.25
+   ],
+   "rotation": 180,
+   "wall": "tower_b",
+   "base": 0.0
+  },
+  {
+   "id": "tower_deck_door_b",
+   "kind": "door",
+   "look": "door",
+   "traits": [
+    "door"
+   ],
+   "height": 5.75,
+   "shape": "rect",
+   "at": [
+    24.5,
+    24.0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "rotation": 270,
+   "wall": "tower_b",
+   "base": 3.0
   },
   {
    "id": "gantry_b",

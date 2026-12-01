@@ -27,6 +27,13 @@ class Piece:
 	var floors: Array = []
 	var slope: Array = []
 	var poly := PackedVector2Array()
+	## A walled piece's doorways (doors and openings), in the piece's own frame (x along its
+	## width, y across it, inches from its centre): [{"id", "a", "b", "lo", "hi", "door"}].
+	var holes: Array = []
+	## A door or an opening: which way across it (+1 or -1 in its own frame) the inside of its
+	## building is, and the door's id ("" for any other piece).
+	var inside := 1.0
+	var door_id := ""
 
 	func has_trait(t: String) -> bool:
 		return traits.has(t)
@@ -85,6 +92,14 @@ static func from_layout(l: Dictionary) -> TableMap:
 		p.slope = pc.slope
 		p.poly = pc.poly
 		m.pieces.append(p)
+	# Doorways, where the engine found them in their walls.
+	for d in m.terrain.doors:
+		var wp: Piece = m.pieces[int(d.wall)]
+		wp.holes.append({"id": str(d.id), "a": (d.a - wp.at).rotated(-wp.rot), "b": (d.b - wp.at).rotated(-wp.rot),
+			"lo": float(d.lo), "hi": float(d.hi), "door": not bool(d.opening)})
+		var dp: Piece = m.pieces[int(d.piece)]
+		dp.door_id = str(d.id)
+		dp.inside = 1.0 if (wp.at - dp.at).rotated(-dp.rot).y >= 0.0 else -1.0
 	return m
 
 ## A layout as TTFlatSpace.load_terrain stores it (size and pieces always there), so the

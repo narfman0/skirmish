@@ -22,6 +22,10 @@ var lamps: Array[Light3D] = []
 ## Per piece index, the height (inches) it is cut away above now; absent: whole.
 var cuts: Dictionary = {}
 var objectives: Array = []  # [{"node": Node3D, "pos": Vector2, "owner": int}]
+## Doors drawn: id -> {"leaf": Node3D (turned on its hinge), "inside": +1 or -1}; and
+## whether each is open as drawn now.
+var door_leaves: Dictionary = {}
+var door_state: Dictionary = {}
 var side_names: Array = ["Side A", "Side B"]
 var _mat: ShaderMaterial
 var _objective_root: Node3D
@@ -223,11 +227,33 @@ func _build_terrain() -> void:
 		holder.position = world(p.at)
 		holder.rotation.y = -p.rot
 		root.add_child(holder)
-		if not p.solid:
+		if not p.solid and p.door_id == "":
 			_footprint(holder, p)
 		var look := Looks.terrain(p)
 		holder.add_child(look)
 		cut_mats[p.index] = Looks.make_cuttable(look)
+		if p.door_id != "":
+			var leaf := look.find_child("DoorLeaf", true, false) as Node3D
+			if leaf != null:
+				door_leaves[p.door_id] = {"leaf": leaf, "inside": p.inside}
+
+## Shows doors open or shut ({id: open}); animate: swing them (a door opened in play), else
+## at once (a view brought up to date).
+func set_doors(state: Dictionary, animate: bool = false) -> void:
+	for id in state:
+		var open := bool(state[id])
+		if not animate and door_state.has(str(id)) and bool(door_state[str(id)]) == open:
+			continue
+		var e: Dictionary = door_leaves.get(str(id), {})
+		door_state[str(id)] = open
+		if e.is_empty():
+			continue
+		var leaf: Node3D = e.leaf
+		var want := -float(e.inside) * deg_to_rad(100.0) if open else 0.0
+		if animate and is_inside_tree():
+			create_tween().tween_property(leaf, "rotation:y", want, 0.4).set_trans(Tween.TRANS_SINE)
+		else:
+			leaf.rotation.y = want
 
 ## Cuts pieces away above a height, so what they hide shows: {piece index: inches}. Pieces
 ## not named are drawn whole.

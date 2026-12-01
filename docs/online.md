@@ -97,6 +97,10 @@ Server to client:
 | `lobby` | `code` | waiting for the other player |
 | `start` | `code`, `side`, `ruleset`, `info` (names, humans, sides, map, budget; `seed` once over), `map` (the layout), `mirror` (public snapshot with the table), `state`, `seen` (packets so far), `away`, `names`, `question` (if one waits for you) | the game as it stands |
 | `packet` | `n` (its number), `packet` (`{events, moves, dice, notes, state}`), `mirror` (public snapshot without the table), `seed` (once over) | to every seat and watcher |
+
+Doors need nothing of their own in the protocol: a door shut as part of a move is the
+command's `close`, every door's state is in the public snapshot (Turf's `state.doors`) and
+in the view (`doors`), and a door opened or shut is an event with its cue.
 | `question` | `q` (a `GameSession` question) | only to the side asked |
 | `waiting` | `text` | the other player is being asked something |
 | `result` | `seq`, `ok`, `error` or `waiting` | the answer to your `cmd` |

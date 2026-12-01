@@ -295,3 +295,18 @@ func test_an_arriving_fighter_enters_at_its_edge() -> void:
 	act(b, u, "move", {"dest": Vector2(18, 20)})
 	near(u.pos.y, 30.5, "then a move")
 	ok(u.activated, "Enter is quick")
+
+func test_the_computer_ends_when_rattled_again_after_a_rally() -> void:
+	# Found by a balance run: rallied, then Rattled again in the same activation (a friend
+	# went Out to its own shot); a second Rally is not allowed, so it ends.
+	var b := battle()
+	var u := fighter(b, 0, Vector2(18, 10))
+	fighter(b, 1, Vector2(18, 30))
+	go(b)
+	u.acting = true
+	u.actions = 2
+	u.free_used = ["rally"]
+	u.rattled = true
+	b.state["current"] = u.id
+	eq(TurfAI.choose(b, u).action, "end", "it ends the activation")
+	ok(rules(b).check(b, u, "rally", {}) != "", "the rules refuse a second Rally")

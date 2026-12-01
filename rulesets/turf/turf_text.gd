@@ -113,6 +113,13 @@ static func describe(b: TTBattle, ev: Dictionary) -> Dictionary:
 			out.floats.append([int(u), "charge fails", "bad"])
 		"fight":
 			out = _fight(b, ev, out)
+		"door":
+			var opened := bool(ev.get("open", false))
+			if me != "":
+				out.line = "%s %s a door (2\")." % [me, "opens" if opened else "shuts"]
+			else:
+				out.line = "A door %s." % ("opens" if opened else "shuts")
+			out.cue = {"kind": "door", "door": str(ev.get("door", "")), "open": opened}
 		"shove":
 			out.line = "%s is shoved back%s." % [me, " [color=bad]over the edge[/color]" if bool(ev.get("over_edge", false)) else ""]
 			out.cue = {"kind": "drop", "unit": int(u), "at": ev.get("to"), "z": -1.0}

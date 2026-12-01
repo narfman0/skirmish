@@ -81,13 +81,30 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   Highrise's and The stacks' tower stairs, Market's `house2_stairs`) end against a wall at
   the first floor, and bridges end against walls: once walls stop feet, each needs a door
   there, or those floors are reached only by the ladder inside.
-- [ ] **Walls and doors** (owner's call). The walls of a building stop feet (today a hollow
+- [x] **Walls and doors** (owner's call). The walls of a building stop feet (today a hollow
   piece stops sight from outside but is walked through), and its ways in are doors. A
   fighter opens or closes a door as part of a move, for 2" of it. A closed door stops feet
   and sight; an open one is a gap in the wall. Doors open or shut are part of the battle's
   state (snapshots, saves, replays, online), shown on the table, offered in the order bar
   and the move preview, used by the computer player, and placed by hand-made tables and the
-  generator. Windows stay as they are (sight, not feet).
+  generator. Windows stay as they are (sight, not feet). Done: `docs/turf_rules.md`
+  section 5, "Doors and walls"; the format in `docs/layouts.md`.
+  Found on the way:
+  - [ ] Ladders that stand nearer a wall than 1.5" (Highrise's shafts at 0.75", the corner
+    ladders on Twin towers and Market streets) still reach outside the wall: walls stop them
+    at every storey, but not at the roof, so every roof on those three tables is climbed
+    from the street (Highrise's towers 15", its terraces 9") and the building entered from
+    the top. A matter for the ladders on the tables.
+  - [ ] Doors as objectives (a locked door to Work open) and locks are not built.
+  - [ ] Nobody stands in a doorway, so "a doorway" as a piece of cover (section 6) is not a
+    place to stand; no table marks doorway cover.
+  - [ ] Records made before walls and doors replay on today's Foundry, Highrise, Market
+    streets, The stacks and Twin towers and so go differently (saves and generated tables
+    keep their own table and are unaffected).
+  - [ ] The generator's flat ruins ("shell", no floors) are not hollow, so not walled: still
+    walked through as a sight screen.
+  - [ ] The computer never opens a door just to see or shoot through it, and does not look
+    for doors to shut except on the move it has picked.
 - [ ] **The default camera on a tall table** looks across from the player's edge and the
   towers hide much of the far half; the cut-away, the silhouettes and the level control
   are how it is read.

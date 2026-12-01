@@ -456,25 +456,47 @@ static func preview(b: TTBattle, cmd: Dictionary) -> Dictionary:
 			var why := TurfDeploy.enter_check(b, u, p, z)
 			return {"ok": why == "", "why": why, "area": TurfDeploy.zone(b, u.side).get("arrive", [])}
 		var reach := r.allowance(u, a) if a not in ["fade", "break_away"] else (TurfRules.FADE if a == "fade" else float(u.move))
-		var rp: Dictionary = b.space.route_preview(u, p, z, reach, r.move_opts(u, {}))
+		var shut: Array = cmd.get("close", []) if a in ["move", "run"] else []
+		var rp: Dictionary = b.space.route_preview(u, p, z, reach - TurfRules.DOOR * shut.size(), r.move_opts(u, {}))
 		var plan: Dictionary = rp.plan
 		var full: Dictionary = rp.full
 		var steps: Array = []
 		var warn: Array = []
 		for s in full.get("steps", []):
+			# A doorway walked through open is no step worth a word.
+			if str(s.get("kind", "")) == "door" and not bool(s.get("opens", false)):
+				continue
 			var st: Dictionary = TTPlain.plain(s, false)
 			st["word"] = step_words(u, s)
 			steps.append(st)
+		# Doors this move could also shut: the move with 2" less, through the door or at it.
+		var doors: Array = []
+		var one_more: Dictionary = {}
+		for dr in b.space.door_list():
+			var id := str(dr.id)
+			if shut.has(id):
+				st_shut(steps, dr)
+				continue
+			if not (a in ["move", "run"]) or bool(dr.opening):
+				continue
+			if one_more.is_empty():
+				one_more = b.space.plan_move(u, p, reach - TurfRules.DOOR * (shut.size() + 1), r.move_opts(u, {"dest_z": z} if z >= 0.0 else {}, "dest"))
+			if r.close_check(b, u, one_more, shut + [id], reach) == "":
+				doors.append({"id": id, "at": [dr.at.x, dr.at.y, float(dr.z)], "word": "Shut the door (%d\")" % int(TurfRules.DOOR)})
 		if not (plan.get("jumps", []) as Array).is_empty():
 			warn.append("each jump is a test: a miss falls and ends the activation")
 		if (b.space.traits_at(plan.end, plan.end_z) as Array).has("hazard"):
 			warn.append("ends in a hazard: a Punch 3 hit")
 		if a == "break_away":
 			warn.append("free strikes first, then a %d+ to get away" % TurfRules.BREAK_ON)
-		return {"path": _pts(plan.path, plan.heights), "full": _pts(full.path, full.heights), "inches": plan.inches,
-			"wanted": full.inches, "reach": reach, "reached": rp.reached, "end": [plan.end.x, plan.end.y, plan.end_z],
-			"steps": steps, "jumps": (plan.get("jumps", []) as Array).size(), "word": "%s %.1f\"" % [NAMES.get(a, a), float(plan.inches)],
-			"warn": "; ".join(warn)}
+		if not shut.is_empty():
+			var why: String = r.close_check(b, u, plan, shut, reach)
+			if why != "":
+				warn.append(why)
+		return {"path": _pts(plan.path, plan.heights), "full": _pts(full.path, full.heights), "inches": plan.inches + TurfRules.DOOR * shut.size(),
+			"wanted": full.inches + TurfRules.DOOR * shut.size(), "reach": reach, "reached": rp.reached, "end": [plan.end.x, plan.end.y, plan.end_z],
+			"steps": steps, "jumps": (plan.get("jumps", []) as Array).size(), "word": "%s %.1f\"" % [NAMES.get(a, a), float(plan.inches) + TurfRules.DOOR * shut.size()],
+			"warn": "; ".join(warn), "doors": doors, "close": shut.duplicate()}
 	if cmd.has("target"):
 		var t := _f(b, int(cmd.target))
 		if t == null:
@@ -524,7 +546,16 @@ static func step_words(u: TurfFighter, s: Dictionary) -> String:
 			return "jump a %.1f\" gap (needs %d+)" % [h, TurfRules.need(ceili(h - 0.01) + 1, easier)]
 		"gap":
 			return "step over %.1f\"" % h
+		"door":
+			return "open the door (%d\")" % int(TurfRules.DOOR)
+		"shut":
+			return "shut the door (%d\")" % int(TurfRules.DOOR)
 	return "step down %s\"" % _n(snappedf(h, 0.5))
+
+## A door shut in this move, as a step on the preview.
+static func st_shut(steps: Array, d: Dictionary) -> void:
+	steps.append({"kind": "shut", "at": [d.at.x, d.at.y], "z": float(d.z), "door": str(d.id), "height": 0.0,
+		"cost": TurfRules.DOOR, "word": "shut the door (%d\")" % int(TurfRules.DOOR)})
 
 static func move_range(b: TTBattle, unit: int, action: String) -> Dictionary:
 	var u := _f(b, unit)
@@ -563,4 +594,6 @@ static func command(b: TTBattle, cmd: Dictionary) -> Dictionary:
 		params["fighters"] = (cmd.picks as Array).map(func(x): return int(x))
 	if cmd.has("weapons"):
 		params["weapons"] = cmd.weapons
+	if cmd.get("close") is Array and not (cmd.close as Array).is_empty():
+		params["close"] = (cmd.close as Array).map(func(x): return str(x))
 	return {"type": "activate", "unit": int(cmd.get("unit", 0)), "action": str(cmd.get("action", "end")), "params": params}

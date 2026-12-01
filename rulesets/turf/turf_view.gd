@@ -60,7 +60,8 @@ static func view(b: TTBattle) -> Dictionary:
 	var st := {"round": b.round_no, "rounds": int(sc.get("rounds", 8)), "active_side": acting_side(b), "sides": b.sides,
 		"phase": "deploy" if ph == "deploy" else ("over" if ph == "over" else "battle"), "over": b.over,
 		"winner": r.winner(b) if b.over else -2, "names": names, "objectives": objs, "units": units,
-		"score_text": score_text(b, names), "panel": scenario_panel(b), "deploy": deploy_state(b)}
+		"score_text": score_text(b, names), "panel": scenario_panel(b), "deploy": deploy_state(b),
+		"doors": (b.state.get("doors", {}) as Dictionary).duplicate()}
 	if b.over:
 		st["result"] = result_text(b, names)
 	return st
