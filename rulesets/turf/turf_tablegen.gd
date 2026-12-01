@@ -821,11 +821,15 @@ class _Gen:
 	var blocked := PackedByteArray()
 	var zone0_cells: Array = []
 
-	func _init(ch: Dictionary, attempt: int) -> void:
+	## Which try this is (from 0). Late tries loosen what the first ones keep to.
+	var attempt := 0
+
+	func _init(ch: Dictionary, attempt_no: int) -> void:
+		attempt = attempt_no
 		c = ch
 		s = float(c.size)
 		sym = TurfTableGen.symmetry(c.zones)
-		rng.seed = ("turf-table|%s|%s|%d" % [TurfTableGen.code_of(c), c.zones, attempt]).hash()
+		rng.seed = ("turf-table|%s|%s|%d" % [TurfTableGen.code_of(c), c.zones, attempt_no]).hash()
 		zones = TurfTableGen.zone_list(c.zones, s)
 		for z in zones:
 			for r: Rect2 in z.rects:
@@ -1011,7 +1015,9 @@ class _Gen:
 					for k in keep_spots:
 						if (k as Rect2).intersects(fr):
 							return false
-					if not screening:
+					# From the 30th try a building may stand on a crate's square (its ground floor is open
+					# ground a crate can land on): small tables are crowded with those squares.
+					if not screening and not (attempt >= 30 and p.has("floors")) and not (attempt >= 30 and (p.traits as Array).has("ladder")):
 						for k in keep_crates:
 							if (k as Rect2).intersects(fr):
 								return false
