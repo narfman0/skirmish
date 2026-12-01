@@ -92,10 +92,12 @@ func test_the_reach_check_climbs_no_face_and_takes_gaps_both_ways() -> void:
 	var marked: Dictionary = box.duplicate(true)
 	marked["cover_only"] = true
 	ok(not _any(TurfTableGen.check({"size": [36, 36], "pieces": [marked]}, ch), "levels:"), "marked cover only, it passes")
+	ok(_any(TurfTableGen.check({"size": [36, 36], "pieces": [marked]}, ch), "height: nowhere"), "but a low table needs somewhere up to fight for")
 	var ladder := {"id": "ladder", "kind": "ladder", "look": "ladder", "traits": ["ladder"], "height": 3.0,
 		"shape": "rect", "at": [10.0, 16.45], "size": [1.0, 0.6], "rotation": 0.0}
 	var laddered := {"size": [36, 36], "pieces": [box, ladder]}
 	ok(not _any(TurfTableGen.check(laddered, ch), "levels:"), "with a ladder it is reached")
+	ok(not _any(TurfTableGen.check(laddered, ch), "height: nowhere"), "and it is somewhere up")
 	eq(int(TurfTableGen.reach_report(laddered).box.reached), int(TurfTableGen.reach_report(laddered).box.places), "all of it")
 	# Two decks at 3" half an inch apart, a ladder to the east one only: the west one is reached
 	# across the gap, which the terrain records once, from its west end.

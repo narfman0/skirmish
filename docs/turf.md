@@ -231,7 +231,9 @@ Grab crate can fall, its ground floor taking the crate):
 
 - every piece on the table; no two overlap (a ladder may stand in or against what it
   climbs; a container may stand on another); the table is its own image;
-- height as chosen, no structure over 15", no ladder climb over 6";
+- height as chosen, no structure over 15", no ladder climb over 6"; a low or tall table has
+  somewhere 2" up or more reached from the ground (the first structure of a low yard or
+  works is a deck with its ladder, of low streets a house);
 - each deployment zone clear (only rubble; a raid's half and an ambush's centre may hold
   walls and thickets but nothing to stand on, no hazard), open (85%, 60% for the big ones,
   of where a fighter's centre may be set up), its table edge open to late fighters (60%);

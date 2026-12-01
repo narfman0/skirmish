@@ -50,6 +50,8 @@ const STOREY := 3.0
 const CLIMB_MAX := 6.0
 ## Highest standing place on a flat table, and on a low one.
 const FLAT_MAX := 1.5
+## A low or tall table has somewhere at least this high that fighters can get up to.
+const HIGH_GROUND := 2.0
 const LOW_MAX := 6.5
 ## Share of the open ground within 1" of cover (standing in it, or beside a piece an inch or
 ## more tall), by how crowded the table is.
@@ -273,7 +275,8 @@ static func objective_spots(zones: String, s: float) -> Array:
 ##   overlap     no two pieces overlap (a ladder may stand in or against what it climbs)
 ##   symmetry    the table is its own image under the choices' symmetry
 ##   height      flat: nothing to stand on over 1.5"; low: nothing over 6.5"; tall: a
-##               structure of three to five storeys, nothing over 15"
+##               structure of three to five storeys, nothing over 15"; low or tall:
+##               somewhere 2" up or more reached from the ground
 ##   climbs      no ladder climb taller than 6"
 ##   zones       each deployment zone clear (only low cover; a raid's half or an ambush's
 ##               centre may hold walls but nothing to stand on or hazards) and open
@@ -297,6 +300,14 @@ static func check(layout: Dictionary, ch: Dictionary) -> Array:
 	var zl := zone_list(c.zones, s)
 	_check_zones(t, layout, zl, s, probs)
 	var reach := _check_levels(t, zl, probs)
+	if c.height != "flat" and not reach.is_empty():
+		var up := false
+		for n in reach:
+			if t.node_h[n] >= HIGH_GROUND - 1e-3:
+				up = true
+				break
+		if not up:
+			probs.append("height: nowhere %.0f\" up or more is reached from the ground" % HIGH_GROUND)
 	_check_paths(t, zl, probs)
 	_check_objectives(t, c, s, reach, probs)
 	var gap := sight_gap(layout, zl)
@@ -1263,7 +1274,9 @@ class _Gen:
 					elif c.height == "flat":
 						local = [_rect("wreck", "wreck", ["impassable", "blocks_sight"], 1.6, 0, 0, 4.5, 2.0)]
 						cat = "blocker"
-					elif _chance(50):
+					elif i > 0 and _chance(50):
+						# Containers at work: no ladder, cover only. The first is a watch post,
+						# so the table has a place up to fight for.
 						local = _stack()
 					else:
 						local = _deck(_q(4.0, 6.0), 2.0, _pick([3.0, 4.0] if low else [3.0]), "watch_post", false)
@@ -1273,7 +1286,7 @@ class _Gen:
 					elif c.height == "flat":
 						local = [_rect("house", "building", ["impassable", "blocks_sight"], _q(3.0, 4.0), 0, 0, _q(4.0, 6.0), _q(3.5, 5.0))]
 						cat = "blocker"
-					elif _chance(55):
+					elif i == 0 or _chance(55):
 						local = _building(2, _q(4.5, 6.5), _q(4.0, 5.5), "building", true, _chance(60))
 					elif _chance(40):
 						local = _block_with_ladder(_q(3.5, 5.0), _q(3.0, 4.0), 3.0, "building")
@@ -1285,7 +1298,7 @@ class _Gen:
 					elif c.height == "flat":
 						local = [_rect("pipes", "pipes", ["impassable", "blocks_sight"], 1.2, 0, 0, _q(5.0, 8.0), 1.0)]
 						cat = "blocker"
-					elif _chance(50):
+					elif i == 0 or _chance(50):
 						local = _deck(_q(5.0, 8.0), 1.5, 3.0, "gantry", true)
 					else:
 						local = _block(5.0, 2.5, 3.0, "container")
