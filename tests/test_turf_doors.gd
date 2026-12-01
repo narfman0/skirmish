@@ -274,3 +274,23 @@ func test_a_fighter_stands_at_a_door_with_its_base_within_an_inch() -> void:
 	fighter(w, 1, Vector2(30, 4))
 	go(w)
 	ok(rules(w).check(w, x, "move", {"dest": x.pos, "close": ["hut_door"]}) != "", "1.1\": not at the door")
+
+func test_the_screen_sees_doors_in_the_preview_and_shuts_them_by_the_command() -> void:
+	var b := battle(_hut())
+	var u := fighter(b, 0, Vector2(18, 23), {"move": 5})
+	fighter(b, 1, Vector2(30, 4))
+	go(b)
+	b.round_no = 1
+	b.state["deploy"] = {"step": "done"}
+	var pre := TurfOrders.preview(b, {"unit": u.id, "action": "run", "dest": [18.0, 19.0, 0.0]})
+	var words: Array = (pre.steps as Array).map(func(s): return str(s.word))
+	ok(words.has("open the door (2\")"), "the preview says the door is opened, and what it costs: %s" % str(words))
+	var offered: Array = (pre.doors as Array).map(func(d): return str(d.id))
+	eq(offered, ["hut_door"], "and offers shutting it")
+	var shut := TurfOrders.preview(b, {"unit": u.id, "action": "run", "dest": [18.0, 19.0, 0.0], "close": ["hut_door"]})
+	near(float(shut.inches) - float(pre.inches), 2.0, "shutting it is 2\" more")
+	ok((shut.steps as Array).any(func(s): return str(s.kind) == "shut"), "and shows where")
+	var cmd := TurfOrders.command(b, {"unit": u.id, "action": "run", "dest": [18.0, 19.0, 0.0], "close": ["hut_door"]})
+	eq(cmd.params.get("close", []), ["hut_door"], "the screen's command carries it to the rules")
+	var v := TurfView.view(b)
+	eq(v.doors, {"hut_door": false, "hut_upper": false}, "the view has every door's state")

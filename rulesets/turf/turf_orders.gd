@@ -469,13 +469,19 @@ static func preview(b: TTBattle, cmd: Dictionary) -> Dictionary:
 			var st: Dictionary = TTPlain.plain(s, false)
 			st["word"] = step_words(u, s)
 			steps.append(st)
+		# Doors this move could also shut: the move with 2" less, through the door or at it.
 		var doors: Array = []
+		var one_more: Dictionary = {}
 		for dr in b.space.door_list():
 			var id := str(dr.id)
 			if shut.has(id):
 				st_shut(steps, dr)
-			elif a in ["move", "run"] and not bool(dr.opening) and r.close_check(b, u, b.space.plan_move(u, p, reach - TurfRules.DOOR * (shut.size() + 1),
-					r.move_opts(u, {"dest_z": z} if z >= 0.0 else {}, "dest")), shut + [id], reach) == "":
+				continue
+			if not (a in ["move", "run"]) or bool(dr.opening):
+				continue
+			if one_more.is_empty():
+				one_more = b.space.plan_move(u, p, reach - TurfRules.DOOR * (shut.size() + 1), r.move_opts(u, {"dest_z": z} if z >= 0.0 else {}, "dest"))
+			if r.close_check(b, u, one_more, shut + [id], reach) == "":
 				doors.append({"id": id, "at": [dr.at.x, dr.at.y, float(dr.z)], "word": "Shut the door (%d\")" % int(TurfRules.DOOR)})
 		if not (plan.get("jumps", []) as Array).is_empty():
 			warn.append("each jump is a test: a miss falls and ends the activation")

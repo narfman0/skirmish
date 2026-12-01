@@ -59,6 +59,7 @@ var size: Vector2:
 			layout = layout.duplicate()
 			layout["size"] = [v.x, v.y]
 			terrain = TTTerrain.of(layout)
+			_shut_cache = null
 
 ## Loads a layout: {"size": [w, h], "pieces": [...]}, see TTTerrain.
 func load_terrain(l: Dictionary) -> void:
