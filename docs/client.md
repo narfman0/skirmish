@@ -70,10 +70,12 @@ second.
 
 **Previews.** Picking a fighter shades where it can go on every level: green within a Move,
 amber within a Run. The pointer over the table draws the way it would go, up stairs and
-ladders and down drops, with its length and its height at the end; each climb, drop and
-jump on the way is labelled with what it costs or needs ("climb 3" (costs 3.2")", "jump down
-4" (needs 3+)", "jump a 2.0" gap (needs 3+)"); a ring and a line down show which level the
-pointer is on. With an attack, the targets in reach are ringed green and the others grey;
+ladders and down drops, with its length and its height at the end; each ladder, drop and
+jump on the way is labelled with what it costs or needs ("up a ladder 3" (costs 3.2")",
+"jump down 4" (needs 3+)", "jump a 2.0" gap (needs 3+)"); a ring and a line down show which
+level the pointer is on. Nothing is climbed by its sides (Turf, section 5), so the shading
+and the way drawn never go up a container's or a wall's face: a raised place with no
+stairs or ladder stays unshaded unless a jump down or across reaches it. With an attack, the targets in reach are ringed green and the others grey;
 the pointer over one shows, and picking it lists in the bar, the chance at each step of the
 attack chain: the dice, the hit roll with every modifier (range, aim, high ground, cover,
 battered, ganging up), the hurt roll, the armour roll, the damage, the chance at least one
@@ -152,7 +154,7 @@ levels cut away is not drawn.
 **Which storey.** A fighter off the ground has its height on its tag ("9" up"). A fighter
 hidden behind a wall, a floor or a roof shows through it as a silhouette in its side's
 colour, so fighters inside buildings are seen at the default camera without cutting
-anything away. A move's way up through a building labels each climb and climb down.
+anything away. A move's way up through a building labels each ladder up and down.
 
 **Campaign** (Turf's `TurfCampaignScreen`): start one with two to six gangs (you or the
 computer for each) and a number of cycles; each cycle the challenges (who fights whom, for

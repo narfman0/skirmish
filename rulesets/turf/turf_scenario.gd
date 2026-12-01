@@ -14,6 +14,8 @@ const KINDS: Array[String] = ["scrap", "grab", "hold", "raid", "night_run", "amb
 const OBJECTIVE_REACH := 0.55
 const ESCAPE_EDGE := 1.0
 const CACHE_IN := 9.0
+## An objective is set on the ground: the lowest level where it lands is no higher than this.
+const GROUND := 0.05
 
 ## Scenario ids that may be played with this many gangs.
 static func for_sides(n: int, data: TurfData = null) -> Array:
@@ -151,11 +153,14 @@ static func setup(b: TTBattle, _rules: TurfRules) -> void:
 			b.state["mark"] = mark.id if mark != null else 0
 	b.state["objectives"] = objs
 
-## An objective at the nearest point to p where a fighter could stand on the lowest level.
+## An objective at the nearest point to p where a fighter could stand on the ground.
 static func _objective(b: TTBattle, id: String, kind: String, p: Vector2) -> Dictionary:
 	var spot := stand_spot(b, p)
 	return {"id": id, "kind": kind, "at": spot[0], "z": spot[1], "carrier": 0, "banked": -1, "work": 0, "wrecked": false}
 
+## The nearest point to p, outward in half-inch rings, where a fighter could stand on the
+## ground (section 12, Objectives): never on top of something raised, which may have no way
+## up. [point, height].
 static func stand_spot(b: TTBattle, p: Vector2) -> Array:
 	var probe := TurfFighter.new()
 	probe.deployed = false
@@ -167,7 +172,7 @@ static func stand_spot(b: TTBattle, p: Vector2) -> Array:
 			var q := p + Vector2.RIGHT.rotated(TAU * k / n) * r
 			q = Vector2(clampf(q.x, 1.0, size.x - 1.0), clampf(q.y, 1.0, size.y - 1.0))
 			var lv: Array = b.space.levels_at(q)
-			if lv.is_empty():
+			if lv.is_empty() or float(lv[0]) > GROUND:
 				continue
 			if b.space.can_stand(probe, q, float(lv[0])):
 				return [q, float(lv[0])]

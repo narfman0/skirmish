@@ -90,6 +90,8 @@ A fighter who is Up or Pinned and in base contact with an enemy who is not Down 
    who defends, and how each gang picks its crew.
 2. Set up the table. A table is 36" by 36" unless the scenario says otherwise, with plenty of
    terrain: walls, crates, buildings with floors, decks on legs, ramps, ladders, gantries.
+   A raised place is reached only by its stairs, ramps and ladders (section 5): give one
+   to every place meant to be fought over, and leave the rest as cover.
 3. Pick crews.
 4. Deploy (section 12 says where). Gangs take turns placing one fighter at a time, in an
    order decided by a roll-off (each gang rolls a D6, highest first; roll again among ties).
@@ -186,14 +188,18 @@ Tend.
 floors and roof of a building, a ramp or stairs. A fighter stands on one level; two fighters
 can stand at the same spot on two levels.
 
-- **Climbing.** A fighter may climb a ladder, or a face that is low enough or marked as
-  climbable. Climbing counts its height against the move (a 3" climb costs 3"). A climb is
-  made whole in one move or not at all: a fighter who can't pay for all of it stops at its
-foot. A ladder reaches from its foot to its top and no higher; a ladder inside a building
-  joins each floor to the next. A ladder is climbed down the same way, its height counted
-  against the move, with no jump test.
-- **Ramps and stairs** are walked: the distance along them counts.
-- **Stepping down** up to 2" counts its height against the move, like a climb.
+- **The way up** is by stairs, a ramp or a ladder, and nothing else. A rise of 0.6" or less
+  (a kerb, a tread) is walked like level ground; anything higher is a wall to the feet. The
+  sides of a wall, a container, a stack of crates, a block, a shed or a deck on legs are not
+  climbed: a raised place with no stairs, ramp or ladder to it is cover, and a fighter gets
+  onto it only by jumping down or across from somewhere higher or level with it.
+- **Ramps and stairs** are walked, up and down: the distance along them counts.
+- **Ladders.** Climbing a ladder counts its height against the move (a 3" climb costs 3"). A
+  climb is made whole in one move or not at all: a fighter who can't pay for all of it stops
+  at its foot. A ladder reaches from its foot to its top and no higher; a ladder inside a
+  building joins each floor to the next. A ladder is climbed down the same way, its height
+  counted against the move, with no jump test.
+- **Stepping down** up to 2" counts its height against the move, like a ladder.
 - **Jumping down** from 2" to 6": the drop itself costs nothing, but the fighter takes a
   **jump test**: a test needing (the drop, rounded up) - 1. A 3" drop needs 2+, a 6" drop 5+.
   Fail and the fighter falls from where they jumped. Nobody jumps down more than 6".
@@ -210,11 +216,13 @@ foot. A ladder reaches from its foot to its top and no higher; a ladder inside a
 **Hazards.** A fighter who ends a move in a hazard (fire, a pit of something nasty: the table
 marks them) takes a hit with Punch 3, Pierce 0, Damage 1.
 
-*Designer's note.* Jumping is a gamble with plain odds you can read off the table. Height buys
-shots (section 6) and safety; the price is ladders, the risk of the drop, and the fact that
-a Shove near an edge can end your fighter's day. On tall tables a building may be five storeys
-high: climbing it takes a fighter most of two activations, and a fall from its roof is
-likely to take them Out.
+*Designer's note.* Height is reached only where the table gives a way up, so the foot of a
+ladder or a stair is a place worth holding, and a container or a stack of crates is a wall to
+hide behind, not a step. The way down is quicker if you dare: jumping is a gamble with plain
+odds you can read off the table. Height buys shots (section 6) and safety; the price is the
+climb, the risk of the drop, and the fact that a Shove near an edge can end your fighter's
+day. On tall tables a building may be five storeys high: climbing it takes a fighter most of
+two activations, and a fall from its roof is likely to take them Out.
 
 ## 6. Shooting
 
@@ -473,7 +481,10 @@ fighters by 1". They then take their second action.
 
 ### Objectives
 
-Objectives are markers 1" across. A fighter Works on one in base contact.
+Objectives are markers 1" across, set on the ground: one that the scenario puts on or in
+something raised or solid (a container, a stack of crates, a deck's top) goes to the nearest
+spot on the ground where a fighter could stand (in a building, its ground floor). A fighter
+Works on one in base contact.
 
 ### Scrap (any number of gangs)
 
@@ -486,8 +497,8 @@ round 8, the gang that took more enemy fighters Out wins; equal is a draw.
 Crew: choose up to 6. Deploy: edges. Six rounds.
 **Crates**: D3+2. The first is placed at the table's centre; each other is placed D6+3" from
 the centre in the direction a D6 gives (1 is toward the first gang's edge, then round in sixths
-of a turn, clockwise seen from above), on the lowest level there, nudged to the nearest spot a
-fighter could stand.
+of a turn, clockwise seen from above), on the ground, nudged to the nearest spot a fighter
+could stand (see *Objectives*).
 A fighter who Works on a crate in contact picks it up. A fighter carries one crate and can't
 Run while carrying it. A carrier who goes Down or Out drops it where they lie. A carrier who
 Works while in their gang's deployment zone **banks** the crate: it is scored and removed.

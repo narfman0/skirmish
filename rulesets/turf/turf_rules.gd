@@ -659,10 +659,12 @@ func allowance(u: TurfFighter, action: String) -> float:
 			return CRAWL
 	return float(u.move)
 
-## The numbers a move goes by: free drops, the longest jump down, gaps.
+## The numbers a move goes by: free drops, the longest jump down, gaps. Up is by stairs,
+## ramps and ladders only: no face is climbed (section 5).
 func move_opts(u: TurfFighter, params: Dictionary = {}, key: String = "") -> Dictionary:
 	var o := {"free_drop": SURE_DROP if u.has_skill("sure_feet") else FREE_DROP, "max_jump": MAX_DROP,
-		"free_gap": FREE_GAP, "max_gap": MAX_GAP, "jumps": not bool(params.get("no_jumps", false)) and not u.is_down()}
+		"free_gap": FREE_GAP, "max_gap": MAX_GAP, "jumps": not bool(params.get("no_jumps", false)) and not u.is_down(),
+		"climb_faces": false}
 	if key != "" and params.has(key + "_z"):
 		o["dest_z"] = float(params[key + "_z"])
 	return o

@@ -514,9 +514,10 @@ static func step_words(u: TurfFighter, s: Dictionary) -> String:
 	var easier := (1 if u.has_gear("grip_boots") else 0) + (1 if u.has_skill("sure_feet") else 0)
 	match str(s.get("kind", "")):
 		"climb":
-			return "climb %s\" (costs %.1f\")" % [_n(snappedf(h, 0.5)), float(s.get("cost", h))]
+			# Up is only by a ladder (stairs and ramps are walked, faces are not climbed).
+			return "up a ladder %s\" (costs %.1f\")" % [_n(snappedf(h, 0.5)), float(s.get("cost", h))]
 		"climb_down":
-			return "climb down %s\" (costs %.1f\")" % [_n(snappedf(h, 0.5)), float(s.get("cost", h))]
+			return "down a ladder %s\" (costs %.1f\")" % [_n(snappedf(h, 0.5)), float(s.get("cost", h))]
 		"jump":
 			return "jump down %s\" (needs %d+)" % [_n(snappedf(h, 0.5)), TurfRules.need(ceili(h - 0.01) - 1, easier)]
 		"leap":

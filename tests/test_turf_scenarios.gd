@@ -143,6 +143,28 @@ func test_grab_crates_placed_picked_carried_banked_dropped() -> void:
 	eq(e.carrying, "", "dropped when Down")
 	eq(objs[1].carrier, 0, "on the ground again")
 
+func test_a_crate_that_falls_on_a_container_goes_to_the_ground_beside_it() -> void:
+	# A container across the spot a 1 and a 4" throw give (18, 22): nobody can climb it, so
+	# the crate is set on the ground at the nearest spot a fighter could stand, 2" off.
+	var box := {"traits": ["elevated", "blocks_sight"], "height": 2.5, "shape": "rect", "at": [18, 22], "size": [5, 2.5]}
+	var crates := {"traits": ["elevated", "blocks_sight"], "height": 1.2, "shape": "rect", "at": [18, 18], "size": [2, 2]}
+	var b := battle([box, crates], 2, "grab")
+	# D3 + 2 with a 1: 3 crates; the second 1 and 1 (toward side 0, 4" out); the third 4 and
+	# 2 (the other way, 5" out: open ground).
+	b.dice.force([1, 1, 1, 4, 2])
+	TurfScenario.setup(b, rules(b))
+	var objs: Array = TurfScenario.objectives(b)
+	used_exactly(b, 0, 5)
+	eq(objs.size(), 3, "3 crates")
+	near(float(objs[0].z), 0.0, "the first, on the crates at the centre, set on the ground")
+	ok(TTTerrain.distance_to_poly(objs[0].at, TTTerrain.shape_polygon(crates)) >= 0.5 - 1e-3, "beside the crates (%s)" % str(objs[0].at))
+	ok((objs[0].at as Vector2).distance_to(Vector2(18, 18)) <= 2.01, "near the centre")
+	near(float(objs[1].z), 0.0, "the second, on the container, set on the ground")
+	ok(TTTerrain.distance_to_poly(objs[1].at, TTTerrain.shape_polygon(box)) >= 0.5 - 1e-3, "beside the container (%s)" % str(objs[1].at))
+	near((objs[1].at as Vector2).distance_to(Vector2(18, 22)), 2.0, "2\" from where it fell, the first ring clear of it")
+	near(float(objs[2].z), 0.0, "the third on open ground")
+	near((objs[2].at as Vector2).y, 13.0, "where it fell")
+
 func test_hold_the_ground_scores_from_round_two() -> void:
 	var b := battle([], 2, "hold")
 	TurfScenario.setup(b, rules(b))
