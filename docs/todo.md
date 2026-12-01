@@ -72,6 +72,11 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   climbed by their faces (Rooftops, Foundry, Scrapyard, Towers, Docks): a ladder is out of
   its way more often than a face was. It still values height and still climbs the tall
   tables as often as before; planning a climb over two activations would help.
+- [ ] **A Lurker on a container** (a question for the owner): a Lurker sets up "anywhere"
+  10" from enemies, so the computer puts a shooter on top of a container or a stack nobody
+  can now climb, where no enemy can charge it (only a leap from a level place or a jump down
+  from a higher one gets there). Whether set-up should keep to places with a way up is the
+  owner's call; nothing is changed yet.
 - [ ] **Walls and doors, after the merge:** outside stairs (the generator's `_building`,
   Highrise's and The stacks' tower stairs, Market's `house2_stairs`) end against a wall at
   the first floor, and bridges end against walls: once walls stop feet, each needs a door
