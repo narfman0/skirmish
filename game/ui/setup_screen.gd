@@ -80,10 +80,18 @@ func _ready() -> void:
 		root.offset_bottom = -20
 		add_child(root)
 	root.add_child(UI.label("Host an online game" if online else "New battle", 30, UI.ACCENT))
+	# The settings on the left, the table from above beside them (under them on a phone).
+	var head: BoxContainer = VBoxContainer.new() if UI.compact else HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	root.add_child(head)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 10)
+	head.add_child(left)
 	var row1 := HFlowContainer.new()
 	row1.add_theme_constant_override("h_separation", 10)
 	row1.add_theme_constant_override("v_separation", 8)
-	root.add_child(row1)
+	left.add_child(row1)
 	if packs.size() > 1:
 		row1.add_child(UI.label("Rules", 16))
 		pack_pick = OptionButton.new()
@@ -117,7 +125,7 @@ func _ready() -> void:
 	var row2 := HFlowContainer.new()
 	row2.add_theme_constant_override("h_separation", 10)
 	row2.add_theme_constant_override("v_separation", 8)
-	root.add_child(row2)
+	left.add_child(row2)
 	row2.add_child(UI.label("Scenario", 16))
 	scen_pick = OptionButton.new()
 	scen_pick.name = "ScenarioPick"
@@ -133,13 +141,13 @@ func _ready() -> void:
 	gen_row.add_theme_constant_override("h_separation", 8)
 	gen_row.add_theme_constant_override("v_separation", 6)
 	gen_row.visible = false
-	root.add_child(gen_row)
+	left.add_child(gen_row)
 	scen_text = UI.label("", 13, UI.DIM)
 	scen_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(scen_text)
+	left.add_child(scen_text)
 	var look := HBoxContainer.new()
 	look.add_theme_constant_override("separation", 12)
-	root.add_child(look)
+	head.add_child(look)
 	preview = TablePreview.new()
 	preview.name = "TablePreview"
 	var side := 150.0 if UI.compact else 190.0
@@ -149,7 +157,10 @@ func _ready() -> void:
 	preview_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preview_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	look.add_child(preview_text)
+	if UI.compact:
+		look.add_child(preview_text)
+	else:
+		left.add_child(preview_text)
 	cols = VBoxContainer.new() if UI.compact else HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cols.add_theme_constant_override("separation", 14)
