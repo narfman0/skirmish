@@ -14,7 +14,7 @@
 ##      own way up (a ladder inside joins every floor; stairs, outside ladders, climbable
 ##      faces), kept out of the deployment zones and off the objectives;
 ##   2. bridges between buildings that face each other, at a floor both have;
-##   (a building's ways in are doors: two on the ground floor, one where its stairs, its deck
+##   (a building's ways in are doors: up to three on the ground floor, one where its stairs, its deck
 ##   or a bridge meets it; a ruin has openings instead, always open)
 ##   3. screens: while a line of sight joins two gangs' zones, a wall, container or block
 ##      across it;
@@ -603,7 +603,7 @@ static func _open_near(t: TTTerrain, p: Vector2, reach: Dictionary) -> bool:
 			var q := p + Vector2.RIGHT.rotated(TAU * k / n) * r
 			q = Vector2(clampf(q.x, 1.0, s.x - 1.0), clampf(q.y, 1.0, s.y - 1.0))
 			var lv := t.stand_list(q)
-			if lv.is_empty():
+			if lv.is_empty() or t.by_wall(q, 0.0):
 				continue
 			# The first spot it finds is where it goes.
 			var z := float(lv[0][0])
@@ -834,8 +834,6 @@ class _Gen:
 	var keep_big: Array = []
 	var keep_spots: Array = []
 	var keep_crates: Array = []
-	## In front of every door and opening, kept clear (so the way in stays open).
-	var keep_doors: Array = []
 	## Placing screens (they may stand on a crate's square).
 	var screening := false
 	var why := ""
@@ -902,6 +900,7 @@ class _Gen:
 				guard += 1
 				_place_small(r.grow(-1.0), true)
 		_hazards()
+		_prune_doors()
 		var name := TurfTableGen.title(c)
 		var code := TurfTableGen.code_of(c)
 		return {"id": "gen-%s-%s" % [code, c.zones], "name": name, "size": [s, s], "pieces": pieces,
@@ -1027,6 +1026,10 @@ class _Gen:
 				var sp := _span(p)
 				sp["set"] = i
 				var fr: Rect2 = sp.rect
+				# A doorway is in its building's wall: the building is checked for it (one that
+				# faces the table's edge is taken off when the table is done).
+				if TurfTableGen._doorway(p):
+					continue
 				if fr.position.x < -1e-3 or fr.position.y < -1e-3 or fr.end.x > s + 1e-3 or fr.end.y > s + 1e-3:
 					return false
 				for tk in taken:
@@ -1050,10 +1053,6 @@ class _Gen:
 								return false
 				if cat == "raised" or cat == "hazard":
 					for k in keep_big:
-						if (k as Rect2).intersects(fr):
-							return false
-				if _blocks_walk(p) and not TurfTableGen._doorway(p):
-					for k in keep_doors:
 						if (k as Rect2).intersects(fr):
 							return false
 				spans.append(sp)
@@ -1138,11 +1137,12 @@ class _Gen:
 				pieces.append(q)
 				var sp := _span(q)
 				sp["cat"] = cat
+				if TurfTableGen._doorway(q):
+					# In its building's wall, which takes the room.
+					continue
 				taken.append(sp)
 				if _blocks_walk(q):
 					_mark(blocked, q)
-				if TurfTableGen._doorway(q) and float(q.get("base", 0.0)) < 0.5:
-					keep_doors.append((sp.rect as Rect2).grow(1.0))
 
 	## Tries spots for a module until one is free. area: where its centre may go. Returns the
 	## pieces placed ([] if none fitted).
@@ -1175,9 +1175,11 @@ class _Gen:
 		var reach := top if roof else TurfTableGen.STOREY * (n - 1)
 		# Inset so it is a ladder inside only (a base's reach round it stays within the walls).
 		out.append(_rect("ladder", "ladder", ["ladder"], reach, -w * 0.5 + 1.5, -d * 0.5 + 1.5, 1, 1))
-		# Two ways in on the ground floor: the back wall and the left; doors, or a ruin's gaps.
+		# Ways in on the ground floor: the back wall, the left and the right (doors, or a
+		# ruin's gaps); one that opens onto nothing is taken off when the table is done.
 		out.append(_doorway_piece(look, 0, -d * 0.5, 0.0, 0.0, 2.0))
 		out.append(_doorway_piece(look, -w * 0.5, 0, 90.0, 0.0, 2.0))
+		out.append(_doorway_piece(look, w * 0.5, 0, 90.0, 0.0, 2.0))
 		if stairs and n >= 2:
 			# Outside stairs up the front to the first floor, against the wall, and a door at
 			# their top.
@@ -1185,6 +1187,45 @@ class _Gen:
 			out.append(_rect("stairs", "stairs", [], TurfTableGen.STOREY, w * 0.5 - sl * 0.5, d * 0.5 + 0.75, sl, 1.5, {"slope": [0, TurfTableGen.STOREY]}))
 			out.append(_doorway_piece(look, w * 0.5 - 1.0, d * 0.5, 0.0, TurfTableGen.STOREY, 2.0))
 		return out
+
+	## Takes off every ground-floor doorway with no ground in front of it: past the table's
+	## edge or into something that blocks feet (the same for every image, so the table stays
+	## its own image).
+	func _prune_doors() -> void:
+		var keep: Array = []
+		for p in pieces:
+			if not TurfTableGen._doorway(p) or float(p.get("base", 0.0)) >= 0.5 or _door_leads(p):
+				keep.append(p)
+		pieces = keep
+
+	func _door_leads(dp: Dictionary) -> bool:
+		var at := Vector2(float(dp.at[0]), float(dp.at[1]))
+		var along := Vector2.RIGHT.rotated(deg_to_rad(float(dp.get("rotation", 0.0))))
+		var n := Vector2(-along.y, along.x)
+		# Outward: away from the building whose wall it is in.
+		var home := at
+		var best := INF
+		for p in pieces:
+			if p.has("floors"):
+				var d := TTTerrain.distance_to_poly(at, TTTerrain.shape_polygon(p))
+				if d < best:
+					best = d
+					home = TTTerrain._box(TTTerrain.shape_polygon(p)).get_center()
+		if n.dot(at - home) < 0.0:
+			n = -n
+		var w := float(dp.size[0])
+		for f in [-0.3, 0.0, 0.3]:
+			var q: Vector2 = at + along * w * float(f) + n * 1.1
+			if q.x < 0.6 or q.y < 0.6 or q.x > s - 0.6 or q.y > s - 0.6:
+				continue
+			var free := true
+			for p in pieces:
+				if _blocks_walk(p) and not p.has("floors") and TTTerrain.distance_to_poly(q, TTTerrain.shape_polygon(p)) < 0.5:
+					free = false
+					break
+			if free:
+				return true
+		return false
 
 	## A door (an opening in a ruin) in a wall at (x, y), on the storey at z, w wide; rot 0
 	## in a wall along x, 90 along y.

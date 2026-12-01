@@ -167,7 +167,8 @@ static func stand_spot(b: TTBattle, p: Vector2) -> Array:
 			var q := p + Vector2.RIGHT.rotated(TAU * k / n) * r
 			q = Vector2(clampf(q.x, 1.0, size.x - 1.0), clampf(q.y, 1.0, size.y - 1.0))
 			var lv: Array = b.space.levels_at(q)
-			if lv.is_empty():
+			# Not against a building's wall, where only its roof has room.
+			if lv.is_empty() or b.space.by_wall(q, 0.0):
 				continue
 			if b.space.can_stand(probe, q, float(lv[0])):
 				return [q, float(lv[0])]

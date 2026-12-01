@@ -214,7 +214,7 @@ func test_generated_buildings_have_doors_and_ruins_openings() -> void:
 			for d in t.doors:
 				if int(d.wall) == i and float(d.lo) < 0.5:
 					on_ground += 1
-			ok(on_ground >= 2, "%s: %s has two ways in on the ground floor" % [code, t.pieces[i].id])
+			ok(on_ground >= 1, "%s: %s has a way in on the ground floor" % [code, t.pieces[i].id])
 	ok(seen.door > 0 and seen.opening > 0 and seen.high > 0, "doors, openings, and doorways above the ground: %s" % str(seen))
 
 func test_door_states_survive_a_save_and_a_replay() -> void:
@@ -294,3 +294,14 @@ func test_the_screen_sees_doors_in_the_preview_and_shuts_them_by_the_command() -
 	eq(cmd.params.get("close", []), ["hut_door"], "the screen's command carries it to the rules")
 	var v := TurfView.view(b)
 	eq(v.doors, {"hut_door": false, "hut_upper": false}, "the view has every door's state")
+
+func test_an_objective_against_a_wall_goes_on_the_ground_beside_it() -> void:
+	var b := battle(_hut())
+	go(b)
+	# Just inside the south wall (y 21): no room on the ground or the floor there, only on
+	# the roof; the spot goes out to the ground, not up onto the roof.
+	var spot := TurfScenario.stand_spot(b, Vector2(18, 20.8))
+	near(float(spot[1]), 0.0, "on the ground")
+	ok(not (b.space as TTFlatSpace).by_wall(spot[0], 0.0), "clear of the wall")
+	var roof := TurfScenario.stand_spot(b, Vector2(18, 18))
+	near(float(roof[1]), 0.0, "in the middle of the hut: its ground floor")

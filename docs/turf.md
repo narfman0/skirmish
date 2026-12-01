@@ -226,11 +226,13 @@ with its own way up (a ladder inside joins every floor; outside stairs, deck lad
 climbable faces); bridges between buildings facing each other 2" to 6" apart at a floor
 both have; screens (walls, containers, blocks, pipes, or tarps and thickets that stop sight
 but not feet) until no line of sight joins two sides' zones; cover to the crowd; a hazard
-or two. A building's ways in are doors (a ruin's are openings): two on its ground floor (its
-back and its left), one at the top of its outside stairs, one where its deck (a tower's at
-6") or a bridge meets a storey; nothing that blocks feet is placed within 1" of a
-ground-floor doorway, and a building's walls count as blocking the ground when a piece is
-checked for cutting ground off. The reach check goes through doors (a shut one can be
+or two. A building's ways in are doors (a ruin's are openings): up to three on its ground
+floor (its back, its left and its right; one with no ground in front of it, past the
+table's edge or into something solid, is taken off when the table is done), one at the top
+of its outside stairs, one where its deck (a tower's at 6") or a bridge meets a storey; a
+doorway is placed with its building (the building's room is what is checked), and a
+building's walls count as blocking the ground when a piece is checked for cutting ground
+off. The reach check goes through doors (a shut one can be
 opened); the sight check takes every door shut, as they start. Every piece is placed with its images under the table's symmetry (a half turn for
 edges and ambush, quarter turns for corners, a left-right mirror for a raid, whose
 attacker's edge and defender's half keep their roles), so the table is the same from every
@@ -254,6 +256,8 @@ Grab crate can fall, its ground floor taking the crate):
   up to 6" allowed);
 - every zone joined to the others on the ground;
 - every door and opening leads somewhere: places on both sides of it (or a ladder up to it);
+- (objectives, below) a spot within a wall's reach is passed over, as `TurfScenario.stand_spot`
+  passes it over: there only a roof has room, and a crate does not land on a roof by a wall;
 - every spot a scenario puts an objective at (the centre marker, every place a Grab crate
   can fall, the raid's caches) lands, by `TurfScenario.stand_spot`, within 3" on a reachable
   place no more than 3" up and out of hazards;

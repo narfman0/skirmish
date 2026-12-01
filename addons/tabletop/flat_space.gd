@@ -135,6 +135,9 @@ func set_doors(state: Dictionary) -> void:
 	door_state = state.duplicate()
 	_shut_cache = null
 
+func by_wall(at: Vector2, z: float = 0.0) -> bool:
+	return terrain.by_wall(at, z)
+
 func at_door(id: String, at: Vector2, z: float, within: float = 1.0) -> bool:
 	if not terrain.door_index.has(id):
 		return false
