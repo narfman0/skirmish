@@ -1586,10 +1586,28 @@ func _draw_path(pre: Dictionary) -> void:
 	var end: Array = path[-1]
 	var endp := TableView.world(Vector2(float(end[0]), float(end[1])), float(end[2]) if end.size() > 2 else 0.0)
 	_mark(Draw.ring(endp, 0.55 * I, 0.12 * I, Color(col.r, col.g, col.b, 0.95), 0.05, true))
-	for stp in pre.get("steps", []):
+	# Steps stacked in one spot (a ladder up several storeys) share one label at the top: the
+	# first step's words and how many there are.
+	var steps: Array = pre.get("steps", [])
+	var k := 0
+	while k < steps.size():
+		var stp: Dictionary = steps[k]
 		var at: Array = stp.at
-		var sp := TableView.world(Vector2(float(at[0]), float(at[1])), maxf(float(stp.get("z", 0.0)), float(stp.get("to_z", 0.0))))
-		_mark(Draw.label(str(stp.get("word", stp.get("kind", ""))), sp + Vector3(0, 0.5 * I, 0), Color(0.85, 0.9, 1.0), 20))
+		var here := Vector2(float(at[0]), float(at[1]))
+		var top := maxf(float(stp.get("z", 0.0)), float(stp.get("to_z", 0.0)))
+		var n := 1
+		while k + n < steps.size():
+			var nx: Dictionary = steps[k + n]
+			var nat: Array = nx.at
+			if str(nx.get("kind", "")) != str(stp.get("kind", "")) or Vector2(float(nat[0]), float(nat[1])).distance_to(here) > 1.0:
+				break
+			top = maxf(top, maxf(float(nx.get("z", 0.0)), float(nx.get("to_z", 0.0))))
+			n += 1
+		var word := str(stp.get("word", stp.get("kind", "")))
+		if n > 1:
+			word += " ×%d" % n
+		_mark(Draw.label(word, TableView.world(here, top) + Vector3(0, 0.5 * I, 0), Color(0.85, 0.9, 1.0), 20))
+		k += n
 	var tag := Label3D.new()
 	tag.text = str(pre.get("word", "%.1f\"" % float(pre.get("inches", 0.0))))
 	var end_z := float(end[2]) if end.size() > 2 else 0.0

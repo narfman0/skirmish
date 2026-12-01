@@ -32,6 +32,32 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   camera height.
 - [ ] **The battle log's order**: an attack's results (trauma dice, Down, Out) are listed
   above the attack that caused them.
+- [x] **Tall tables**: buildings of three to five storeys that fighters climb, fight through
+  and fall from: ladders reach only their own height and are climbed down as well as up,
+  falls past 6" and 12" do more damage (`docs/turf_rules.md`, section 5), two hand-made
+  tables built round height (Highrise, The stacks), heights on name tags, silhouettes
+  through walls, the level control one level at a time (Lower, Higher, `[` `]`).
+- [x] **A random table generator** for one-off battles (`TurfTableGen`, `docs/turf.md`):
+  four kinds of place, three heights, three crowds, three sizes, every table checked and
+  the same from every seat, a code to share, a preview on the setup screen, online made by
+  the server, kept whole in saves, replays and records.
+- [ ] **Bruisers against Mob** sits near the top of the 35-65 band: about 0.58 over many
+  seeds, 0.62 to 0.70 for some seeds' random gangs, on the old tables and the new alike,
+  before and after the tall tables. A gang question, left to the owner.
+- [ ] **Stairs inside buildings.** Floors have no openings, so a building's storeys are
+  joined by a ladder inside; stairs reach only the first floor from outside.
+- [ ] **Walls of buildings are walked through**: a hollow piece stops sight from outside but
+  not feet (the engine's long-standing reading). Doors and windows as terrain would need
+  walls that block movement with gaps in them.
+- [ ] **Climbing down a face** (a container's side) is still a jump; only ladders are climbed
+  down.
+- [ ] **The default camera on a tall table** looks across from the player's edge and the
+  towers hide much of the far half; the cut-away, the silhouettes and the level control
+  are how it is read.
+- [ ] **The generator's sight check covers the deployment zones (late fighters come on in
+  theirs), not Lurkers**, who set up anywhere 10" from enemies.
+- [ ] **`test_client_net`'s "against the computer online" test fails now and then** under a
+  loaded machine (seen on the untouched tree too) and passes when run again.
 
 ## Later
 

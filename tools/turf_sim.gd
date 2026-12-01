@@ -61,10 +61,12 @@ func _init() -> void:
 			var tb0 := Time.get_ticks_msec()
 			var b := TurfMatch.setup_match(order, int(opt.budget), sd, {"table": tname, "scenario": sc})
 			refused += TurfMatch.play(b)
-			var bh: Array = by_height.get(label, [0, 0, 0.0])
+			var bh: Array = by_height.get(label, [0, 0, 0.0, 0.0])
 			bh[0] += 1
 			bh[1] += Time.get_ticks_msec() - tb0
 			bh[2] += b.round_no
+			var wl := b.rules.winner(b)
+			bh[3] += 0.5 if wl < 0 else (1.0 if order[wl] == opt.a else 0.0)
 			by_height[label] = bh
 			n += 1
 			scen[sc] = int(scen.get(sc, 0)) + 1
@@ -124,7 +126,7 @@ func _init() -> void:
 		print("  refused %dx %s" % [whys[k], k])
 	for k in by_height:
 		var bh: Array = by_height[k]
-		print("  table %s: %d battles, %d ms a battle, %.1f rounds" % [k, bh[0], bh[1] / maxi(1, bh[0]), float(bh[2]) / maxi(1, bh[0])])
+		print("  table %s: %d battles, %s's share %.2f, %d ms a battle, %.1f rounds" % [k, bh[0], opt.a, float(bh[3]) / maxi(1, bh[0]), bh[1] / maxi(1, bh[0]), float(bh[2]) / maxi(1, bh[0])])
 	print("HIGH the side that shot more from high ground: won %d, lost %d, drew %d" % [high_side_won, high_side_lost, high_side_drew])
 	print("  scenarios %s" % str(scen))
 	quit(0)
