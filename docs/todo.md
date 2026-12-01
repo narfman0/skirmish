@@ -12,7 +12,7 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   registers were not checked. Many games are called "No Man's Land", one of them a
   miniatures skirmish game.
 - [x] **The owner's own rules**: rulebook, base pack, engine support, the
-  computer player, scenarios, campaign. Still open: the setting, doors (terrain that opens).
+  computer player, scenarios, campaign. Still open: the setting.
 - [x] **The client plays Turf**: one door (`TTPack`) for the screens,
   the session, the online mirror and the server; Turf the default; setup, the gang builder,
   deployment, two-action activations with previews and the chain of chances, Calls,
@@ -63,24 +63,8 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   stacks have ladders (lived in). The generator's reach check climbs no face and takes gaps
   both ways; a street shed has a ladder two times in five. The computer looks for raised
   spots along the ways the rules allow (`TTFlatSpace.reach`).
-- [ ] **Objectives on the ground** (found on the way, decided here, for the owner to confirm):
-  a Grab crate could land on a container or a stack of crates nobody can now climb, so the
-  rulebook (section 12, Objectives) now sets every objective on the ground, nudged to the
-  nearest spot a fighter can stand. The alternative was moving pieces off every crate spot
-  on Docks, Market, Scrapyard and Towers.
-- [ ] **The computer climbs less** on tables whose height was mostly containers and roofs
-  climbed by their faces (Rooftops, Foundry, Scrapyard, Towers, Docks): a ladder is out of
-  its way more often than a face was. It still values height and still climbs the tall
-  tables as often as before; planning a climb over two activations would help.
-- [ ] **A Lurker on a container** (a question for the owner): a Lurker sets up "anywhere"
-  10" from enemies, so the computer puts a shooter on top of a container or a stack nobody
-  can now climb, where no enemy can charge it (only a leap from a level place or a jump down
-  from a higher one gets there). Whether set-up should keep to places with a way up is the
-  owner's call; nothing is changed yet.
-- [ ] **Walls and doors, after the merge:** outside stairs (the generator's `_building`,
-  Highrise's and The stacks' tower stairs, Market's `house2_stairs`) end against a wall at
-  the first floor, and bridges end against walls: once walls stop feet, each needs a door
-  there, or those floors are reached only by the ladder inside.
+  Objectives are set on the ground (section 12, owner confirmed). Lurkers set up only where
+  a fighter could walk to from the ground (section 12, owner's call; `TTSpace.from_ground`).
 - [x] **Walls and doors** (owner's call). The walls of a building stop feet (today a hollow
   piece stops sight from outside but is walked through), and its ways in are doors. A
   fighter opens or closes a door as part of a move, for 2" of it. A closed door stops feet
@@ -88,28 +72,31 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   state (snapshots, saves, replays, online), shown on the table, offered in the order bar
   and the move preview, used by the computer player, and placed by hand-made tables and the
   generator. Windows stay as they are (sight, not feet). Done: `docs/turf_rules.md`
-  section 5, "Doors and walls"; the format in `docs/layouts.md`.
-  Found on the way:
-  - [ ] Ladders that stand nearer a wall than 1.5" (Highrise's shafts at 0.75", the corner
-    ladders on Twin towers and Market streets) still reach outside the wall: walls stop them
-    at every storey, but not at the roof, so every roof on those three tables is climbed
-    from the street (Highrise's towers 15", its terraces 9") and the building entered from
-    the top. A matter for the ladders on the tables.
+  section 5, "Doors and walls"; the format in `docs/layouts.md`. Merged with the storeys:
+  every outside stair top and bridge end that meets a storey has a door; inside ladders that
+  stood against a wall and so reached the roof from the street (Highrise, Twin towers,
+  Market streets, The stacks) stand 1.5" in, and no ladder on any table, hand-made or
+  generated, reaches through a wall (`TurfTableGen.ladders_through_walls`).
+- [ ] **Left from the storeys and the doors:**
+  - [ ] The computer player plans a way up over two activations (walk to a ladder or
+    stairs, then climb); today it climbs about half as often as before the
+    stairs-and-ladders change (0.7 climbs a battle against 1.4 on the hand-made tables).
+  - [ ] The computer never opens a door just to see or shoot through it, and does not look
+    for doors to shut except on the move it has picked.
   - [ ] Doors as objectives (a locked door to Work open) and locks are not built.
   - [ ] Nobody stands in a doorway, so "a doorway" as a piece of cover (section 6) is not a
     place to stand; no table marks doorway cover.
-  - [ ] Records made before walls and doors replay on today's Foundry, Highrise, Market
-    streets, The stacks and Twin towers and so go differently (saves and generated tables
-    keep their own table and are unaffected).
   - [ ] The generator's flat ruins ("shell", no floors) are not hollow, so not walled: still
     walked through as a sight screen.
-  - [ ] The computer never opens a door just to see or shoot through it, and does not look
-    for doors to shut except on the move it has picked.
+  - [ ] Records made before these changes replay differently on every hand-made table (no
+    face is climbed; Docks and The stacks have new stairs and ladders; Foundry, Highrise,
+    Market streets, The stacks and Twin towers have doors and moved ladders). Saves and
+    generated tables keep their own table and are unaffected.
 - [ ] **The default camera on a tall table** looks across from the player's edge and the
   towers hide much of the far half; the cut-away, the silhouettes and the level control
   are how it is read.
 - [ ] **The generator's sight check covers the deployment zones (late fighters come on in
-  theirs), not Lurkers**, who set up anywhere 10" from enemies.
+  theirs), not Lurkers**, who set up anywhere 10" from enemies that a fighter could walk to.
 - [ ] **`test_client_net`'s "against the computer online" test fails now and then** under a
   loaded machine (seen on the untouched tree too) and passes when run again.
 
@@ -122,7 +109,6 @@ In order. `docs/design.md` has the layers; `docs/turf.md` has what the rules cod
   faction that shows the same events from that faction's side. A handful of linked battles
   each, with scripted set-ups and tables, briefings and aftermaths, fighters who carry over,
   and outcomes that change what the next battle looks like. Needs the setting first.
-- [ ] **Doors** as objectives and terrain that opens (the engine has none).
 - [ ] **Three-gang campaign battles** (the campaign pairs gangs two at a time).
 - [ ] **The computer player** plans one action at a time; it does not plan an activation as
   a whole, and it never withdraws.
